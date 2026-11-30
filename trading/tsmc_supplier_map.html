@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台積電供應商地圖｜設備・材料・先進封裝・廠務</title>
+<meta name="description" content="台積電主要供應商依製程環節分成材料、前段設備、測試、先進封裝與廠務五層，共 43 家公司的中英名稱、代號、總部與簡介；可依地區（含只看日商）、環節與關鍵字篩選，附日系供應商 2026-11-30 報價快照。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6;
+    --ext:#8DB6CF; --night:#6B5B95;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416;
+      --ext:#3E6A85; --night:#9C8CCB;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416;
+    --ext:#3E6A85; --night:#9C8CCB;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+  .verdict div{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--sheet);padding:14px 16px}
+  .verdict div:nth-child(2){border-top-color:var(--warn)}
+  .verdict div:nth-child(3){border-top-color:var(--night)}
+  .verdict b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  .verdict span{font-size:15px;color:var(--muted)}
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.t{font-family:var(--mono);font-size:14px;white-space:nowrap}
+  td.num{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+  td.up{color:var(--bull);font-weight:500}
+  .mut{color:var(--muted)}
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  ul.pts,ol.pts{max-width:44em;padding-left:1.3em}
+  ul.pts li,ol.pts li{margin:6px 0}
+
+  /* 供應鏈圖 */
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;width:100%;height:auto}
+  .fig svg.chain{min-width:720px}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--sans);font-size:12px}
+  .fig svg text.hd{font-size:15px;font-weight:700}
+  .fig svg text.sub{fill:var(--muted);font-size:11px}
+  .fig svg text.mono{font-family:var(--mono);font-size:11px}
+  .fig svg .box{fill:var(--sheet);stroke:var(--rule);stroke-width:1.2}
+  .fig svg .core{fill:var(--accent)}
+  .fig svg text.oncore{fill:var(--sheet)}
+  .fig svg .bar-top{fill:var(--accent)}
+  .fig svg .bar-top.pk{fill:var(--warn)}
+  .fig svg .bar-top.ex{fill:var(--night)}
+  .fig svg .bar-top.fa{fill:var(--muted)}
+  .fig svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+  .fig svg .arrh{fill:var(--muted)}
+  .fig svg .dash{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3;fill:none}
+  .fig svg .bar{fill:var(--bull)}
+  .fig svg .grid{stroke:var(--rule);stroke-width:1}
+
+  /* 篩選器 */
+  .filters{display:flex;flex-direction:column;gap:8px;margin:14px 0 6px}
+  .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);align-self:flex-start}
+  .seg button{font:inherit;font-size:14px;padding:5px 12px;border:0;background:var(--sheet);color:var(--ink);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:var(--sheet)}
+  .seg-lab{font-size:13px;color:var(--muted);font-family:var(--sans);margin-right:8px}
+  .frow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  input.q{font:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);width:min(100%,320px)}
+  .hits{font-size:14px;color:var(--muted);margin:6px 0 12px}
+  .hits b{font-family:var(--mono);color:var(--ink)}
+  .cos{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .co{border:1px solid var(--rule);border-left:4px solid var(--accent);background:var(--paper);padding:12px 14px}
+  .co[data-r="jp"]{border-left-color:var(--bear)}
+  .co[data-r="tw"]{border-left-color:var(--bull)}
+  .co[data-r="eu"]{border-left-color:var(--night)}
+  .co[data-r="ot"]{border-left-color:var(--warn)}
+  .co .zh{font-family:var(--serif);font-weight:900;font-size:20px;line-height:1.3}
+  .co .en{font-size:14px;color:var(--muted)}
+  .co .meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .co .meta span{font-size:12px;border:1px solid var(--rule);padding:0 7px;color:var(--muted)}
+  .co .meta span.tk{font-family:var(--mono);color:var(--ink)}
+  .co .meta span.lo{border-color:var(--warn);color:var(--warn)}
+  .co .meta span.dl{border-color:var(--bear);color:var(--bear)}
+  .co p{margin:0;font-size:15px;line-height:1.65}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:4px 0 10px}
+  .legend i{display:inline-block;width:14px;height:10px;margin-right:6px}
+  .empty{color:var(--muted);font-size:15px}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .verdict{grid-template-columns:1fr}
+    body{font-size:16px}
+    .cos{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#chain">供應鏈圖</a></li>
+    <li><a href="#cos">公司速查</a></li>
+    <li><a href="#jp">日商報價</a></li>
+    <li><a href="#notes">投資注意</a></li>
+    <li><a href="#src">資料說明</a></li>
+  </ol>
+</nav>
+<div class="wrap">
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">交易</a> / 台積電供應商地圖</div>
+  <header>
+    <p class="eyebrow">Trading · Supply Chain</p>
+    <h1>台積電供應商地圖</h1>
+    <p class="lede">把台積電的主要供應商依製程環節排成五層：<strong>材料</strong>、<strong>前段設備</strong>、<strong>測試</strong>、<strong>先進封裝</strong>、<strong>廠務</strong>。共 43 家公司，每家附中英名稱、代號、總部與一句話角色，可依地區（含只看日商）、環節與關鍵字篩選，方便快速記憶。</p>
+    <div class="verdict">
+      <div><b>單一供應商</b><span>EUV 曝光機只有艾司摩爾；EUV 塗佈顯影機幾乎只有東京威力科創</span></div>
+      <div><b>營收有時差</b><span>設備商跟資本支出，落後一到兩季；材料商跟產能利用率</span></div>
+      <div><b>純度要分</b><span>信越、豪雅、旭硝子、住友化學、林德的半導體占比都不高</span></div>
+    </div>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>TSMC / TSM / 2330</dt><dd>台積電；TSM 是美股 ADR，2330 是台股代號</dd>
+      <dt>EUV / DUV</dt><dd>極紫外光／深紫外光微影</dd>
+      <dt>WFE</dt><dd>Wafer Fab Equipment，晶圓廠設備</dd>
+      <dt>CoWoS</dt><dd>Chip-on-Wafer-on-Substrate，台積電的 2.5D 先進封裝</dd>
+      <dt>CMP</dt><dd>Chemical Mechanical Planarization，化學機械研磨</dd>
+      <dt>GAA</dt><dd>Gate-All-Around，環繞式閘極電晶體</dd>
+      <dt>ALD</dt><dd>Atomic Layer Deposition，原子層沉積</dd>
+      <dt>ATE</dt><dd>Automatic Test Equipment，半導體自動測試機</dd>
+      <dt>ABF</dt><dd>Ajinomoto Build-up Film，味之素增層膜，高階封裝載板的材料</dd>
+      <dt>HBM</dt><dd>High Bandwidth Memory，高頻寬記憶體</dd>
+      <dt>JIC</dt><dd>Japan Investment Corporation，日本產業革新投資機構</dd>
+      <dt>TSE</dt><dd>Tokyo Stock Exchange，東京證券交易所（代號後綴 .T）</dd>
+    </dl>
+  </section>
+
+  <section id="chain">
+    <h2><span class="sid">S_1</span>供應鏈圖：五層各是誰</h2>
+    <p>由左到右是晶圓從原料走到出貨的順序；廠務在下方，是蓋廠階段的供應商。每格只列代表性公司，完整名單在下一節。</p>
+    <div class="fig">
+      <svg class="chain" viewBox="0 0 1000 330" role="img" aria-label="台積電供應鏈五層示意圖">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+        <!-- 材料 -->
+        <rect class="box" x="10" y="20" width="175" height="200"/>
+        <rect class="bar-top" x="10" y="20" width="175" height="5"/>
+        <text class="hd" x="22" y="50">材料</text>
+        <text class="sub" x="22" y="68">矽晶圓・光阻・氣體・光罩基板</text>
+        <text x="22" y="96">信越・勝高・環球晶</text>
+        <text x="22" y="118">東京應化・捷時雅</text>
+        <text x="22" y="140">豪雅・旭硝子</text>
+        <text x="22" y="162">英特格・福吉米</text>
+        <text x="22" y="184">液化空氣・林德</text>
+        <text x="22" y="206">中砂・崇越</text>
+        <!-- 前段設備 -->
+        <rect class="box" x="215" y="20" width="185" height="200"/>
+        <rect class="bar-top" x="215" y="20" width="185" height="5"/>
+        <text class="hd" x="227" y="50">前段設備</text>
+        <text class="sub" x="227" y="68">曝光・蝕刻・沉積・量測・清洗</text>
+        <text x="227" y="96">艾司摩爾（EUV）</text>
+        <text x="227" y="118">應用材料・科林研發</text>
+        <text x="227" y="140">科磊（量測）</text>
+        <text x="227" y="162">東京威力科創（塗佈顯影）</text>
+        <text x="227" y="184">斯庫林・國際電氣</text>
+        <text x="227" y="206">雷泰克（光罩檢測）</text>
+        <!-- TSMC -->
+        <rect class="core" x="430" y="70" width="140" height="100"/>
+        <text class="hd oncore" x="500" y="112" text-anchor="middle">台積電</text>
+        <text class="oncore mono" x="500" y="134" text-anchor="middle">TSM / 2330</text>
+        <text class="oncore" x="500" y="154" text-anchor="middle" style="font-size:11px">晶圓製造</text>
+        <!-- 先進封裝 -->
+        <rect class="box" x="600" y="20" width="200" height="200"/>
+        <rect class="bar-top pk" x="600" y="20" width="200" height="5"/>
+        <text class="hd" x="612" y="50">先進封裝（CoWoS）</text>
+        <text class="sub" x="612" y="68">設備・載板・檢測</text>
+        <text x="612" y="96">迪思科（切割研磨）</text>
+        <text x="612" y="118">BESI（混合鍵合）</text>
+        <text x="612" y="140">弘塑・辛耘・萬潤</text>
+        <text x="612" y="162">均華・志聖</text>
+        <text x="612" y="184">揖斐電・欣興・南電</text>
+        <text x="612" y="206">Camtek・Onto</text>
+        <!-- 測試 -->
+        <rect class="box" x="830" y="20" width="160" height="200"/>
+        <rect class="bar-top ex" x="830" y="20" width="160" height="5"/>
+        <text class="hd" x="842" y="50">測試</text>
+        <text class="sub" x="842" y="68">ATE 測試機</text>
+        <text x="842" y="96">愛德萬測試</text>
+        <text x="842" y="118">泰瑞達</text>
+        <text class="sub" x="842" y="150">AI GPU、HBM 測試</text>
+        <text class="sub" x="842" y="168">驅動成長</text>
+        <!-- 廠務 -->
+        <rect class="box" x="400" y="250" width="200" height="72"/>
+        <rect class="bar-top fa" x="400" y="250" width="200" height="5"/>
+        <text class="hd" x="412" y="278">廠務／無塵室</text>
+        <text x="412" y="304">漢唐・帆宣・亞翔・洋基</text>
+        <!-- 箭頭 -->
+        <path class="arr" d="M185,120 L213,120" marker-end="url(#ah)"/>
+        <path class="arr" d="M400,120 L428,120" marker-end="url(#ah)"/>
+        <path class="arr" d="M570,120 L598,120" marker-end="url(#ah)"/>
+        <path class="arr" d="M800,120 L828,120" marker-end="url(#ah)"/>
+        <path class="dash" d="M500,250 L500,172" marker-end="url(#ah)"/>
+      </svg>
+      <p class="cap">實線箭頭是製程流向；虛線是蓋廠時的供應關係。窄螢幕可左右捲動這張圖。</p>
+    </div>
+  </section>
+
+  <section id="cos">
+    <h2><span class="sid">S_2</span>公司速查：43 家，可篩選</h2>
+    <p>卡片大字是中文名，下方是英文名。選「日本」就是只看日商；也可以直接打關鍵字（中文、英文、代號、角色都能搜，例如「EUV」「載板」「8035」）。</p>
+    <div class="filters">
+      <div class="frow"><span class="seg-lab">地區</span>
+        <div class="seg" id="fr" role="group" aria-label="地區">
+          <button type="button" data-v="all" aria-pressed="true">全部</button>
+          <button type="button" data-v="jp" aria-pressed="false">日本</button>
+          <button type="button" data-v="tw" aria-pressed="false">台灣</button>
+          <button type="button" data-v="us" aria-pressed="false">美國</button>
+          <button type="button" data-v="eu" aria-pressed="false">歐洲</button>
+          <button type="button" data-v="ot" aria-pressed="false">韓國・以色列</button>
+        </div>
+      </div>
+      <div class="frow"><span class="seg-lab">環節</span>
+        <div class="seg" id="fc" role="group" aria-label="環節">
+          <button type="button" data-v="all" aria-pressed="true">全部</button>
+          <button type="button" data-v="fe" aria-pressed="false">前段設備</button>
+          <button type="button" data-v="te" aria-pressed="false">測試</button>
+          <button type="button" data-v="mt" aria-pressed="false">材料</button>
+          <button type="button" data-v="pk" aria-pressed="false">先進封裝</button>
+          <button type="button" data-v="fa" aria-pressed="false">廠務</button>
+        </div>
+      </div>
+      <div class="frow"><span class="seg-lab">搜尋</span><input class="q" id="q" type="search" placeholder="名稱、代號或關鍵字" aria-label="搜尋公司"></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--bear)"></i>日本</span>
+      <span><i style="background:var(--bull)"></i>台灣</span>
+      <span><i style="background:var(--accent)"></i>美國</span>
+      <span><i style="background:var(--night)"></i>歐洲</span>
+      <span><i style="background:var(--warn)"></i>韓國・以色列</span>
+      <span><i style="background:transparent;border:1px solid var(--warn)"></i>非純半導體</span>
+    </div>
+    <p class="hits" id="hits">需要啟用 JavaScript 才能顯示公司卡片。</p>
+    <div class="cos" id="list"></div>
+  </section>
+
+  <section id="jp">
+    <h2><span class="sid">S_3</span>日商報價快照（2026-11-30）</h2>
+    <p>台積電供應鏈裡的上市日商，東證 2026-11-30 收盤前後的報價，漲跌是跟 11-27 收盤比。當天日系半導體全面上漲，揖斐電、勝高、東京應化都在 +8% 左右；看起來是 AI 供應鏈一起漲，但沒有查新聞佐證。</p>
+    <div class="fig">
+      <svg id="jpbar" role="img" aria-label="日系供應商 2026-11-30 單日漲幅長條圖"></svg>
+      <p class="cap">長條是單日漲幅（%），由高到低排序。</p>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>環節</th><th>公司</th><th>代號</th><th style="text-align:right">現價 (¥)</th><th style="text-align:right">漲跌</th><th>角色</th></tr></thead>
+        <tbody id="jptb"></tbody>
+      </table>
+    </div>
+    <p class="mut" style="font-size:14px">捷時雅（4185.T）已在 2024 年被 JIC 收購私有化，沒有報價。雷泰克、國際電氣、力森諾科也和台積電相關，但當天沒有抓報價。</p>
+  </section>
+
+  <section id="notes">
+    <h2><span class="sid">S_4</span>投資上要注意的地方</h2>
+    <ol class="pts">
+      <li><strong>營收不是同步的。</strong>設備商認列營收要等台積電資本支出落地，通常落後一到兩季；材料商則跟著產能利用率走。</li>
+      <li><strong>集中度風險。</strong>艾司摩爾的 EUV 和東京威力科創的塗佈顯影機都是單一供應商，所以台積電的資本支出指引就是這些公司的領先指標。</li>
+      <li><strong>中國營收要分開看。</strong>應用材料、科林研發、科磊、東京威力科創都有一大塊營收來自中國，不能直接把它們當成台積電的 beta。</li>
+      <li><strong>純度高低差很多。</strong>半導體營收占比高、可以當台積電資本支出代理的日商：東京威力科創、斯庫林、愛德萬測試、迪思科、勝高、東京應化、福吉米。住友化學、旭硝子、豪雅、信越的半導體占比都不高。</li>
+    </ol>
+  </section>
+
+  <section id="src">
+    <h2><span class="sid">S_5</span>資料說明</h2>
+    <div class="callout">
+      <p>公司簡介依截至 2026 年中的公開資訊整理，沒有逐家查最新財報。台積電年報只揭露占比 ≥10% 的供應商，而且不寫名字，所以哪家是「主要」供應商是市場普遍認知，不是官方名單。</p>
+    </div>
+    <ul class="pts">
+      <li>報價來源：yfinance，抓取時間 2026-11-30 14:35（台北時間）。東證 14:30（台北時間）收盤，抓取時剛過 5 分鐘，最後一根 K 線可能還沒包含收盤競價。</li>
+      <li>股權與交易細節（例如應用材料持有 BESI 約 9%、持有國際電氣部分股權）引用前請再核對最新公告。</li>
+      <li>BESI、Camtek、Onto Innovation、SK Siltron 沒有通行的中文譯名，保留英文。</li>
+      <li>本頁只整理供應鏈結構，不構成任何買賣建議。</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© <span id="y"></span> ongtsinging24</span>
+    <span><a href="./">回交易分類</a> · <a href="../">回首頁</a></span>
+  </footer>
+</div>
+
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+
+// r: jp tw us eu ot ; c: fe te mt pk fa ; lo: 非純半導體 ; dl: 已下市
+const CO = [
+  // 前段設備
+  {zh:'艾司摩爾',en:'ASML',tk:'ASML',hq:'荷蘭',r:'eu',c:'fe',sub:'微影',d:'全球唯一的 EUV 曝光機供應商，也有 DUV 曝光機和量測產品；High-NA EUV 是 2nm 以下製程的關鍵，中國 DUV 出口受管制。'},
+  {zh:'應用材料',en:'Applied Materials',tk:'AMAT',hq:'美國',r:'us',c:'fe',sub:'沉積／蝕刻／CMP／離子植入',d:'全球營收最大的半導體設備商，產品線涵蓋沉積、蝕刻、CMP、離子植入、量測；中國營收占比高。'},
+  {zh:'科林研發',en:'Lam Research',tk:'LRCX',hq:'美國',r:'us',c:'fe',sub:'蝕刻／沉積',d:'蝕刻和沉積設備大廠，NAND 堆疊與 GAA 製程拉高蝕刻需求；營收受記憶體資本支出循環影響大。'},
+  {zh:'科磊',en:'KLA',tk:'KLAC',hq:'美國',r:'us',c:'fe',sub:'檢測／量測',d:'製程控制（缺陷檢測、量測）龍頭，市占率遠高於同業，毛利率在設備股中最高之一。'},
+  {zh:'東京威力科創',en:'Tokyo Electron (TEL)',tk:'8035.T',hq:'日本',r:'jp',c:'fe',sub:'塗佈顯影／蝕刻／沉積',d:'日本最大的半導體設備商；EUV 塗佈顯影機（track）幾乎只有它在做，另有蝕刻、沉積、清洗設備。'},
+  {zh:'斯庫林',en:'SCREEN',tk:'7735.T',hq:'日本',r:'jp',c:'fe',sub:'清洗',d:'單晶圓清洗設備全球龍頭，另有印刷、顯示器設備事業。'},
+  {zh:'國際電氣',en:'Kokusai Electric',tk:'6525.T',hq:'日本',r:'jp',c:'fe',sub:'批次成膜（ALD／爐管）',d:'前身是日立國際電氣的半導體部門，專做批次式成膜設備；2023 年上市，應用材料持有部分股權。'},
+  {zh:'雷泰克',en:'Lasertec',tk:'6920.T',hq:'日本',r:'jp',c:'fe',sub:'EUV 光罩檢測',d:'EUV 光罩基板與光罩的光化檢測（actinic inspection）設備幾乎獨占；營收集中在少數客戶，訂單起伏大。'},
+  // 測試
+  {zh:'愛德萬測試',en:'Advantest',tk:'6857.T',hq:'日本',r:'jp',c:'te',sub:'ATE 測試機',d:'半導體測試機全球龍頭，SoC 測試受 AI GPU、HBM 驅動；NVIDIA 供應鏈的核心測試供應商。'},
+  {zh:'泰瑞達',en:'Teradyne',tk:'TER',hq:'美國',r:'us',c:'te',sub:'ATE 測試機',d:'ATE 第二大廠，另有協作機器人事業（Universal Robots）；在 AI 測試這塊被愛德萬測試拉開差距。'},
+  // 材料：矽晶圓
+  {zh:'信越化學',en:'Shin-Etsu Chemical',tk:'4063.T',hq:'日本',r:'jp',c:'mt',sub:'矽晶圓',lo:1,d:'全球最大的矽晶圓廠，同時也是 PVC 樹脂龍頭，另做光阻、光罩基板、矽利康；半導體只占一部分營收。'},
+  {zh:'勝高',en:'SUMCO',tk:'3436.T',hq:'日本',r:'jp',c:'mt',sub:'矽晶圓',d:'全球第二大矽晶圓廠，半導體純度高，股價對晶圓庫存循環敏感。'},
+  {zh:'環球晶',en:'GlobalWafers',tk:'6488.TWO',hq:'台灣',r:'tw',c:'mt',sub:'矽晶圓',d:'全球第三大矽晶圓廠，中美晶集團；在美國、歐洲擴廠，2022 年併購世創因德國未核准而失敗。'},
+  {zh:'世創',en:'Siltronic',tk:'WAF.DE',hq:'德國',r:'eu',c:'mt',sub:'矽晶圓',d:'歐洲矽晶圓廠，Wacker Chemie 持有大股。'},
+  {zh:'SK Siltron',en:'SK Siltron',tk:'未上市',hq:'韓國',r:'ot',c:'mt',sub:'矽晶圓',d:'SK 集團旗下的矽晶圓廠，未上市。'},
+  // 材料：光阻與化學品
+  {zh:'捷時雅',en:'JSR',tk:'4185.T',hq:'日本',r:'jp',c:'mt',sub:'光阻劑',dl:1,d:'光阻劑大廠，EUV 光阻有布局（併購 Inpria）；2024 年被 JIC 收購私有化，已下市。'},
+  {zh:'東京應化',en:'Tokyo Ohka Kogyo (TOK)',tk:'4186.T',hq:'日本',r:'jp',c:'mt',sub:'光阻劑',d:'光阻劑全球龍頭之一，KrF／ArF／EUV 都有，半導體純度高。'},
+  {zh:'住友化學',en:'Sumitomo Chemical',tk:'4005.T',hq:'日本',r:'jp',c:'mt',sub:'光阻劑',lo:1,d:'綜合化學集團（農藥、醫藥、石化），半導體光阻占比小，不適合當半導體代理。'},
+  {zh:'福吉米',en:'Fujimi',tk:'5384.T',hq:'日本',r:'jp',c:'mt',sub:'CMP 研磨液',d:'研磨材料專業廠，主力是 CMP 研磨液和矽晶圓研磨材。'},
+  {zh:'英特格',en:'Entegris',tk:'ENTG',hq:'美國',r:'us',c:'mt',sub:'過濾／特用化學品／CMP',d:'過濾、純化、晶圓載具與特用化學品；2022 年併購 CMC Materials 取得 CMP 研磨液，債務負擔較重。'},
+  {zh:'力森諾科',en:'Resonac',tk:'4004.T',hq:'日本',r:'jp',c:'mt',sub:'封裝材料',lo:1,d:'昭和電工與日立化成在 2023 年合併而成，封裝材料（底部填充膠、銅箔基板材料等）領先，另有石化事業。'},
+  {zh:'液化空氣',en:'Air Liquide',tk:'AI.PA',hq:'法國',r:'eu',c:'mt',sub:'工業氣體',lo:1,d:'全球工業氣體龍頭之一，為晶圓廠提供大宗與特殊氣體，常在廠區內設現場供氣站。'},
+  {zh:'林德',en:'Linde',tk:'LIN',hq:'美國／英國',r:'us',c:'mt',sub:'工業氣體',lo:1,d:'全球最大的工業氣體公司，半導體只是其中一塊，屬於穩健的公用事業型股票。'},
+  {zh:'中砂',en:'Kinik',tk:'1560.TW',hq:'台灣',r:'tw',c:'mt',sub:'鑽石碟／再生晶圓',d:'CMP 鑽石碟（研磨墊修整器）與再生晶圓，台積電先進製程的在地供應商。'},
+  {zh:'崇越',en:'Topco Scientific',tk:'5434.TW',hq:'台灣',r:'tw',c:'mt',sub:'材料代理',d:'半導體材料通路商，主力代理信越的光阻與矽晶圓，另有廠務工程事業。'},
+  // 材料：光罩基板
+  {zh:'豪雅',en:'HOYA',tk:'7741.T',hq:'日本',r:'jp',c:'mt',sub:'EUV 光罩基板',lo:1,d:'EUV 光罩基板（mask blank）龍頭，但最大事業是眼鏡鏡片、隱形眼鏡等醫療光學，半導體占比不高。'},
+  {zh:'旭硝子',en:'AGC',tk:'5201.T',hq:'日本',r:'jp',c:'mt',sub:'EUV 光罩基板',lo:1,d:'全球玻璃大廠（建築、汽車、顯示器），另做化學品；EUV 光罩基板的第二大供應商。'},
+  // 先進封裝設備
+  {zh:'迪思科',en:'Disco',tk:'6146.T',hq:'日本',r:'jp',c:'pk',sub:'切割／研磨',d:'晶圓切割與研磨（dicing／grinding）設備全球獨大，HBM 和 CoWoS 都需要薄化、切割。'},
+  {zh:'BESI',en:'BE Semiconductor Industries',tk:'BESI.AS',hq:'荷蘭',r:'eu',c:'pk',sub:'混合鍵合',d:'封裝設備商，混合鍵合（hybrid bonding）設備領先；應用材料 2025 年取得約 9% 股權。'},
+  {zh:'弘塑',en:'GPTC',tk:'3131.TWO',hq:'台灣',r:'tw',c:'pk',sub:'濕製程設備',d:'先進封裝的濕製程設備（清洗、蝕刻、電鍍），CoWoS 擴產的主要受惠股。'},
+  {zh:'辛耘',en:'Scientech',tk:'3583.TWO',hq:'台灣',r:'tw',c:'pk',sub:'濕製程設備',d:'濕製程設備自製加代理，另有再生晶圓事業。'},
+  {zh:'萬潤',en:'All Ring Tech',tk:'6187.TWO',hq:'台灣',r:'tw',c:'pk',sub:'點膠／貼合／AOI',d:'封裝用點膠、貼合、AOI 檢測設備，CoWoS 製程的設備供應商。'},
+  {zh:'均華',en:'Gallant Micro',tk:'6640.TWO',hq:'台灣',r:'tw',c:'pk',sub:'挑揀機／黏晶機',d:'晶片挑揀機（sorter）、黏晶機（die bonder），屬於志聖集團。'},
+  {zh:'志聖',en:'C Sun',tk:'2467.TW',hq:'台灣',r:'tw',c:'pk',sub:'熱製程設備',d:'烘烤、壓膜、壓力烤箱等熱製程設備，涵蓋 PCB 與先進封裝。'},
+  // 封裝載板
+  {zh:'揖斐電',en:'Ibiden',tk:'4062.T',hq:'日本',r:'jp',c:'pk',sub:'ABF 載板',d:'ABF 載板高階龍頭，主要客戶是 Intel、NVIDIA，AI GPU 載板的主力供應商。'},
+  {zh:'欣興',en:'Unimicron',tk:'3037.TW',hq:'台灣',r:'tw',c:'pk',sub:'ABF 載板',d:'全球最大的 ABF 載板廠（聯電集團），另有 PCB、HDI 事業。'},
+  {zh:'南電',en:'Nan Ya PCB',tk:'8046.TW',hq:'台灣',r:'tw',c:'pk',sub:'ABF／BT 載板',d:'台塑集團旗下的 ABF／BT 載板廠，股價受載板景氣循環影響大。'},
+  // 封裝檢測
+  {zh:'Camtek',en:'Camtek',tk:'CAMT',hq:'以色列',r:'ot',c:'pk',sub:'封裝檢測',d:'先進封裝與 HBM 的 2D／3D 檢測量測設備，受 AI 帶動成長。'},
+  {zh:'Onto Innovation',en:'Onto Innovation',tk:'ONTO',hq:'美國',r:'us',c:'pk',sub:'量測／檢測',d:'2019 年由 Rudolph 與 Nanometrics 合併而成，做量測、檢測與封裝曝光設備。'},
+  // 廠務
+  {zh:'漢唐',en:'United Integrated Services',tk:'2404.TW',hq:'台灣',r:'tw',c:'fa',sub:'無塵室統包',d:'無塵室與機電統包工程，台積電最大的廠務承包商之一，跟著台積電到海外建廠（美國、日本）。'},
+  {zh:'帆宣',en:'Marketech',tk:'6196.TW',hq:'台灣',r:'tw',c:'fa',sub:'廠務系統',d:'廠務系統、氣體與化學品供應系統工程，也是艾司摩爾的在地合作夥伴（設備模組代工）。'},
+  {zh:'亞翔',en:'L&K Engineering',tk:'6139.TW',hq:'台灣',r:'tw',c:'fa',sub:'無塵室統包',d:'無塵室工程統包，客戶涵蓋半導體、面板，在東南亞有布局。'},
+  {zh:'洋基工程',en:'Yankey Engineering',tk:'6691.TWO',hq:'台灣',r:'tw',c:'fa',sub:'機電／無塵室',d:'機電與無塵室工程，跟著台積電海外擴廠成長。'},
+];
+const CAT = {fe:'前段設備',te:'測試',mt:'材料',pk:'先進封裝',fa:'廠務'};
+
+const st = {r:'all', c:'all', q:''};
+const list = document.getElementById('list'), hits = document.getElementById('hits');
+function esc(s){return String(s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));}
+function render(){
+  const q = st.q.trim().toLowerCase();
+  const rows = CO.filter(o => (st.r==='all'||o.r===st.r) && (st.c==='all'||o.c===st.c) &&
+    (!q || [o.zh,o.en,o.tk,o.hq,o.sub,o.d,CAT[o.c]].join(' ').toLowerCase().includes(q)));
+  hits.innerHTML = '顯示 <b>' + rows.length + '</b> / ' + CO.length + ' 家';
+  list.innerHTML = rows.length ? rows.map(o =>
+    '<div class="co" data-r="' + o.r + '">' +
+      '<div class="zh">' + esc(o.zh) + '</div>' +
+      (o.en !== o.zh ? '<div class="en">' + esc(o.en) + '</div>' : '') +
+      '<div class="meta"><span class="tk">' + esc(o.tk) + '</span><span>' + esc(o.hq) + '</span><span>' + CAT[o.c] + '・' + esc(o.sub) + '</span>' +
+        (o.lo ? '<span class="lo">非純半導體</span>' : '') + (o.dl ? '<span class="dl">已下市</span>' : '') + '</div>' +
+      '<p>' + esc(o.d) + '</p></div>').join('')
+    : '<p class="empty">沒有符合條件的公司。</p>';
+}
+function wire(id, key){
+  const g = document.getElementById(id);
+  g.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b ? 'true' : 'false'));
+    st[key] = b.dataset.v; render();
+  });
+}
+wire('fr','r'); wire('fc','c');
+document.getElementById('q').addEventListener('input', e => { st.q = e.target.value; render(); });
+render();
+
+// 日商報價快照 2026-11-30（yfinance，14:35 台北時間抓取；漲跌對 11-27 收盤）
+const JP = [
+  ['設備','東京威力科創','8035.T',8574,8220,'EUV 塗佈顯影機幾乎獨家'],
+  ['設備','斯庫林','7735.T',7945,7687,'晶圓清洗設備'],
+  ['設備','愛德萬測試','6857.T',28140,26585,'AI 晶片測試機龍頭'],
+  ['設備','迪思科','6146.T',44860,44280,'切割研磨，CoWoS 必用'],
+  ['材料','信越化學','4063.T',5904,5640,'最大矽晶圓廠，也做光阻'],
+  ['材料','勝高','3436.T',2221.5,2054,'第二大矽晶圓廠'],
+  ['材料','東京應化','4186.T',7513,6966,'光阻劑，EUV 光阻'],
+  ['材料','住友化學','4005.T',483.3,471.4,'光阻劑（半導體占比小）'],
+  ['材料','豪雅','7741.T',24710,24325,'EUV 光罩基板'],
+  ['材料','旭硝子','5201.T',4886,4763,'EUV 光罩基板（主業玻璃）'],
+  ['材料','福吉米','5384.T',2944,2840,'CMP 研磨液'],
+  ['封裝','揖斐電','4062.T',5573,5120,'ABF 載板主力廠'],
+].map(a => ({cat:a[0], zh:a[1], tk:a[2], px:a[3], pct:(a[3]/a[4]-1)*100, d:a[5]}));
+
+document.getElementById('jptb').innerHTML = JP.map(o =>
+  '<tr><td>' + o.cat + '</td><td>' + o.zh + '</td><td class="t">' + o.tk + '</td><td class="num">' +
+  o.px.toLocaleString('en-US') + '</td><td class="num up">+' + o.pct.toFixed(1) + '%</td><td>' + o.d + '</td></tr>').join('');
+
+(function(){
+  const s = JP.slice().sort((a,b) => b.pct - a.pct);
+  const W = 640, rowH = 26, top = 8, left = 110, right = 56, H = top + s.length*rowH + 22;
+  const max = 10, sx = v => left + v/max*(W-left-right);
+  let g = '';
+  for(let t=0; t<=max; t+=2){
+    g += '<line class="grid" x1="' + sx(t) + '" y1="' + top + '" x2="' + sx(t) + '" y2="' + (H-20) + '"/>' +
+         '<text class="mono" x="' + sx(t) + '" y="' + (H-6) + '" text-anchor="middle" style="fill:var(--muted)">' + t + '%</text>';
+  }
+  s.forEach((o,i) => {
+    const y = top + i*rowH;
+    g += '<text x="' + (left-8) + '" y="' + (y+17) + '" text-anchor="end">' + o.zh + '</text>' +
+         '<rect class="bar" x="' + left + '" y="' + (y+5) + '" width="' + (sx(o.pct)-left) + '" height="16"/>' +
+         '<text class="mono" x="' + (sx(o.pct)+6) + '" y="' + (y+17) + '">+' + o.pct.toFixed(1) + '</text>';
+  });
+  const svg = document.getElementById('jpbar');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.innerHTML = g;
+})();
+</script>
+</body>
+</html>
