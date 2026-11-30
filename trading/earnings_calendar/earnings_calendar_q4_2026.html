@@ -106,7 +106,7 @@ h1 small{display:block;font-family:var(--font);font-size:15px;font-weight:400;co
   <nav class="crumb" aria-label="麵包屑"><a href="../../">筆記與教學</a><span class="sep">/</span><a href="../">交易</a><span class="sep">/</span>財報季日曆 2026 Q3</nav>
   <header class="top">
     <h1>2026 Q3 財報季日曆
-      <small>10 月 – 12 月｜美股科技 / 半導體｜依重點關注與觀察清單標色　資料更新 2026-10-08</small>
+      <small>10 月 – 12 月｜美股科技 / 半導體｜依重點關注與觀察清單標色　資料更新 2026-11-30</small>
     </h1>
     <div class="next" id="next" aria-live="polite"></div>
   </header>
@@ -146,6 +146,18 @@ h1 small{display:block;font-family:var(--font);font-size:15px;font-weight:400;co
     </dl>
     <p>實線框＝已確認：公司公告（TSM、ASML、NFLX、LRCX 等），或 10/08 補入的 17 檔中 yfinance 標為非估計者。虛線框＝依歷史節奏或第三方估計，公司正式公告前請以 IR 頁為準；越接近 11–12 月的日期誤差越大。</p>
     <p>TSM 法說會台灣時間 14:00＝美東 02:00，等同美股 BMO。11/20 是 AVGO、SOXX、TSM 11 月 call 的到期日，同時落在 NVDA 財報之後，這一週的 IV 結構值得特別留意。</p>
+    <p><b>未來兩週大事記（11/30–12/14，2026-11-30 更新，日期來源 yfinance earningsTimestamp／TradingView 經濟日曆）</b></p>
+    <dl>
+      <dt>12/01 二</dt><dd>ISM 製造業（預 55.0，前 55.5）、JOLTS；盤後 MRVL、CRDO、MDB</dd>
+      <dt>12/02 三</dt><dd>盤後 CRM、SNOW</dd>
+      <dt>12/03 四</dt><dd>ISM 服務業（預 54.6）</dd>
+      <dt>12/04 五</dt><dd>11 月非農（預 +90K，前 +165K）、失業率（預 4.1%）、密大信心初值</dd>
+      <dt>12/08 二</dt><dd>盤後 SNPS</dd>
+      <dt>12/09 三</dt><dd>FOMC 決議 14:00 ET；盤後 <b>AVGO</b>（重點關注）、ADBE——利率與 AVGO 財報疊在同一晚</dd>
+      <dt>12/10 四</dt><dd>11 月 CPI（YoY 預 3.9%，前 3.7%；核心預 2.7%）、TSM 11 月營收（估）；盤前 CIEN</dd>
+      <dt>12/14 一</dt><dd>盤後 ORCL（待公司確認）</dd>
+    </dl>
+    <p>本次修正：AVGO 12/10→12/9、SNPS 12/9→12/8、ORCL 12/9→12/14、MU 12/16→12/17、CRDO 11/30→12/1、MDB 12/2→12/1；CRWD 由 yfinance 顯示 11/23 已公布（原估 12/1）。</p>
     <p>ANT（Anthropic）IPO：公司 11/12 公告 11/18 定價、11/19 Nasdaq 開始交易；S-1/A 區間 $70–78、8.25 億股（估值約 $1.30T–1.45T）。時程仍以監管放行為準，首筆成交約台北 11/20 凌晨 00:00–02:00。</p>
   </section>
 </div>
@@ -197,18 +209,18 @@ const E = [
   ["PANW","2026-11-17","A",0,"watch"],
   ["INTU","2026-11-19","A",0,"watch"],
   ["WDAY","2026-11-24","A",0,"watch"],
-  ["CRDO","2026-11-30","A",0,"watch"],
-  ["CRWD","2026-12-01","A",0,"watch"],
-  ["MRVL","2026-12-01","A",0,"idx"],
-  ["CRM","2026-12-02","A",0,"watch"],
-  ["MDB","2026-12-02","A",0,"watch"],
-  ["SNOW","2026-12-02","A",0,"watch"],
+  ["CRWD","2026-11-23","B",1,"watch"],
+  ["CRDO","2026-12-01","A",1,"watch"],
+  ["MRVL","2026-12-01","A",1,"idx"],
+  ["CRM","2026-12-02","A",1,"watch"],
+  ["MDB","2026-12-01","A",1,"watch"],
+  ["SNOW","2026-12-02","A",1,"watch"],
   ["ADBE","2026-12-09","A",1,"watch"],
-  ["ORCL","2026-12-09","A",0,"watch"],
-  ["SNPS","2026-12-09","A",0,"watch"],
-  ["AVGO","2026-12-10","A",0,"hold"],
-  ["CIEN","2026-12-10","B",0,"watch"],
-  ["MU","2026-12-16","A",0,"idx"],
+  ["AVGO","2026-12-09","A",1,"hold"],
+  ["SNPS","2026-12-08","A",1,"watch"],
+  ["CIEN","2026-12-10","B",1,"watch"],
+  ["ORCL","2026-12-14","A",0,"watch"],
+  ["MU","2026-12-17","A",1,"idx"],
   ["ACN","2026-12-17","B",1,"watch"]
 ];
 const EV = {
@@ -223,8 +235,12 @@ const EV = {
   "2026-11-20":"OpEx｜AVGO/SOXX/TSM Nov 到期",
   "2026-11-26":"感恩節休市",
   "2026-11-27":"半日市",
+  "2026-12-01":"ISM 製造業｜JOLTS",
+  "2026-12-03":"ISM 服務業",
+  "2026-12-04":"11月非農 NFP",
   "2026-12-09":"FOMC",
-  "2026-12-10":"TSM 11月營收(估)",
+  "2026-12-10":"CPI｜TSM 11月營收(估)",
+  "2026-12-15":"PPI",
   "2026-12-16":"VIX 到期",
   "2026-12-18":"OpEx｜TSM Dec 到期",
   "2026-12-25":"聖誕節休市"
@@ -233,9 +249,11 @@ const CLOSED = new Set(["2026-11-26","2026-12-25"]);
 const NOTE = {
   TSM:"公司已公告；台灣 14:00 / 美東 02:00",
   NVDA:"來源分歧：11/17、11/18、11/25 皆有，待公司公告",
-  AVGO:"估 12/9–12/10",
+  AVGO:"12/9 AMC，與 FOMC 同日（決議 14:00 ET 在前）",
+  CRWD:"yfinance 已列 11/23 實際 EPS（時間戳 05:00 疑為占位，BMO/AMC 未核）",
+  ORCL:"yfinance 給 12/14 非估計，但 call 時間仍是上季舊值，待 IR 確認",
   NFLX:"公司已公告", LRCX:"公司已公告 2:00pm PT", ASML:"公司已公告",
-  CIEN:"yfinance 未滾到下一季，依往年 12 月第二個週四 BMO 估計"
+  CIEN:"12/10 08:30 ET 盤前"
 };
 const pad = n => String(n).padStart(2,"0");
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -307,7 +325,7 @@ function renderNext(){
   if (!up || !held){ document.getElementById("next").innerHTML = `<span>本季重點關注財報已全部公布</span>`; return; }
   const hd = Math.round((new Date(held[1]) - new Date(TODAY))/864e5);
   document.getElementById("next").innerHTML =
-    `<span>下一檔重點關注財報</span><b>${held[0]}　${held[1].slice(5).replace("-","/")}</b><span>還有 ${hd} 天｜${up[0]===held[0]?"":"前一天 "+up[0]+" 先公布｜"}${held[3]?"已確認":"估計"}</span>`;
+    `<span>下一檔重點關注財報</span><b>${held[0]}　${held[1].slice(5).replace("-","/")}</b><span>還有 ${hd} 天｜${up[0]===held[0]?"":"之前 "+up[0]+" 先公布｜"}${held[3]?"已確認":"估計"}</span>`;
 }
 
 document.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => {
