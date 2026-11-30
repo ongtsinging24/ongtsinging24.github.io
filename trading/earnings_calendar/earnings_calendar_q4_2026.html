@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>2026 Q3 財報季日曆｜10–12 月</title>
+<title>財報與重大事件日曆｜2026 年 10–12 月</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -17,8 +17,9 @@
   --idx:#2F4E8C; --idx-soft:#DCE4F4;
   --watch:#6B5B3E; --watch-soft:#EEE7DA;
   --event:#A33A2A; --closed:#DDE2E7;
+  --fed:#A33A2A; --macro:#9A5B00; --exp:#6A3FA0; --mkt:#5E6B78; --corp:#0E6B66;
   --font:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
-  --tick:"Archivo Narrow","Arial Narrow",system-ui,sans-serif;
+  --tick:"Archivo Narrow","Arial Narrow","Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
@@ -27,6 +28,7 @@
     --idx:#8FA9E0; --idx-soft:#1F2C47;
     --watch:#CDB88F; --watch-soft:#38301F;
     --event:#E58A7A; --closed:#26303A;
+    --fed:#E58A7A; --macro:#E3AE5C; --exp:#B9A0E6; --mkt:#93A1AE; --corp:#5CC3BA;
   }
 }
 :root[data-theme="dark"]{
@@ -35,6 +37,7 @@
   --idx:#8FA9E0; --idx-soft:#1F2C47;
   --watch:#CDB88F; --watch-soft:#38301F;
   --event:#E58A7A; --closed:#26303A;
+  --fed:#E58A7A; --macro:#E3AE5C; --exp:#B9A0E6; --mkt:#93A1AE; --corp:#5CC3BA;
 }
 *,*::before,*::after{box-sizing:inherit}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -43,8 +46,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font
 h1{font-family:var(--tick);font-weight:700;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;letter-spacing:-.01em}
 h1 small{display:block;font-family:var(--font);font-size:15px;font-weight:400;color:var(--muted);margin-top:8px;letter-spacing:0}
 .top{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;margin-bottom:22px}
-.next{background:var(--paper);border-left:4px solid var(--hold);padding:12px 16px;min-width:240px}
-.next b{font-family:var(--tick);font-size:28px;display:block;line-height:1.1}
+.next{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.next>div{background:var(--paper);border-left:4px solid var(--hold);padding:12px 16px;min-width:200px}
+.next>div.nx-ev{border-left-color:var(--fed)}
+.next b{font-family:var(--tick);font-size:26px;display:block;line-height:1.1}
 .next span{color:var(--muted);font-size:13px}
 
 /* density strip: the one bold element */
@@ -53,6 +58,7 @@ h1 small{display:block;font-family:var(--font);font-size:15px;font-weight:400;co
 .strip div.h{background:var(--hold);opacity:1}
 .strip div:hover::after,.strip div:focus::after{content:attr(data-l);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;background:var(--ink);color:var(--paper);padding:2px 6px;margin-bottom:4px;z-index:2}
 .strip-axis{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;font-size:11px;color:var(--muted);font-family:var(--tick)}
+.strip-axis .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--fed);margin-left:3px;vertical-align:1px}
 .strip-cap{font-size:13px;color:var(--muted);margin:0 0 22px}
 
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}
@@ -86,6 +92,26 @@ h1 small{display:block;font-family:var(--font);font-size:15px;font-weight:400;co
 .chip.watch{color:var(--watch);border-color:var(--watch);background:var(--watch-soft)}
 .chip.est{border-style:dashed;background:transparent}
 .chip.hidden{display:none}
+.evs{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.evl{--c:var(--mkt);font-size:11px;line-height:1.3;color:var(--muted);border-left:3px solid var(--c);padding-left:5px}
+.evl.hi{color:var(--ink);font-weight:700}
+.evl time{font-family:var(--tick);font-weight:600;color:var(--c);margin-right:3px}
+.c-fed{--c:var(--fed)} .c-macro{--c:var(--macro)} .c-exp{--c:var(--exp)} .c-mkt{--c:var(--mkt)} .c-corp{--c:var(--corp)}
+.legend .sw{display:inline-block;width:4px;height:13px;background:var(--c);margin-right:6px;vertical-align:-2px}
+
+.agenda{background:var(--paper);padding:16px 18px 10px;margin:0 0 26px}
+.agenda h2{font-family:var(--tick);font-size:22px;margin:0 0 2px}
+.agenda .sub{font-size:13px;color:var(--muted);margin:0 0 10px}
+.ag-day{display:grid;grid-template-columns:92px 1fr;gap:4px 14px;padding:8px 0;border-top:1px solid var(--rule)}
+.ag-date{font-family:var(--tick);font-weight:700;font-size:16px}
+.ag-date small{display:block;font-family:var(--font);font-weight:400;font-size:12px;color:var(--muted)}
+.ag-items{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.ag-ev{border-left:3px solid var(--c);padding-left:8px}
+.ag-ev.hi b{color:var(--c)}
+.ag-ev time{font-family:var(--tick);font-weight:600;margin-right:6px}
+.ag-ev em{font-style:normal;color:var(--muted);font-size:13px;margin-left:6px}
+.ag-er{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;color:var(--muted)}
+.ag-empty{color:var(--muted);font-size:14px;padding:6px 0}
 
 .notes{background:var(--paper);padding:18px 20px;font-size:14px;color:var(--ink);max-width:80ch}
 .notes h3{margin:0 0 8px;font-size:16px}
@@ -93,7 +119,7 @@ h1 small{display:block;font-family:var(--font);font-size:15px;font-weight:400;co
 .notes dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:6px 0 10px}
 .notes dt{font-family:var(--tick);font-weight:700}
 .notes dd{margin:0;color:var(--muted)}
-@media (max-width:640px){.top{grid-template-columns:1fr}.next{min-width:0}}
+@media (max-width:640px){.top{grid-template-columns:1fr}.next{grid-template-columns:1fr}.next>div{min-width:0}.ag-day{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:no-preference){.strip div{transition:height .5s ease}}
 .crumb{font-size:13px;color:var(--muted);margin:0 0 14px}
 .crumb a{color:var(--muted);text-decoration:none}
@@ -103,19 +129,30 @@ h1 small{display:block;font-family:var(--font);font-size:15px;font-weight:400;co
 </head>
 <body>
 <div class="wrap">
-  <nav class="crumb" aria-label="麵包屑"><a href="../../">筆記與教學</a><span class="sep">/</span><a href="../">交易</a><span class="sep">/</span>財報季日曆 2026 Q3</nav>
+  <nav class="crumb" aria-label="麵包屑"><a href="../../">筆記與教學</a><span class="sep">/</span><a href="../">交易</a><span class="sep">/</span>財報與重大事件日曆 2026 Q4</nav>
   <header class="top">
-    <h1>2026 Q3 財報季日曆
-      <small>10 月 – 12 月｜美股科技 / 半導體｜依重點關注與觀察清單標色　資料更新 2026-11-30</small>
+    <h1>財報與重大事件日曆
+      <small>2026 年 10 – 12 月｜美股科技 / 半導體財報（Q3 財報季）＋ FOMC、宏觀數據、到期日、休市｜事件時間皆為台北時間 GMT+8　資料更新 2026-11-30</small>
     </h1>
     <div class="next" id="next" aria-live="polite"></div>
   </header>
 
   <div class="strip" id="strip" role="img" aria-label="每週財報家數分布"></div>
   <div class="strip-axis" id="axis"></div>
-  <p class="strip-cap">每週財報家數（綠色＝該週有重點關注標的公布）。10/26 那一週是 mega-cap 集中週。</p>
+  <p class="strip-cap">每週財報家數（綠色＝該週有重點關注標的公布；日期旁紅點＝該週有 FOMC 或高重要性宏觀數據）。10/26 那一週是 mega-cap 集中週。</p>
+
+  <section class="agenda" aria-labelledby="ag-h">
+    <h2 id="ag-h">未來 14 天提醒</h2>
+    <p class="sub" id="ag-sub"></p>
+    <div id="agenda"></div>
+  </section>
 
   <div class="controls" role="group" aria-label="篩選">
+    <button data-v="all" aria-pressed="true">財報＋事件</button>
+    <button data-v="er" aria-pressed="false">只看財報</button>
+    <button data-v="ev" aria-pressed="false">只看事件</button>
+    <button data-hi="1" aria-pressed="false">只看高重要性事件</button>
+    <span class="sep" aria-hidden="true"></span>
     <button data-f="all" aria-pressed="true">全部</button>
     <button data-f="hold" aria-pressed="false">重點關注</button>
     <button data-f="idx" aria-pressed="false">重點 + ETF 重權重</button>
@@ -128,8 +165,15 @@ h1 small{display:block;font-family:var(--font);font-size:15px;font-weight:400;co
     <span><i class="chip idx" style="padding:0;width:14px;height:12px"></i>QQQ / SMH / SOXX 重權重</span>
     <span><i class="chip watch" style="padding:0;width:14px;height:12px"></i>觀察清單</span>
     <span><i class="chip est idx" style="padding:0;width:14px;height:12px"></i>虛線＝估計日期</span>
-    <span><b style="color:var(--event)">紅字</b>＝OpEx / FOMC / 休市等事件</span>
     <span>ᴮ＝盤前 BMO　ᴬ＝盤後 AMC</span>
+  </div>
+  <div class="legend">
+    <span class="c-fed"><i class="sw"></i>聯準會 FOMC</span>
+    <span class="c-macro"><i class="sw"></i>宏觀數據（NFP / CPI / PCE / GDP…）</span>
+    <span class="c-exp"><i class="sw"></i>OpEx / VIX 到期</span>
+    <span class="c-mkt"><i class="sw"></i>休市 / 半日市 / 選舉</span>
+    <span class="c-corp"><i class="sw"></i>公司事件（TSM 月營收、IPO）</span>
+    <span><b>粗體</b>＝高重要性　時間＝台北 GMT+8</span>
   </div>
 
   <main id="cal"></main>
@@ -141,23 +185,17 @@ h1 small{display:block;font-family:var(--font);font-size:15px;font-weight:400;co
       <dt>AMC</dt><dd>After Market Close，盤後公布 → 次一交易日反應（IV crush 在次日）</dd>
       <dt>OpEx</dt><dd>Options Expiration，月選擇權到期日（第三個週五）</dd>
       <dt>VIX 到期</dt><dd>VIX 期貨／選擇權結算日（週三），＝次月 SPX OpEx 往前推 30 天</dd>
-      <dt>FOMC</dt><dd>Federal Open Market Committee，聯準會利率決議（第二天下午 2:00 ET）</dd>
+      <dt>FOMC</dt><dd>Federal Open Market Committee，聯準會利率決議（第二天下午 2:00 ET；12 月為美東標準時間＝台北次日 03:00）</dd>
       <dt>IV</dt><dd>Implied Volatility，隱含波動率</dd>
+      <dt>NFP</dt><dd>Non-Farm Payrolls，非農就業（通常每月第一個週五 08:30 ET）</dd>
+      <dt>CPI / PPI</dt><dd>Consumer / Producer Price Index，消費者／生產者物價（08:30 ET）</dd>
+      <dt>PCE</dt><dd>Personal Consumption Expenditures，個人消費支出物價，聯準會偏好的通膨口徑</dd>
+      <dt>ISM / JOLTS</dt><dd>供應管理協會 PMI（10:00 ET）／職缺調查（10:00 ET）</dd>
+      <dt>時區</dt><dd>美國 11/1 結束夏令時間：此前 08:30 ET＝台北 20:30、FOMC 14:00 ET＝台北次日 02:00；此後分別是 21:30、次日 03:00。盤後財報約台北次日 04:00（夏令）／05:00（冬令）起</dd>
     </dl>
     <p>實線框＝已確認：公司公告（TSM、ASML、NFLX、LRCX 等），或 10/08 補入的 17 檔中 yfinance 標為非估計者。虛線框＝依歷史節奏或第三方估計，公司正式公告前請以 IR 頁為準；越接近 11–12 月的日期誤差越大。</p>
     <p>TSM 法說會台灣時間 14:00＝美東 02:00，等同美股 BMO。11/20 是 AVGO、SOXX、TSM 11 月 call 的到期日，同時落在 NVDA 財報之後，這一週的 IV 結構值得特別留意。</p>
-    <p><b>未來兩週大事記（11/30–12/14，2026-11-30 更新，日期來源 yfinance earningsTimestamp／TradingView 經濟日曆）</b></p>
-    <dl>
-      <dt>12/01 二</dt><dd>ISM 製造業（預 55.0，前 55.5）、JOLTS；盤後 MRVL、CRDO、MDB</dd>
-      <dt>12/02 三</dt><dd>盤後 CRM、SNOW</dd>
-      <dt>12/03 四</dt><dd>ISM 服務業（預 54.6）</dd>
-      <dt>12/04 五</dt><dd>11 月非農（預 +90K，前 +165K）、失業率（預 4.1%）、密大信心初值</dd>
-      <dt>12/08 二</dt><dd>盤後 SNPS</dd>
-      <dt>12/09 三</dt><dd>FOMC 決議 14:00 ET；盤後 <b>AVGO</b>（重點關注）、ADBE——利率與 AVGO 財報疊在同一晚</dd>
-      <dt>12/10 四</dt><dd>11 月 CPI（YoY 預 3.9%，前 3.7%；核心預 2.7%）、TSM 11 月營收（估）；盤前 CIEN</dd>
-      <dt>12/14 一</dt><dd>盤後 ORCL（待公司確認）</dd>
-    </dl>
-    <p>本次修正：AVGO 12/10→12/9、SNPS 12/9→12/8、ORCL 12/9→12/14、MU 12/16→12/17、CRDO 11/30→12/1、MDB 12/2→12/1；CRWD 由 yfinance 顯示 11/23 已公布（原估 12/1）。</p>
+    <p>宏觀事件日期與預估值來源：TradingView 經濟日曆（2026-11-30 抓取）；已公布的事件在提示中附實際值。11/30 財報日期修正：AVGO 12/10→12/9、SNPS 12/9→12/8、ORCL 12/9→12/14、MU 12/16→12/17、CRDO 11/30→12/1、MDB 12/2→12/1；CRWD 由 yfinance 顯示 11/23 已公布（原估 12/1）。</p>
     <p>ANT（Anthropic）IPO：公司 11/12 公告 11/18 定價、11/19 Nasdaq 開始交易；S-1/A 區間 $70–78、8.25 億股（估值約 $1.30T–1.45T）。時程仍以監管放行為準，首筆成交約台北 11/20 凌晨 00:00–02:00。</p>
   </section>
 </div>
@@ -223,33 +261,50 @@ const E = [
   ["MU","2026-12-17","A",1,"idx"],
   ["ACN","2026-12-17","B",1,"watch"]
 ];
-const EV = {
-  "2026-10-08":"TSM 9月營收",
-  "2026-10-16":"OpEx",
-  "2026-10-21":"VIX 到期",
-  "2026-10-28":"FOMC",
-  "2026-11-03":"美國期中選舉",
-  "2026-11-10":"TSM 10月營收(估)",
-  "2026-11-18":"VIX 到期｜ANT IPO 定價",
-  "2026-11-19":"ANT 上市(Nasdaq)",
-  "2026-11-20":"OpEx｜AVGO/SOXX/TSM Nov 到期",
-  "2026-11-26":"感恩節休市",
-  "2026-11-27":"半日市",
-  "2026-12-01":"ISM 製造業｜JOLTS",
-  "2026-12-03":"ISM 服務業",
-  "2026-12-04":"11月非農 NFP",
-  "2026-12-09":"FOMC",
-  "2026-12-10":"CPI｜TSM 11月營收(估)",
-  "2026-12-15":"PPI",
-  "2026-12-16":"VIX 到期",
-  "2026-12-18":"OpEx｜TSM Dec 到期",
-  "2026-12-25":"聖誕節休市"
-};
-const CLOSED = new Set(["2026-11-26","2026-12-25"]);
+// 事件：[日期(美國當地), 名稱, 類別 fed|macro|exp|mkt|corp, 台北時間(GMT+8), 1=高重要性, 備註]
+const EV = [
+  ["2026-10-02","9月非農 NFP","macro","20:30",1,"實際 +60K（預 +90K）；失業率 4.2%"],
+  ["2026-10-08","TSM 9月營收","corp","",0,""],
+  ["2026-10-09","密大信心初值","macro","22:00",0,"實際 46.3"],
+  ["2026-10-14","9月 CPI","macro","20:30",1,"YoY 3.7%（預 3.6%）；核心 2.6%"],
+  ["2026-10-15","9月 PPI｜零售銷售","macro","20:30",1,"PPI MoM +1.4%（預 +0.5%）；零售 +0.8%"],
+  ["2026-10-16","OpEx","exp","",1,"月選擇權到期"],
+  ["2026-10-21","VIX 到期","exp","",0,""],
+  ["2026-10-28","FOMC 決議","fed","10/29 02:00",1,"維持 4.00%"],
+  ["2026-10-29","Q3 GDP 初值｜9月 PCE","macro","20:30",1,"GDP 3.4%（預 3.2%）；核心 PCE MoM 0.3%"],
+  ["2026-11-03","美國期中選舉","mkt","",1,""],
+  ["2026-11-06","10月非農 NFP","macro","21:30",1,"實際 +165K（預 +65K）；失業率 4.1%"],
+  ["2026-11-10","10月 CPI","macro","21:30",1,"MoM 0.4%（預 0.3%）；核心 MoM 0.3%"],
+  ["2026-11-10","TSM 10月營收(估)","corp","",0,""],
+  ["2026-11-13","10月 PPI","macro","21:30",0,"MoM 0.3%（預 0.4%）"],
+  ["2026-11-17","10月零售銷售","macro","21:30",0,"MoM 0.2%"],
+  ["2026-11-18","VIX 到期","exp","",0,""],
+  ["2026-11-18","ANT IPO 定價","corp","",1,"S-1/A 區間 $70–78、8.25 億股"],
+  ["2026-11-19","ANT 上市(Nasdaq)","corp","11/20 00:00–02:00",1,"首筆成交約台北此時段"],
+  ["2026-11-20","OpEx｜AVGO/SOXX/TSM Nov 到期","exp","",1,""],
+  ["2026-11-25","Q3 GDP 二估｜10月 PCE","macro","21:30",1,"GDP 4.3%（預 3.5%）；核心 PCE MoM 0.3%"],
+  ["2026-11-26","感恩節休市","mkt","",1,""],
+  ["2026-11-27","半日市","mkt","11/28 02:00 收盤",0,"13:00 ET 提前收盤"],
+  ["2026-12-01","ISM 製造業｜JOLTS","macro","23:00",0,"ISM 預 55.0（前 55.5）；JOLTS 預 7.5M"],
+  ["2026-12-03","ISM 服務業","macro","23:00",0,"預 54.6（前 54.5）"],
+  ["2026-12-04","11月非農 NFP","macro","21:30",1,"預 +90K（前 +165K）；失業率預 4.1%"],
+  ["2026-12-04","密大信心初值","macro","23:00",0,"預 52.5（前 51.0）"],
+  ["2026-12-09","FOMC 決議","fed","12/10 03:00",1,"記者會台北 03:30；同晚盤後 AVGO"],
+  ["2026-12-10","11月 CPI","macro","21:30",1,"YoY 預 3.9%（前 3.7%）；核心 YoY 預 2.7%"],
+  ["2026-12-10","TSM 11月營收(估)","corp","",0,""],
+  ["2026-12-15","11月 PPI","macro","21:30",0,""],
+  ["2026-12-16","11月零售銷售","macro","21:30",0,""],
+  ["2026-12-16","VIX 到期","exp","",0,""],
+  ["2026-12-18","季度 OpEx（四巫日）｜TSM Dec 到期","exp","",1,"指數期貨與選擇權季度到期"],
+  ["2026-12-23","Q3 GDP 終值｜11月 PCE","macro","21:30",1,""],
+  ["2026-12-24","半日市","mkt","12/25 02:00 收盤",0,"13:00 ET 提前收盤"],
+  ["2026-12-25","聖誕節休市","mkt","",1,""]
+];
+const CLOSED = new Set(EV.filter(v => v[1].includes("休市")).map(v => v[0]));
 const NOTE = {
   TSM:"公司已公告；台灣 14:00 / 美東 02:00",
   NVDA:"來源分歧：11/17、11/18、11/25 皆有，待公司公告",
-  AVGO:"12/9 AMC，與 FOMC 同日（決議 14:00 ET 在前）",
+  AVGO:"12/9 AMC（台北 12/10 05:00 起），與 FOMC 同日（決議台北 03:00 在前）",
   CRWD:"yfinance 已列 11/23 實際 EPS（時間戳 05:00 疑為占位，BMO/AMC 未核）",
   ORCL:"yfinance 給 12/14 非估計，但 call 時間仍是上季舊值，待 IR 確認",
   NFLX:"公司已公告", LRCX:"公司已公告 2:00pm PT", ASML:"公司已公告",
@@ -258,10 +313,16 @@ const NOTE = {
 const pad = n => String(n).padStart(2,"0");
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const TODAY = iso(new Date());
-const byDay = {};
+const WD = ["日","一","二","三","四","五","六"];
+const byDay = {}, evByDay = {};
 E.forEach(e => (byDay[e[1]] ||= []).push(e));
+EV.forEach(v => (evByDay[v[0]] ||= []).push(v));
+const esc = t => t.replace(/"/g,"&quot;");
 
-let filt = "all", confOnly = false;
+let filt = "all", confOnly = false, view = "all", hiOnly = false;
+const showER = () => view !== "ev", showEV = () => view !== "er";
+const evVisible = v => showEV() && (!hiOnly || v[4]);
+const evLine = v => `<div class="evl c-${v[2]}${v[4]?" hi":""}" title="${esc(v[1]+(v[3]?"｜台北 "+v[3]:"")+(v[5]?"｜"+v[5]:""))}">${v[3]?`<time>${v[3]}</time>`:""}${v[1]}</div>`;
 function visible(e){
   if (confOnly && !e[3]) return false;
   if (filt === "hold") return e[4] === "hold";
@@ -276,8 +337,9 @@ function render(){
   for (const [m,zh,en] of months){
     const sec = document.createElement("section");
     sec.className = "month";
-    const cnt = E.filter(e => +e[1].slice(5,7) === m+1 && visible(e)).length;
-    sec.innerHTML = `<h2>${zh}<span>${en} 2026｜${cnt} 檔</span></h2>`;
+    const cnt = showER() ? E.filter(e => +e[1].slice(5,7) === m+1 && visible(e)).length : 0;
+    const ecnt = EV.filter(v => +v[0].slice(5,7) === m+1 && evVisible(v)).length;
+    sec.innerHTML = `<h2>${zh}<span>${en} 2026｜${showER()?cnt+" 檔財報":""}${showER()&&showEV()?"・":""}${showEV()?ecnt+" 個事件":""}</span></h2>`;
     const sc = document.createElement("div"); sc.className = "scroller";
     const g = document.createElement("div"); g.className = "grid";
     ["週一","週二","週三","週四","週五"].forEach(d => g.insertAdjacentHTML("beforeend",`<div class="dow">${d}</div>`));
@@ -289,8 +351,10 @@ function render(){
       const k = iso(d), inM = d.getMonth() === m;
       const cell = document.createElement("div");
       cell.className = "day" + (inM ? "" : " out") + (CLOSED.has(k) ? " closed" : "") + (k === TODAY ? " today" : "");
-      let h = `<div class="dn"><span>${d.getDate()}</span>${inM && EV[k] ? `<span class="ev">${EV[k]}</span>` : ""}</div>`;
-      if (inM && byDay[k]){
+      let h = `<div class="dn"><span>${d.getDate()}</span></div>`;
+      const evs = inM ? (evByDay[k]||[]).filter(evVisible) : [];
+      if (evs.length) h += `<div class="evs">` + evs.map(evLine).join("") + `</div>`;
+      if (inM && byDay[k] && showER()){
         h += `<div class="chips">` + byDay[k].map(e => {
           const tip = `${e[0]}｜${e[1]} ${e[2]==="B"?"盤前 BMO":"盤後 AMC"}｜${e[3]?"已確認":"估計"}${NOTE[e[0]]?"｜"+NOTE[e[0]]:""}`;
           return `<span class="chip ${e[4]}${e[3]?"":" est"}${visible(e)?"":" hidden"}" tabindex="0" title="${tip}" aria-label="${tip}">${e[0]}<sub>${e[2]==="B"?"ᴮ":"ᴬ"}</sub></span>`;
@@ -302,6 +366,7 @@ function render(){
     sc.appendChild(g); sec.appendChild(sc); cal.appendChild(sec);
   }
   renderStrip();
+  renderAgenda();
 }
 
 function renderStrip(){
@@ -312,22 +377,60 @@ function renderStrip(){
   const data = weeks.map(w => {
     const end = new Date(w); end.setDate(w.getDate()+4);
     const list = E.filter(e => { const t = new Date(e[1]+"T00:00"); return t >= w && t <= end && visible(e); });
-    return {w, n:list.length, hold:list.some(e => e[4]==="hold"), names:list.map(e=>e[0]).join(" ")};
+    const hiEv = EV.some(v => { const t = new Date(v[0]+"T00:00"); return t >= w && t <= end && v[4] && (v[2]==="fed"||v[2]==="macro"); });
+    return {w, n:list.length, hold:list.some(e => e[4]==="hold"), hiEv, names:list.map(e=>e[0]).join(" ")};
   });
   const max = Math.max(1, ...data.map(x=>x.n));
   strip.innerHTML = data.map(x => `<div class="${x.hold?"h":""}" tabindex="0" style="height:${Math.max(3,x.n/max*100)}%" data-l="${x.w.getMonth()+1}/${x.w.getDate()} 週：${x.n} 檔" title="${x.names}"></div>`).join("");
-  axis.innerHTML = data.map(x => `<span>${x.w.getMonth()+1}/${x.w.getDate()}</span>`).join("");
+  axis.innerHTML = data.map(x => `<span>${x.w.getMonth()+1}/${x.w.getDate()}${x.hiEv?'<i class="dot" title="FOMC／高重要性宏觀數據"></i>':""}</span>`).join("");
+}
+
+function renderAgenda(){
+  const t0 = new Date(TODAY+"T00:00"), t1 = new Date(t0); t1.setDate(t0.getDate()+14);
+  document.getElementById("ag-sub").textContent =
+    `${t0.getMonth()+1}/${t0.getDate()} – ${t1.getMonth()+1}/${t1.getDate()}｜事件時間為台北 GMT+8；財報 ᴮ 盤前＝台北當晚、ᴬ 盤後＝台北次日清晨。上方篩選同樣作用於此清單。`;
+  let html = "";
+  for (let d = new Date(t0); d <= t1; d.setDate(d.getDate()+1)){
+    const k = iso(d);
+    const evs = (evByDay[k]||[]).filter(evVisible);
+    const ers = showER() ? (byDay[k]||[]).filter(visible) : [];
+    if (!evs.length && !ers.length) continue;
+    const rel = Math.round((d - t0)/864e5);
+    html += `<div class="ag-day"><div class="ag-date">${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）<small>${rel===0?"今天":rel===1?"明天":rel+" 天後"}</small></div><div class="ag-items">`;
+    html += evs.map(v => `<div class="ag-ev c-${v[2]}${v[4]?" hi":""}">${v[3]?`<time>台北 ${v[3]}</time>`:""}<b>${v[1]}</b>${v[5]?`<em>${v[5]}</em>`:""}</div>`).join("");
+    const grp = t => ers.filter(e => e[2]===t).map(e => `<span class="chip ${e[4]}${e[3]?"":" est"}" title="${esc(e[0]+(NOTE[e[0]]?"｜"+NOTE[e[0]]:""))}">${e[0]}</span>`).join("");
+    const b = grp("B"), am = grp("A");
+    if (b) html += `<div class="ag-er">盤前 ᴮ ${b}</div>`;
+    if (am) html += `<div class="ag-er">盤後 ᴬ ${am}</div>`;
+    html += `</div></div>`;
+  }
+  document.getElementById("agenda").innerHTML = html || `<p class="ag-empty">未來 14 天沒有符合篩選的財報或事件。</p>`;
 }
 
 function renderNext(){
-  const up = E.filter(e => e[1] >= TODAY && e[4] !== "watch").sort((a,b)=>a[1].localeCompare(b[1]))[0];
-  const held = E.find(e => e[4]==="hold" && e[1] >= TODAY);
-  if (!up || !held){ document.getElementById("next").innerHTML = `<span>本季重點關注財報已全部公布</span>`; return; }
-  const hd = Math.round((new Date(held[1]) - new Date(TODAY))/864e5);
-  document.getElementById("next").innerHTML =
-    `<span>下一檔重點關注財報</span><b>${held[0]}　${held[1].slice(5).replace("-","/")}</b><span>還有 ${hd} 天｜${up[0]===held[0]?"":"之前 "+up[0]+" 先公布｜"}${held[3]?"已確認":"估計"}</span>`;
+  const box = document.getElementById("next");
+  const held = E.filter(e => e[4]==="hold" && e[1] >= TODAY).sort((a,b)=>a[1].localeCompare(b[1]))[0];
+  const ev = EV.filter(v => v[4] && (v[2]==="fed"||v[2]==="macro") && v[0] >= TODAY).sort((a,b)=>a[0].localeCompare(b[0]))[0];
+  const days = k => Math.round((new Date(k+"T00:00") - new Date(TODAY+"T00:00"))/864e5);
+  const dd = n => n===0 ? "今天" : `還有 ${n} 天`;
+  let h = "";
+  h += held
+    ? `<div><span>下一檔重點關注財報</span><b>${held[0]}　${held[1].slice(5).replace("-","/")}</b><span>${dd(days(held[1]))}｜${held[2]==="B"?"盤前":"盤後"}｜${held[3]?"已確認":"估計"}</span></div>`
+    : `<div><span>本季重點關注財報已全部公布</span></div>`;
+  h += ev
+    ? `<div class="nx-ev"><span>下一個重大事件</span><b>${ev[1].split("｜")[0]}</b><span>${ev[0].slice(5).replace("-","/")}｜台北 ${ev[3]}｜${dd(days(ev[0]))}</span></div>`
+    : `<div class="nx-ev"><span>本季重大事件已全部過去</span></div>`;
+  box.innerHTML = h;
 }
 
+document.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => {
+  view = b.dataset.v;
+  document.querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", x===b));
+  render();
+}));
+document.querySelector("[data-hi]").addEventListener("click", e => {
+  hiOnly = !hiOnly; e.currentTarget.setAttribute("aria-pressed", hiOnly); render();
+});
 document.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => {
   filt = b.dataset.f;
   document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x===b));
