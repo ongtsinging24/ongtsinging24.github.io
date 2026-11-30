@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>台積電供應商地圖｜設備・材料・先進封裝・廠務</title>
-<meta name="description" content="台積電主要供應商依製程環節分成材料、前段設備、測試、先進封裝與廠務五層，共 43 家公司的中英名稱、代號、總部與簡介；可依地區（含只看日商）、環節與關鍵字篩選，附日系供應商 2026-11-30 報價快照。">
+<meta name="description" content="台積電主要供應商依製程環節分成材料、前段設備、測試、先進封裝與廠務五層，共 43 家一階供應商（另收 1 家二階）的中英名稱、代號、總部與簡介；可依地區（含只看日商）、環節與關鍵字篩選，附日系供應商 2026-11-30 報價快照。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
     --ext:#8DB6CF; --night:#6B5B95;
     --serif:"Noto Serif TC","Songti TC",serif;
     --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --mono:"IBM Plex Mono",ui-monospace,monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei";
   }
   @media (prefers-color-scheme:dark){
     :root:not([data-theme="light"]){
@@ -122,6 +122,8 @@
   .co .meta span.lo{border-color:var(--warn);color:var(--warn)}
   .co .meta span.dl{border-color:var(--bear);color:var(--bear)}
   .co p{margin:0;font-size:15px;line-height:1.65}
+  .co.t2{border-style:dashed;border-left-style:solid}
+  .co .meta span.t2{border-style:dashed;color:var(--ink)}
   .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:4px 0 10px}
   .legend i{display:inline-block;width:14px;height:10px;margin-right:6px}
   .empty{color:var(--muted);font-size:15px}
@@ -151,7 +153,7 @@
   <header>
     <p class="eyebrow">Trading · Supply Chain</p>
     <h1>台積電供應商地圖</h1>
-    <p class="lede">把台積電的主要供應商依製程環節排成五層：<strong>材料</strong>、<strong>前段設備</strong>、<strong>測試</strong>、<strong>先進封裝</strong>、<strong>廠務</strong>。共 43 家公司，每家附中英名稱、代號、總部與一句話角色，可依地區（含只看日商）、環節與關鍵字篩選，方便快速記憶。</p>
+    <p class="lede">把台積電的主要供應商依製程環節排成五層：<strong>材料</strong>、<strong>前段設備</strong>、<strong>測試</strong>、<strong>先進封裝</strong>、<strong>廠務</strong>。共 43 家一階供應商，另收 1 家<strong>二階</strong>（供應商的供應商），每家附中英名稱、代號、總部與一句話角色，可依地區（含只看日商）、環節與關鍵字篩選，方便快速記憶。</p>
     <div class="verdict">
       <div><b>單一供應商</b><span>EUV 曝光機只有艾司摩爾；EUV 塗佈顯影機幾乎只有東京威力科創</span></div>
       <div><b>營收有時差</b><span>設備商跟資本支出，落後一到兩季；材料商跟產能利用率</span></div>
@@ -181,7 +183,7 @@
     <h2><span class="sid">S_1</span>供應鏈圖：五層各是誰</h2>
     <p>由左到右是晶圓從原料走到出貨的順序；廠務在下方，是蓋廠階段的供應商。每格只列代表性公司，完整名單在下一節。</p>
     <div class="fig">
-      <svg class="chain" viewBox="0 0 1000 330" role="img" aria-label="台積電供應鏈五層示意圖">
+      <svg class="chain" viewBox="0 0 1000 340" role="img" aria-label="台積電供應鏈五層示意圖">
         <defs>
           <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker>
         </defs>
@@ -237,6 +239,11 @@
         <rect class="bar-top fa" x="400" y="250" width="200" height="5"/>
         <text class="hd" x="412" y="278">廠務／無塵室</text>
         <text x="412" y="304">漢唐・帆宣・亞翔・洋基</text>
+        <!-- 二階 -->
+        <rect class="box" x="640" y="256" width="200" height="72" style="stroke-dasharray:5 4"/>
+        <text class="hd" x="652" y="282" style="font-size:13px">二階：載板曝光設備</text>
+        <text x="652" y="306">華展電機（代理日本 ORC）</text>
+        <path class="dash" d="M700,256 L700,222" marker-end="url(#ah)"/>
         <!-- 箭頭 -->
         <path class="arr" d="M185,120 L213,120" marker-end="url(#ah)"/>
         <path class="arr" d="M400,120 L428,120" marker-end="url(#ah)"/>
@@ -244,12 +251,12 @@
         <path class="arr" d="M800,120 L828,120" marker-end="url(#ah)"/>
         <path class="dash" d="M500,250 L500,172" marker-end="url(#ah)"/>
       </svg>
-      <p class="cap">實線箭頭是製程流向；虛線是蓋廠時的供應關係。窄螢幕可左右捲動這張圖。</p>
+      <p class="cap">實線箭頭是製程流向；虛線是間接供應關係（廠務供應蓋廠；虛線框是二階供應商，經由載板廠間接供應）。窄螢幕可左右捲動這張圖。</p>
     </div>
   </section>
 
   <section id="cos">
-    <h2><span class="sid">S_2</span>公司速查：43 家，可篩選</h2>
+    <h2><span class="sid">S_2</span>公司速查：43 家一階＋1 家二階，可篩選</h2>
     <p>卡片大字是中文名，下方是英文名。選「日本」就是只看日商；也可以直接打關鍵字（中文、英文、代號、角色都能搜，例如「EUV」「載板」「8035」）。</p>
     <div class="filters">
       <div class="frow"><span class="seg-lab">地區</span>
@@ -270,6 +277,7 @@
           <button type="button" data-v="mt" aria-pressed="false">材料</button>
           <button type="button" data-v="pk" aria-pressed="false">先進封裝</button>
           <button type="button" data-v="fa" aria-pressed="false">廠務</button>
+          <button type="button" data-v="t2" aria-pressed="false">二階</button>
         </div>
       </div>
       <div class="frow"><span class="seg-lab">搜尋</span><input class="q" id="q" type="search" placeholder="名稱、代號或關鍵字" aria-label="搜尋公司"></div>
@@ -281,6 +289,7 @@
       <span><i style="background:var(--night)"></i>歐洲</span>
       <span><i style="background:var(--warn)"></i>韓國・以色列</span>
       <span><i style="background:transparent;border:1px solid var(--warn)"></i>非純半導體</span>
+      <span><i style="background:transparent;border:1px dashed var(--muted)"></i>二階供應商</span>
     </div>
     <p class="hits" id="hits">需要啟用 JavaScript 才能顯示公司卡片。</p>
     <div class="cos" id="list"></div>
@@ -388,8 +397,10 @@ const CO = [
   {zh:'帆宣',en:'Marketech',tk:'6196.TW',hq:'台灣',r:'tw',c:'fa',sub:'廠務系統',d:'廠務系統、氣體與化學品供應系統工程，也是艾司摩爾的在地合作夥伴（設備模組代工）。'},
   {zh:'亞翔',en:'L&K Engineering',tk:'6139.TW',hq:'台灣',r:'tw',c:'fa',sub:'無塵室統包',d:'無塵室工程統包，客戶涵蓋半導體、面板，在東南亞有布局。'},
   {zh:'洋基工程',en:'Yankey Engineering',tk:'6691.TWO',hq:'台灣',r:'tw',c:'fa',sub:'機電／無塵室',d:'機電與無塵室工程，跟著台積電海外擴廠成長。'},
+  // 二階：供應商的供應商（不在台積電一階名單內）
+  {zh:'華展電機',en:'華展電機股份有限公司',tk:'代號未查證',hq:'台灣',r:'tw',c:'t2',sub:'載板／面板曝光設備',up:'載板廠、面板廠',d:'代理日本 ORC 的 UV 燈管與曝光機：DI 曝光機（PCB、封裝載板線路曝光）、面板 EDGE／彩色濾光片曝光機、UV 能量表、UV 乾燥機、板面清潔機。和台積電的連結是間接的：欣興、南電等 ABF 載板廠需要 DI 曝光機，CoWoS 載板擴產才會傳到它這一層；半導體曝光燈管只用於舊型 i-line 步進機或光罩對準機。是否上市櫃、營收結構都未查證。'},
 ];
-const CAT = {fe:'前段設備',te:'測試',mt:'材料',pk:'先進封裝',fa:'廠務'};
+const CAT = {fe:'前段設備',te:'測試',mt:'材料',pk:'先進封裝',fa:'廠務',t2:'二階'};
 
 const st = {r:'all', c:'all', q:''};
 const list = document.getElementById('list'), hits = document.getElementById('hits');
@@ -400,11 +411,11 @@ function render(){
     (!q || [o.zh,o.en,o.tk,o.hq,o.sub,o.d,CAT[o.c]].join(' ').toLowerCase().includes(q)));
   hits.innerHTML = '顯示 <b>' + rows.length + '</b> / ' + CO.length + ' 家';
   list.innerHTML = rows.length ? rows.map(o =>
-    '<div class="co" data-r="' + o.r + '">' +
+    '<div class="co' + (o.c==='t2' ? ' t2' : '') + '" data-r="' + o.r + '">' +
       '<div class="zh">' + esc(o.zh) + '</div>' +
       (o.en !== o.zh ? '<div class="en">' + esc(o.en) + '</div>' : '') +
       '<div class="meta"><span class="tk">' + esc(o.tk) + '</span><span>' + esc(o.hq) + '</span><span>' + CAT[o.c] + '・' + esc(o.sub) + '</span>' +
-        (o.lo ? '<span class="lo">非純半導體</span>' : '') + (o.dl ? '<span class="dl">已下市</span>' : '') + '</div>' +
+        (o.lo ? '<span class="lo">非純半導體</span>' : '') + (o.dl ? '<span class="dl">已下市</span>' : '') + (o.up ? '<span class="t2">供貨給 ' + esc(o.up) + '</span>' : '') + '</div>' +
       '<p>' + esc(o.d) + '</p></div>').join('')
     : '<p class="empty">沒有符合條件的公司。</p>';
 }
