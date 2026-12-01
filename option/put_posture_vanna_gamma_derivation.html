@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>客戶買／賣 put 之後，造市商會怎麼動｜期權講義</title>
+<meta name="description" content="從客戶 BUY／SELL put 推到造市商的 delta 正負，再推到 IV 下降（vanna）、時間流逝（charm）、價格移動（gamma）各自逼出的買賣盤；vanna 在價平附近翻號；用 SPX 7,300 的 40K 口 short put 試算量級，說明「short put 撐盤」多半是負 gamma 放大。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  h3 .sid{font-family:var(--mono);font-size:13px;color:var(--muted);font-weight:500;margin-right:8px}
+
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.n,th.n{text-align:right;white-space:nowrap}
+  .bear{color:var(--bear);font-weight:700}
+  .bull{color:var(--bull);font-weight:700}
+  .warnc{color:var(--warn);font-weight:700}
+  tr.hl td{background:var(--soft)}
+
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+
+  .axes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+  .ax{border:1px solid var(--rule);border-top:4px solid var(--bear);padding:16px 18px;background:var(--paper)}
+  .ax:nth-child(2){border-top-color:var(--bull)}
+  .ax h3{margin:0 0 6px}
+  .ax .q{color:var(--muted);font-size:15px;margin:0 0 8px}
+  .ax ol{margin:6px 0;padding-left:1.3em;font-size:15.5px}
+  .ax li{margin:5px 0}
+
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  .quote{border-left:4px solid var(--accent);padding:6px 16px;margin:14px 0;max-width:44em;color:var(--muted);font-style:italic}
+  .formula{font-family:var(--mono);background:var(--paper);border:1px solid var(--rule);padding:10px 14px;margin:14px 0;max-width:44em;overflow-x:auto}
+  .check{list-style:none;padding:0;max-width:44em}
+  .check li{padding:8px 0 8px 32px;border-bottom:1px dashed var(--rule);position:relative}
+  .check li::before{content:"";position:absolute;left:4px;top:13px;width:14px;height:14px;border:2px solid var(--accent)}
+  ul.rel{max-width:44em;padding-left:1.2em}
+  ul.rel li{margin:8px 0}
+
+  .chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0;max-width:46em}
+  .chain span{border:1px solid var(--rule);background:var(--paper);padding:6px 12px;font-size:15px}
+  .chain i{font-style:normal;color:var(--muted)}
+
+  .calc{border:1px solid var(--rule);background:var(--paper);padding:18px 20px;margin:18px 0;max-width:760px}
+  .calc .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}
+  .calc label{display:block;font-size:14px;color:var(--muted)}
+  .calc input,.calc select{width:100%;font-family:var(--mono);font-size:15px;padding:6px 8px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink)}
+  .calc .out{margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .calc .out div{border-top:3px solid var(--accent);padding-top:6px}
+  .calc .out b{display:block;font-family:var(--mono);font-size:18px}
+  .calc .out span{font-size:13px;color:var(--muted)}
+  .calc .note{font-size:13px;color:var(--muted);margin:12px 0 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;min-width:600px;width:100%;height:auto}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--mono);font-size:11px}
+  .fig svg .muted{fill:var(--muted)}
+  .fig svg .zero{stroke:var(--ink);stroke-width:1}
+  .fig svg .grid{stroke:var(--rule);stroke-width:1}
+  .fig svg .vline{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:4 3}
+  .fig svg .kline{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:2 3}
+  .fig svg .curve{fill:none;stroke:var(--accent);stroke-width:2.2}
+  .fig svg .pos{fill:var(--bull);opacity:.13}
+  .fig svg .neg{fill:var(--bear);opacity:.13}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .axes{grid-template-columns:1fr}
+    .calc .row,.calc .out{grid-template-columns:1fr 1fr}
+    body{font-size:16px}
+  }
+</style>
+</head>
+<body>
+
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#scene">一句 FN</a></li>
+    <li><a href="#delta">put Δ 怎麼動</a></li>
+    <li><a href="#two">兩種姿態</a></li>
+    <li><a href="#table">總表</a></li>
+    <li><a href="#size">量級</a></li>
+    <li><a href="#case">回到 7,300</a></li>
+    <li><a href="#check">自檢清單</a></li>
+  </ol>
+</nav>
+
+<div class="wrap">
+
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">期權</a> / 客戶買／賣 put 之後</div>
+
+  <header>
+    <p class="eyebrow">Options · Derivation</p>
+    <h1>客戶買／賣 put 之後，造市商會怎麼動</h1>
+    <p class="lede">「7,300 有 40K 口造市商 short put 撐盤」這句話，要經過四步推導才能判斷對不對：<strong>客戶是買 put 還是賣 put</strong>、<strong>造市商因此持有正還是負 delta</strong>、<strong>IV 下降、時間流逝、價格移動各逼出什麼方向的避險</strong>，最後是<strong>這些力道各有多大</strong>。推完的結論是：在價平附近，這種部位主要是<b>加速器</b>，不是地板。</p>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>Δ（delta）</dt><dd>期權價格對標的價格的敏感度；造市商用它決定要對沖多少期貨</dd>
+      <dt>Γ（gamma）</dt><dd>價格移動時 Δ 變多少；決定造市商是「跌時賣」還是「跌時買」</dd>
+      <dt>vanna</dt><dd>IV 變動時 Δ 變多少（∂Δ/∂σ）</dd>
+      <dt>charm</dt><dd>時間流逝時 Δ 變多少（∂Δ/∂t）</dd>
+      <dt>IV</dt><dd>隱含波動率</dd>
+      <dt>OTM／ATM／ITM</dt><dd>價外／價平／價內。put 的履約價低於現價就是價外</dd>
+      <dt>FN</dt><dd>SpotGamma Founder's Note，每日盤前（AM）與收盤後（PM）各一份</dd>
+      <dt>HIRO</dt><dd>SpotGamma 的即時造市商避險流量指標</dd>
+      <dt>Synth OI</dt><dd>SpotGamma 推估的實際持倉（分得出誰買誰賣）；交易所 OI 只有總數</dd>
+      <dt>0DTE</dt><dd>當天到期的期權</dd>
+      <dt>BS</dt><dd>Black-Scholes 定價模型；本篇數字皆用它計算</dd>
+    </dl>
+  </section>
+
+  <section id="scene">
+    <h2><span class="sid">S_1</span>情境：一句 FN</h2>
+    <p>2026-11-30 收盤後，SpotGamma 的 FN 這樣寫：</p>
+    <p class="quote">SPX … closed at 7,345 (+0.7%), above our Risk Pivot of 7,300. Notably, the 40K-contract dealer short put position at 7,300 appeared to provide support during the session.</p>
+    <p>同一份 FN 的下一段寫到：10:30 到 13:20（美東），HIRO 從 −$4bn 翻到 +$2bn，SPX 從日內低點反彈 88bp，「primarily driven by 0DTE options」。當天 VIX −8% 收 22，VVIX −6% 收 101。</p>
+    <p>直覺讀法是「7,300 下面有一大堆部位撐著」。但「造市商 short put」單看 gamma 的話，應該是跌時賣。<b>這個部位到底是撐還是推？</b>要從頭推一次。</p>
+  </section>
+
+  <section id="delta">
+    <h2><span class="sid">S_2</span>底層事實：put 的 Δ 怎麼動</h2>
+    <div class="formula">put Δ = N(d1) − 1　　d1 = [ ln(S/K) + (r + σ²/2)·T ] / (σ·√T)</div>
+    <p>put 的 Δ 落在 −1 到 0 之間。三個驅動力各自讓它往哪邊走：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>驅動</th><th>價外 put（K &lt; S）</th><th>價內 put（K &gt; S）</th></tr></thead>
+      <tbody>
+        <tr><td>IV 下降</td><td>ln(S/K) 為正，除以變小的 σ√T 後變大，d1 上升，<b>|Δ| 縮小</b></td><td>ln(S/K) 為負，d1 下降，<b>|Δ| 變大</b></td></tr>
+        <tr><td>時間流逝</td><td><b>|Δ| 縮小</b>（往 0 走）</td><td><b>|Δ| 變大</b>（往 −1 走）</td></tr>
+        <tr><td>現價下跌</td><td>|Δ| 變大</td><td>|Δ| 變大</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout">
+      <p><b>重點：vanna 與 charm 的方向在價平附近翻號，gamma 不會。</b>翻號點大約在 ln(S/K) ≈ σ²T/2，也就是略偏價外的位置。同一個「IV 下降」，在價外 put 上讓造市商買，在價內 put 上讓造市商賣。</p>
+    </div>
+  </section>
+
+  <section id="two">
+    <h2><span class="sid">S_3</span>兩種姿態：誰買、誰賣，決定所有方向</h2>
+    <p>以下都用價外 put（Δ ≈ −0.4）當例子。</p>
+    <div class="axes">
+      <div class="ax">
+        <h3>情境 A：客戶 BUY put</h3>
+        <p class="q">造市商 short put（SpotGamma 對 SPX 的預設）</p>
+        <ol>
+          <li>造市商期權 Δ = −(−0.4) = <b>+0.4</b></li>
+          <li>避險：<b>放空期貨</b> 0.4，淨 Δ = 0</li>
+          <li>IV 下降：期權 Δ 降到 +0.3，空單多了 0.1，<span class="bull">買回期貨</span></li>
+          <li>時間流逝：同上，<span class="bull">買回</span></li>
+          <li>現價下跌：期權 Δ 變大，<span class="bear">再放空</span>（短 Γ，順勢放大）</li>
+          <li>IV 上升：<span class="bear">加空</span></li>
+        </ol>
+      </div>
+      <div class="ax">
+        <h3>情境 B：客戶 SELL put</h3>
+        <p class="q">造市商 long put（Synth OI 才辨識得出來）</p>
+        <ol>
+          <li>造市商期權 Δ = <b>−0.4</b></li>
+          <li>避險：<b>買進期貨</b> 0.4</li>
+          <li>IV 下降：期權 Δ 變成 −0.3，多單多了 0.1，<span class="bear">賣出期貨</span></li>
+          <li>時間流逝：<span class="bear">賣出</span></li>
+          <li>現價下跌：期權 Δ 更負，<span class="bull">加買</span>（長 Γ，逆勢穩定）</li>
+          <li>IV 上升：<span class="bull">加買</span></li>
+        </ol>
+      </div>
+    </div>
+    <p style="margin-top:18px">情境 A 的推導鏈：</p>
+    <div class="chain">
+      <span>客戶買 put</span><i>→</i><span>造市商 short put，持正 Δ</span><i>→</i><span>放空期貨避險</span><i>→</i><span>IV 降／時間過</span><i>→</i><span>|Δ| 縮小</span><i>→</i><span>空單過多，買回</span>
+    </div>
+  </section>
+
+  <section id="table">
+    <h2><span class="sid">S_4</span>總表：同一個厚 put OI，兩種歸屬全部相反</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>價外 put</th><th>客戶 BUY／造市商 short</th><th>客戶 SELL／造市商 long</th></tr></thead>
+      <tbody>
+        <tr><td>造市商期權 Δ</td><td>＋</td><td>−</td></tr>
+        <tr><td>避險部位</td><td>空期貨</td><td>多期貨</td></tr>
+        <tr class="hl"><td>IV 下降（vanna）</td><td class="bull">買</td><td class="bear">賣</td></tr>
+        <tr class="hl"><td>時間流逝（charm）</td><td class="bull">買</td><td class="bear">賣</td></tr>
+        <tr><td>現價下跌（Γ）</td><td class="bear">賣（加速）</td><td class="bull">買（支撐）</td></tr>
+        <tr><td>IV 上升</td><td class="bear">賣</td><td class="bull">買</td></tr>
+      </tbody>
+    </table></div>
+    <p>價內 put 的 vanna、charm 兩列要反號，Γ 列不變。</p>
+    <div class="callout">
+      <p><b>官方說法的一個缺口。</b>SpotGamma 說明中心把 Put Wall 的支撐寫成「dealers who sold puts must buy shares as price falls」。照上表，造市商 short put 在價格下跌時是<b>賣</b>，不是買。這句話要成立，買盤只能來自 vanna、charm，或是客戶平倉、put 到期之後造市商回補空單（官方叫 buyback cycle），不能來自 Γ。</p>
+    </div>
+  </section>
+
+  <section id="size">
+    <h2><span class="sid">S_5</span>量級：vanna 撐得起來嗎</h2>
+    <p>方向推完了，接著問大小。用 SPX 7,345、40K 口、30 天、利率 4%、乘數 100、平坦 skew 試算：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>履約價（造市商 short）</th><th class="n">put Δ</th><th class="n">IV −1 vol</th><th class="n">每過 1 天</th><th class="n">現價 −1%</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td><b>7,300</b>（IV 15.7%，貼近價平）</td><td class="n">−0.41</td><td class="n bull">+$146M 買</td><td class="n bull">+$8M 買</td><td class="n bear">−$2.6B 賣</td></tr>
+        <tr><td>7,000（IV 20%，價外 4.7%）</td><td class="n">−0.18</td><td class="n bull">+$342M 買</td><td class="n bull">+$98M 買</td><td class="n bear">−$1.4B 賣</td></tr>
+        <tr><td>7,600（IV 13%，價內 3.5%）</td><td class="n">−0.79</td><td class="n bear">−$578M 賣（翻號）</td><td class="n bear">−$146M 賣</td><td class="n bear">−$2.0B 賣</td></tr>
+      </tbody>
+    </table></div>
+    <p>7,300 的 vanna 只有 Γ 的約 <b>1/18</b>。要讓 vanna 帶出有感的買盤，部位得在更價外的地方（例如 7,000），而且 vol 要持續收斂。</p>
+
+    <h3><span class="sid">S_5_1</span>計算器</h3>
+    <div class="calc" id="calc">
+      <div class="row">
+        <label>指數 S<input id="cS" type="number" value="7345" step="5"></label>
+        <label>履約價 K<input id="cK" type="number" value="7300" step="25"></label>
+        <label>到期天數<input id="cT" type="number" value="30" step="1" min="1"></label>
+        <label>IV（%）<input id="cV" type="number" value="15.7" step="0.1" min="1"></label>
+        <label>口數<input id="cN" type="number" value="40000" step="1000" min="0"></label>
+        <label>造市商姿態<select id="cP"><option value="-1">short put（客戶買）</option><option value="1">long put（客戶賣）</option></select></label>
+      </div>
+      <div class="out">
+        <div><b id="oD">--</b><span>put Δ</span></div>
+        <div><b id="oV">--</b><span>IV −1 vol 時的避險交易</span></div>
+        <div><b id="oC">--</b><span>過 1 天的避險交易</span></div>
+        <div><b id="oG">--</b><span>現價 −1% 的避險交易</span></div>
+      </div>
+      <p class="note">避險交易 ＝ −(造市商期權 Δ 的變化) × 100 × S × 口數。正數＝買期貨，負數＝賣期貨。利率固定 4%，無 skew；三格各自只動一個變數，彼此不疊加。</p>
+    </div>
+
+    <h3><span class="sid">S_5_2</span>翻號圖：不同履約價上，IV −1 vol 逼出的避險</h3>
+    <div class="fig">
+      <svg id="flip" viewBox="0 0 760 300" role="img" aria-label="造市商 short put 在不同履約價、IV 下降 1 vol 時的避險流量"></svg>
+      <p class="cap">造市商 short put、口數與 IV 取計算器的值，履約價從現價 −10% 掃到 +6%。綠底＝買回（支撐），紅底＝賣出。虛線：黃＝現價，藍＝計算器的履約價。</p>
+    </div>
+  </section>
+
+  <section id="case">
+    <h2><span class="sid">S_6</span>回到 11-30 的 7,300</h2>
+    <ol class="prose">
+      <li><b>vanna 太弱，撐不起當天的反彈。</b>IV 掉 1 vol 只帶出約 $146M 買盤；HIRO 當天的轉向是 $6bn，而且 FN 自己說主要來自 0DTE。</li>
+      <li><b>比較像負 Γ 的上行放大。</b>0DTE 流量先把盤從低點拉起來，短 Γ 的造市商再<b>追著漲勢買回</b>，反彈被放大。看起來像「7,300 撐住」，其實是同一個加速器朝上方向運作。</li>
+      <li><b>跌破 7,300 才是重點。</b>同一批部位每跌 1% 要賣約 $2.6B。這也是 FN 盤前版說「跌破 7,300 會重新引發波動」的原因：Risk Pivot 是波動閘，不是地板。</li>
+      <li><b>40K 這個數字只能當量級參考。</b>用 yfinance 查 SPXW 的 7,300 put OI（只列 3K 以上的到期日），合計約 28K，其中 12-31 到期占 17K。12 月月選的 AM 合約沒抓到，Synth OI 本來也是推估，兩邊口徑不同。</li>
+      <li><b>「VIX 下降」不等於「這個履約價的 IV 下降」。</b>當天 Fixed Strike Matrix 顯示本週到期的 IV 上升 1–2 vol，本週之後才下降約 1 vol。</li>
+    </ol>
+    <div class="callout">
+      <p>以上是單一場次的解讀；試算假設 40K 口全部是 12-31 到期、平坦 skew。短天期的 Γ 更大、vanna 更小，實際分布只會讓「Γ 主導」更明顯。</p>
+    </div>
+  </section>
+
+  <section id="check">
+    <h2><span class="sid">S_7</span>自檢清單</h2>
+    <ul class="check">
+      <li>看到「X 口造市商 short put 撐盤」，先問口徑：Synth OI（分得出買賣方）還是 Total OI（預設全部是造市商賣出）</li>
+      <li>判斷履約價在價平附近還是價外；價平附近 vanna 弱，Γ 主導</li>
+      <li>價內 put 的 vanna、charm 方向和價外相反</li>
+      <li>確認當下是 IV 收斂還是擴張；看該履約價、該到期的 IV，不看 VIX</li>
+      <li>造市商 short put 的支撐只來自 vanna、charm、回補；Γ 永遠是跌時賣</li>
+      <li>跌破 short put 集中的履約價時，讀法從「支撐」換成「加速區」</li>
+      <li>盤中反彈先看 HIRO 拆分（0DTE 或其他），再決定功勞歸給哪個部位</li>
+      <li>FN 寫「appeared to」是事後解讀；單一場次的敘事不能當牆位</li>
+    </ul>
+    <h3>延伸閱讀</h3>
+    <ul class="rel">
+      <li><a href="greeks_dealer_gamma_lesson.html#l25">Greeks 到 Dealer Gamma 2.5：Vanna 與 Charm</a> —— vanna、charm 的定義與直覺，本篇的前置知識。</li>
+      <li><a href="vix_drop_vanna_fuel_lesson.html#posture">VIX 急跌，是空單在回補嗎？S_5 姿態前提</a> —— 官方「造市商 short puts」與影片口述的矛盾怎麼處理。</li>
+      <li><a href="vixexp_opex_vanna_charm_window.html#mech">第三燃料：VIX 到期＋OPEX 的 vanna／charm 窗口</a> —— 同一套機制在到期窗口的應用。</li>
+      <li><a href="fn_risk_pivot_ref.html">FN Risk Pivot 與傳統 TA 支撐壓力</a> —— 為什麼 7,300 是波動閘，不是地板。</li>
+      <li><a href="pw_break_convexity_playbook.html">跌破 PW 實操</a> —— 真的跌破之後怎麼做。</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>資料來源：SpotGamma Founder's Note（2026-11-30 PM）與說明中心、yfinance 期權鏈（2026-11-30 收盤後）；Black-Scholes 數字為作者自行計算。僅為個人學習紀錄，不構成投資建議。</span>
+    <span><a href="./">回期權分類</a></span>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  function ncdf(x){
+    var t=1/(1+0.3275911*Math.abs(x)/Math.SQRT2);
+    var y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x/2);
+    return x>=0?0.5*(1+y):0.5*(1-y);
+  }
+  var R=0.04;
+  function pd(S,K,T,v){var d1=(Math.log(S/K)+(R+0.5*v*v)*T)/(v*Math.sqrt(T));return ncdf(d1)-1;}
+  function money(x){var a=Math.abs(x),s=x>=0?"+$":"−$";return s+(a>=1e9?(a/1e9).toFixed(2)+"B":(a/1e6).toFixed(0)+"M");}
+  function g(id){return parseFloat(document.getElementById(id).value);}
+  // hedge trade = -(change in dealer option delta) * 100 * S * N ; dealer option delta = pos * putDelta
+  function flow(pos,dPut,S,N){return -(pos*dPut)*100*S*N;}
+  function setOut(id,x){var e=document.getElementById(id);e.textContent=money(x)+(x>=0?" 買":" 賣");e.style.color=x>=0?"var(--bull)":"var(--bear)";}
+  function calc(){
+    var S=g("cS"),K=g("cK"),T=g("cT")/365,v=g("cV")/100,N=g("cN"),pos=parseFloat(document.getElementById("cP").value);
+    if(!(S>0&&K>0&&T>0&&v>0.011&&N>=0))return;
+    var d=pd(S,K,T,v);
+    document.getElementById("oD").textContent=d.toFixed(3);
+    setOut("oV",flow(pos,pd(S,K,T,v-0.01)-d,S,N));
+    setOut("oC",T>1/365?flow(pos,pd(S,K,T-1/365,v)-d,S,N):0);
+    setOut("oG",flow(pos,pd(S*0.99,K,T,v)-d,S*0.99,N));
+    draw(S,K,T,v,N);
+  }
+  var NS="http://www.w3.org/2000/svg",svg=document.getElementById("flip");
+  function el(n,a,txt){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;}
+  function draw(S,K,T,v,N){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var L=70,Rr=740,Tp=20,B=260,lo=S*0.90,hi=S*1.06,pts=[],i,k,y;
+    for(i=0;i<=120;i++){k=lo+(hi-lo)*i/120;y=flow(-1,pd(S,k,T,v-0.01)-pd(S,k,T,v),S,N);pts.push([k,y]);}
+    var ymax=Math.max.apply(null,pts.map(function(p){return Math.abs(p[1]);}))||1;
+    function X(k){return L+(k-lo)/(hi-lo)*(Rr-L);}
+    function Y(y){return (Tp+B)/2-y/ymax*((B-Tp)/2);}
+    var y0=Y(0);
+    el("rect",{x:L,y:Tp,width:Rr-L,height:y0-Tp,"class":"pos"});
+    el("rect",{x:L,y:y0,width:Rr-L,height:B-y0,"class":"neg"});
+    el("line",{x1:L,x2:Rr,y1:y0,y2:y0,"class":"zero"});
+    [ymax,ymax/2,-ymax/2,-ymax].forEach(function(t){
+      el("line",{x1:L,x2:Rr,y1:Y(t),y2:Y(t),"class":"grid"});
+      el("text",{x:L-6,y:Y(t)+4,"text-anchor":"end","class":"muted"},money(t));
+    });
+    for(i=0;i<=8;i++){k=lo+(hi-lo)*i/8;el("text",{x:X(k),y:B+16,"text-anchor":"middle","class":"muted"},Math.round(k));}
+    el("line",{x1:X(S),x2:X(S),y1:Tp,y2:B,"class":"vline"});
+    if(K>=lo&&K<=hi)el("line",{x1:X(K),x2:X(K),y1:Tp,y2:B,"class":"kline"});
+    el("text",{x:L+6,y:Tp+14,"class":"muted"},"買回（支撐）");
+    el("text",{x:L+6,y:B-6,"class":"muted"},"賣出");
+    el("path",{d:pts.map(function(p,j){return (j?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1);}).join(" "),"class":"curve"});
+    el("text",{x:(L+Rr)/2,y:B+34,"text-anchor":"middle","class":"muted"},"履約價");
+    svg.setAttribute("viewBox","0 0 760 "+(B+42));
+  }
+  ["cS","cK","cT","cV","cN","cP"].forEach(function(id){document.getElementById(id).addEventListener("input",calc);});
+  calc();
+})();
+</script>
+</body>
+</html>

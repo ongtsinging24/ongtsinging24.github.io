@@ -270,6 +270,7 @@
       <p class="note">名目＝delta 變化 × 口數 × 100 × 指數。先算 vanna 再算 charm 是一種拆法，順序對調時兩段的比例會變，合計不變。真實市場是數百萬口、跨履約價與到期的加總，這裡只示範方向和量級。同一套拆法套在整條鏈上的結果見<a href="greeks_dealer_gamma_lesson.html#l25">Greeks 講義 2.5</a>。</p>
     </div>
     <p>預設值下 vanna 段約 0.04 delta、charm 段約 0.16 delta：<strong>短天期價外 put，時間比 IV 更有力</strong>。這就是為什麼窗口的重心在 OPEX 前最後幾天，而不是 VIX 到期當天。把「後」的天數改成 9（不讓時間流逝），charm 段歸零，只剩 IV 那一小段。</p>
+    <p>這裡的「買回」前提是造市商 short put、且 put 在價外。客戶賣 put（造市商 long put）或 put 已價內時方向會反過來，Γ 也可能蓋過 vanna：見<a href="put_posture_vanna_gamma_derivation.html#size">客戶買／賣 put 之後，造市商會怎麼動</a>的總表與量級對照。</p>
   </section>
 
   <section id="clock">
