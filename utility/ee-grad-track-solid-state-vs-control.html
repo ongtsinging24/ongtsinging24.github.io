@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>電機研究所選組｜固態 vs 自動控制，AI 會不會取代 IC 設計</title>
-<meta name="description" content="電機系大學生選研究所組別的討論：評估「AI 比碩士強，所以 IC 設計公司不招人」的傳言，更正類比與數位的觀念，對照固態（半導體元件）與自動控制兩組的課程、風格與出路，並附上一段可以直接改用的回覆稿。">
+<meta name="description" content="電機系大學生選研究所組別的討論：評估「AI 比碩士強，所以 IC 設計公司不招人」的傳言，更正類比與數位的觀念，對照固態（半導體元件）與自動控制兩組的課程、風格與出路。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
   :root{
     --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
     --accent:#7B3F6E; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --cyan:#1F6F8B; --soft:#E3EAEF; --callout:#FBF4E6;
-    --chat:#EAF4EE; --c1soft:rgba(31,111,139,.08); --c2soft:rgba(183,121,31,.09);
+    --c1soft:rgba(31,111,139,.08); --c2soft:rgba(183,121,31,.09);
     --serif:"Noto Serif TC","Songti TC",serif;
     --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
     --mono:"IBM Plex Mono",ui-monospace,monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
@@ -21,13 +21,13 @@
     :root:not([data-theme="light"]){
       --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
       --accent:#D08CC2; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --cyan:#6FC3DD; --soft:#22303A; --callout:#2A2416;
-      --chat:#17261E; --c1soft:rgba(111,195,221,.10); --c2soft:rgba(224,168,74,.10);
+      --c1soft:rgba(111,195,221,.10); --c2soft:rgba(224,168,74,.10);
     }
   }
   :root[data-theme="dark"]{
     --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
     --accent:#D08CC2; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --cyan:#6FC3DD; --soft:#22303A; --callout:#2A2416;
-    --chat:#17261E; --c1soft:rgba(111,195,221,.10); --c2soft:rgba(224,168,74,.10);
+    --c1soft:rgba(111,195,221,.10); --c2soft:rgba(224,168,74,.10);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -90,9 +90,6 @@
   .ask li{counter-increment:q;padding:10px 0 10px 40px;border-bottom:1px dashed var(--rule);position:relative}
   .ask li::before{content:"Q" counter(q);position:absolute;left:0;top:10px;font-family:var(--mono);color:var(--accent);font-weight:500}
 
-  .reply{border:1px solid var(--bull);border-radius:14px;background:var(--chat);padding:44px 20px 16px;margin:16px 0;max-width:44em;position:relative}
-  .reply p{margin:10px 0;font-size:16px}
-  .copy{position:absolute;top:10px;right:10px;font:inherit;font-size:13px;padding:3px 12px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
 
   .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
   .callout p{margin:4px 0}
@@ -114,7 +111,6 @@
     <li><a href="#claims">先釐清兩件事</a></li>
     <li><a href="#courses">兩組學什麼</a></li>
     <li><a href="#how">怎麼選</a></li>
-    <li><a href="#reply">回覆稿</a></li>
   </ol>
 </nav>
 
@@ -125,7 +121,7 @@
   <header>
     <p class="eyebrow">Utility · 選組討論</p>
     <h1>電機研究所選組：固態還是自動控制？AI 會不會取代 IC 設計？</h1>
-    <p class="lede">電機系大學生聽到一個傳言：「IC 設計公司的高管說 AI 比碩士生強，所以招人越來越少，別走 IC。」接著他問：該選固態還是自動控制？這篇先評估傳言、更正一個類比電路的觀念，再對照兩組的課程與出路，最後附上一段可以直接改用的回覆。</p>
+    <p class="lede">電機系大學生聽到一個傳言：「IC 設計公司的高管說 AI 比碩士生強，所以招人越來越少，別走 IC。」接著他問：該選固態還是自動控制？這篇先評估傳言、更正一個類比電路的觀念，再對照兩組的課程與出路。</p>
     <div class="verdict">
       <div><b>傳言部分屬實</b><span>AI 讓門檻變高，但這個職業不會消失</span></div>
       <div><b>類比 = 連續訊號</b><span>不是「多訊號」，難在雜訊和製程變異</span></div>
@@ -211,21 +207,6 @@
     <div class="callout"><p><b>判斷與事實分開：</b>「兩組都比純軟體安全」是個人判斷，不是有數據佐證的事實。IC 設計公司實際的招募人數沒有查證，所以這篇不引用任何數字。</p></div>
   </section>
 
-  <section id="reply">
-    <h2><span class="sid">S_4</span>回覆稿（LINE 口吻，可以直接改）</h2>
-    <p>回覆最後丟一個問題回去，讓他自己講出偏好，比長輩直接替他做決定好。</p>
-    <div class="reply" id="replyText">
-      <button class="copy" id="copyBtn" type="button">複製</button>
-      <p>那個說法聽聽就好，傳了好幾手了 😄 AI 確實會讓 IC 設計的門檻變高，普通的碩士會比較難找工作，但不是整行被取代。順便更正一下：類比不是「多訊號」，是「連續訊號」，難在對雜訊和製程很敏感，很吃經驗。</p>
-      <p>固態跟自控差很多，先問你自己兩件事：<br>
-      1. 你比較喜歡物理和化學（電子在材料裡怎麼跑、進無塵室做實驗），還是數學和寫程式（建模型、讓機器照你的意思動）？<br>
-      2. 你能不能接受台積電的工作強度？固態進台積電的路很實在，但大多是製程和整合，壓力大、工時長，也比較綁在半導體這一行。</p>
-      <p>自控的好處是跟 AI 是互補的，不是被取代：機器人、自駕、自動化都要懂控制的人，而且 AI 越強，「讓 AI 控制實體東西」的需求越大。出路比固態分散，不只半導體，也可以去車用和機器人。</p>
-      <p>固態分數越來越高，代表大家都擠台積電這條路，你要想清楚是真的喜歡，還是跟著大家走。哪邊修起來不痛苦就選哪邊，研究所兩年做得好比選哪一組重要。</p>
-      <p>你大學哪幾科讀得最有感覺？跟我說一下，我再幫你想。</p>
-    </div>
-  </section>
-
   <footer>
     <span>整理自個人筆記（2026-12-04 建檔）</span>
     <span><a href="./">回工具分類頁</a></span>
@@ -233,17 +214,5 @@
 
 </div>
 
-<script>
-(function(){
-  var btn=document.getElementById('copyBtn');
-  btn.addEventListener('click',function(){
-    var ps=document.querySelectorAll('#replyText p');
-    var txt=Array.prototype.map.call(ps,function(p){return p.innerText.trim();}).join('\n\n');
-    navigator.clipboard.writeText(txt).then(function(){
-      btn.textContent='已複製';setTimeout(function(){btn.textContent='複製';},1500);
-    });
-  });
-})();
-</script>
 </body>
 </html>
