@@ -91,6 +91,11 @@
   .ask li::before{content:"Q" counter(q);position:absolute;left:0;top:10px;font-family:var(--mono);color:var(--accent);font-weight:500}
 
 
+  .claim.lean1{border-top:4px solid var(--cyan)} .claim.lean2{border-top:4px solid var(--warn)}
+  .claim.lean1 .h{color:var(--cyan)} .claim.lean2 .h{color:var(--warn)}
+  ol.steps{padding-left:1.4em;max-width:44em} ol.steps li{margin:8px 0}
+  ul.myth{list-style:none;padding:0;max-width:44em}
+  ul.myth li{padding:10px 0 10px 14px;border-left:3px solid var(--bear);margin:10px 0}
   .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
   .callout p{margin:4px 0}
 
@@ -140,6 +145,7 @@
       <dt>MOSFET</dt><dd>Metal-Oxide-Semiconductor Field-Effect Transistor，金氧半場效電晶體</dd>
       <dt>TCAD</dt><dd>Technology Computer-Aided Design，半導體元件與製程模擬軟體</dd>
       <dt>PE</dt><dd>Process Engineer，晶圓廠的製程工程師（負責單一製程站點）</dd>
+      <dt>APC</dt><dd>Advanced Process Control，先進製程控制；用控制理論即時調整晶圓廠的製程參數</dd>
       <dt>PIE</dt><dd>Process Integration Engineer，晶圓廠的製程整合工程師</dd>
     </dl>
   </section>
@@ -242,11 +248,65 @@
   </section>
 
   <section id="how">
-    <h2><span class="sid">S_4</span>怎麼選：先問自己兩件事</h2>
+    <h2><span class="sid">S_4</span>怎麼選</h2>
+
+    <h3>先問自己五件事</h3>
     <ol class="ask">
       <li>比較喜歡<b>物理和化學</b>（電子在材料裡怎麼跑、進無塵室做實驗），還是<b>數學和寫程式</b>（建模型、讓機器照你的意思動）？</li>
-      <li>能不能接受晶圓廠的工作強度？固態進晶圓廠的路很實在，但大多是製程和整合，壓力大、工時長，也比較綁在半導體這一行。</li>
+      <li>大學哪幾科讀得最順、最不痛苦？半導體元件、電子學、近代物理讀得順，偏固態；控制系統、訊號與系統、工程數學讀得順，偏自控。<b>看的是「讀得下去」，不是「分數高」。</b></li>
+      <li>比較能忍受哪一種挫折？固態是做一批實驗要等好幾天、結果常常不如預期；自控是程式和硬體一直調不穩、要一個一個排除原因。</li>
+      <li>能不能接受晶圓廠的工作強度？固態進晶圓廠的路很實在，但大多是製程和整合，壓力大、工時長、要待命，也比較綁在半導體這一行。</li>
+      <li>在不在意地點和跨產業的彈性？固態大多綁在科學園區；自控可以去的產業和城市比較多。</li>
     </ol>
+
+    <h3>偏向哪一邊的訊號</h3>
+    <div class="claims">
+      <div class="claim lean1">
+        <p class="h">偏固態</p>
+        <ul>
+          <li>喜歡追「為什麼會這樣」的物理機制，量子和固態物理讀得下去</li>
+          <li>想要穩定、起薪高的出路，可以接受工時和待命</li>
+          <li>不排斥進無塵室，也不排斥跟大量製程數據打交道</li>
+          <li>以後想走先進製程研發，而且有讀博士的念頭</li>
+        </ul>
+      </div>
+      <div class="claim lean2">
+        <p class="h">偏自控</p>
+        <ul>
+          <li>喜歡寫程式，看到東西照自己的設計動起來會有成就感</li>
+          <li>線性代數、微分方程不怕，覺得建模型有趣</li>
+          <li>想保留跨產業的彈性（車用、機器人、設備、軟體與 AI）</li>
+          <li>對機器人、自駕、無人機這類「AI 加實體」的方向有興趣</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>比組別更重要的：指導教授與實驗室</h3>
+    <p>研究所兩年的日子好不好過、畢業後去哪裡，<b>實驗室的影響往往比組別大</b>。同一組裡，不同實驗室的題目、資源和學長姐去向可以差很多。選組時一起看這幾件事：</p>
+    <ul class="prose">
+      <li><b>學長姐去向</b>：近三年畢業生去了哪些公司、做什麼職位</li>
+      <li><b>產學合作對象</b>：跟哪些公司有計畫，這通常就是畢業後最容易進去的地方</li>
+      <li><b>畢業年限</b>：碩士是不是大多兩年畢業，還是常常拖到第三年</li>
+      <li><b>老師帶人的風格</b>：放養還是每週盯進度，自己適合哪一種</li>
+    </ul>
+    <p>題目也可以跨界：固態實驗室有做元件模擬或用機器學習分析良率的；控制實驗室也有做半導體設備控制或製程控制（APC）的。後者正好卡在兩組中間，想進半導體又喜歡控制的人可以留意。</p>
+
+    <h3>具體可以做的事</h3>
+    <ol class="steps">
+      <li>把兩組研究所的必修和選修課表拿出來對照，挑一兩門去旁聽或先修，親自試試讀不讀得下去。</li>
+      <li>找兩組各一兩位學長姐聊，問實際的研究日常、工時，以及畢業找工作的情況。</li>
+      <li>到目標實驗室的網站看近年論文和畢業生名單，寄信約老師面談。</li>
+      <li>大學最後一個暑假去實習：晶圓廠的暑期實習，或自動化、機器人公司的實習，做過一次就知道自己適不適合。</li>
+    </ol>
+
+    <h3>常見的三個迷思</h3>
+    <ul class="myth">
+      <li><b>「分數越高的組越好」</b>：分數高只代表搶的人多，不代表適合你。擠進去卻讀不下去，兩年會很辛苦。</li>
+      <li><b>「選錯就回不去」</b>：碩士畢業找第一份工作時還可以調整。控制背景也能進晶圓廠做設備或製程控制；固態背景也能轉做數據分析或產品工程。</li>
+      <li><b>「固態就是進台積電做研發」</b>：大多數職缺是製程和整合，研發職少，而且偏好博士。進去前要知道自己大概會做什麼。</li>
+    </ul>
+
+    <h3>總結</h3>
     <p>固態的錄取分數越來越高，代表大家都擠同一條路。要想清楚是真的喜歡，還是跟著大家走。兩組都要碰實體世界（無塵室或硬體），比純軟體或數位前段難被 AI 取代，所以真正該決定選哪一組的是<b>興趣與數理傾向</b>。研究所兩年做得好，比選哪一組重要。</p>
     <div class="callout"><p><b>判斷與事實分開：</b>「兩組都比純軟體安全」是個人判斷，不是有數據佐證的事實。IC 設計公司實際的招募人數沒有查證，所以這篇不引用任何數字。</p></div>
   </section>
