@@ -20,486 +20,235 @@
     <p class="tagline">把學過的東西畫成圖、寫成講義，主題涵蓋交易與期權、工程技術、工具使用、健康與戶外，以及生活雜談。</p>
   </header>
 
+  <nav class="catnav" aria-label="分類">
+    <div class="finder">
+      <input id="q" type="search" placeholder="搜尋 46 篇文章：標題、內容、標籤…" autocomplete="off" aria-label="搜尋文章">
+      <span id="qn" class="qn"></span>
+    </div>
+    <div class="super">
+      <div class="super-head"><span class="eng">Markets</span><h2>交易與期權</h2><span class="sn">17 篇</span></div>
+      <div class="tiles">
+        <a class="tile g-option" href="#c-option">
+          <span class="tn">期權</span><span class="tc">13</span>
+          <span class="td">從定價直覺到希臘字母，以及做市商為何被迫對沖。</span>
+        </a>
+        <a class="tile g-trading" href="#c-trading">
+          <span class="tn">交易</span><span class="tc">4</span>
+          <span class="td">財報日程與市場事件的互動工具頁，以及訊號有效度的實證講義。</span>
+        </a>
+      </div>
+    </div>
+    <div class="super">
+      <div class="super-head"><span class="eng">Engineering</span><h2>工程與工具</h2><span class="sn">16 篇</span></div>
+      <div class="tiles">
+        <a class="tile g-command" href="#c-command">
+          <span class="tn">命令列</span><span class="tc">6</span>
+          <span class="td">從真實踩坑出發的 shell 參考卡，逐字元拆解為什麼壞掉、怎麼寫才安全。</span>
+        </a>
+        <a class="tile g-network" href="#c-network">
+          <span class="tn">網路</span><span class="tc">1</span>
+          <span class="td">802.11 / 802.3 協定與 Linux 收包路徑的技術筆記。</span>
+        </a>
+        <a class="tile g-microwave" href="#c-microwave">
+          <span class="tn">微波原理</span><span class="tc">4</span>
+          <span class="td">給非通訊背景讀者的射頻 / 微波物理筆記，從實際 WiFi 測試現象出發。</span>
+        </a>
+        <a class="tile g-it" href="#c-it">
+          <span class="tn">IT</span><span class="tc">3</span>
+          <span class="td">Windows 端點資安、系統維運與排錯的技術筆記。</span>
+        </a>
+        <a class="tile g-utility" href="#c-utility">
+          <span class="tn">工具</span><span class="tc">2</span>
+          <span class="td">開發工具與 AI coding agent 的設定、成本與協作用法，以及其他雜項討論。</span>
+        </a>
+      </div>
+    </div>
+    <div class="super">
+      <div class="super-head"><span class="eng">Health &amp; Outdoor</span><h2>健康與戶外</h2><span class="sn">12 篇</span></div>
+      <div class="tiles">
+        <a class="tile g-outdoor" href="#c-outdoor">
+          <span class="tn">戶外</span><span class="tc">11</span>
+          <span class="td">野外環境的技術筆記、健行紀錄與訓練計畫，以圖解為主。</span>
+        </a>
+        <a class="tile g-health" href="#c-health">
+          <span class="tn">保健</span><span class="tc">1</span>
+          <span class="td">營養補充品的成分拆解、劑量比對、證據強度，以及用驗血與自我對照驗證效果的方法。</span>
+        </a>
+      </div>
+    </div>
+    <div class="super">
+      <div class="super-head"><span class="eng">Life</span><h2>生活雜談</h2><span class="sn">1 篇</span></div>
+      <div class="tiles">
+        <a class="tile g-movies" href="#c-movies">
+          <span class="tn">電影</span><span class="tc">1</span>
+          <span class="td">電影的劇情結構、角色動機與開放式結局討論整理。</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="chips" aria-hidden="false">
+    <a class="chip g-option" href="#c-option">期權<span>13</span></a>
+    <a class="chip g-trading" href="#c-trading">交易<span>4</span></a>
+    <a class="chip g-command" href="#c-command">命令列<span>6</span></a>
+    <a class="chip g-network" href="#c-network">網路<span>1</span></a>
+    <a class="chip g-microwave" href="#c-microwave">微波原理<span>4</span></a>
+    <a class="chip g-it" href="#c-it">IT<span>3</span></a>
+    <a class="chip g-utility" href="#c-utility">工具<span>2</span></a>
+    <a class="chip g-outdoor" href="#c-outdoor">戶外<span>11</span></a>
+    <a class="chip g-health" href="#c-health">保健<span>1</span></a>
+    <a class="chip g-movies" href="#c-movies">電影<span>1</span></a>
+  </div>
+
   <main>
 
-    <section class="group g-option">
-      <div class="group-head">
-        <h2>期權</h2>
-        <span class="count">13</span>
-        <span class="rule"></span>
+    <section class="cat g-option" id="c-option">
+      <div class="cat-head">
+        <div class="ch-l"><span class="ch-super">交易與期權</span><h2>期權</h2><span class="count">13</span></div>
+        <p class="ch-d">從定價直覺到希臘字母，以及做市商為何被迫對沖。</p>
         <a class="more" href="option/">分類頁 →</a>
       </div>
-      <div class="cards">
-        <a class="card" href="option/greeks_dealer_gamma_lesson.html">
-          <h3>期權教學講義 · Greeks 到 Dealer Gamma</h3>
-          <p>從權利金的組成與 Black-Scholes 直覺出發，拆解 Delta 的三種身分、Gamma 如何牽動 Delta、Vega 與 IVR 的實戰讀法，再說明 Dealer 為何被迫對沖、把對沖需求組裝成 GEX 曲線與 Zero Gamma，延伸到 Vanna/Charm、牆位與 Pin，最後合回一張決策表。附 Greeks 與水位速查。</p>
-          <div class="tags">
-            <span>Black-Scholes</span><span>Delta</span><span>Gamma</span><span>Vega / IVR</span><span>Dealer 對沖</span><span>GEX / ZG</span><span>Wall / Pin</span>
-          </div>
-          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="option/fn_risk_pivot_ref.html">
-          <h3>ROMA_SYS 參考卡 · FN Risk Pivot vs 傳統 TA S/R</h3>
-          <p>拆解三層水位的生成機制差異，說明 FN↔MO 分歧偵測演算法、實測 ladder 範例，以及訊號對應到部位層級的動作。</p>
-          <div class="tags">
-            <span>FN Risk Pivot</span><span>Analyst vs Dealer</span><span>分歧偵測</span><span>Wall Signals</span>
-          </div>
-          <div class="card-meta"><span>參考卡</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="option/put_insurance_lesson.html">
-          <h3>期權入門 · 80 Put 在 90 元時算不算保險</h3>
-          <p>用「自付額 vs. 保費」的保單比喻拆解價外 put：內含價值為 0 時價格為何還會漲、股價從 100 跌到 90 時實際抵銷了多少損失、履約價要挑高還是挑低。附 Black-Scholes 互動計算器與到期損益圖。</p>
-          <div class="tags">
-            <span>價外 Put</span><span>內含價值 / 時間價值</span><span>Delta</span><span>IV</span><span>履約價選擇</span>
-          </div>
-          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="option/gamma_levels_cross_day_lesson.html">
-          <h3>參考卡 · 跨日水位表怎麼讀</h3>
-          <p>把 Hedge Wall、Key Gamma Strike、Put/Call Wall、Delta/Gamma Ratio、IV Rank、Skew Rank 排成五個交易日，依「位置→漂移→部位→定價」四組順序判讀；逐欄拆解定義、機制與常見誤讀，附兩個實例（含 SOXX 跌破 Put Wall 又收回、GARCH Rank／VRP／P/C OI）與自檢清單。</p>
-          <div class="tags">
-            <span>Hedge Wall</span><span>Key Gamma Strike</span><span>Delta / Gamma Ratio</span><span>IV Rank</span><span>Skew Rank</span>
-          </div>
-          <div class="card-meta"><span>參考卡</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="option/flowpatrol_reading_lesson.html">
-          <h3>講義 · FlowPatrol 怎麼讀</h3>
-          <p>SpotGamma FlowPatrol 的判讀方法：買賣軸看 greek（g$ 優先、不看 BTO/STO）、開平倉軸只有 ΔOI 能定、標的淨部位只看 p9，AI 文字段只當索引。附 AMZN 實例走讀、前瞻力實測與自檢清單。</p>
-          <div class="tags">
-            <span>FlowPatrol</span><span>買方側 greek</span><span>BTO / STO</span><span>開平倉軸 ΔOI</span><span>p9 聚合</span>
-          </div>
-          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="option/vix_drop_vanna_fuel_lesson.html">
-          <h3>實戰經驗 · VIX 急跌，是空單在回補嗎？</h3>
-          <p>VIX 下跌的三種來源（slide、put 平倉、賣 vol）、vanna 回補的造市商姿態前提、燃料用完看 VRP 不看 VIX 水位；附 vanna 計算器，並用 38 次 SPX 急跌事件回測「燃料用完＋未收復 ⇒ 動能弱」：不成立。</p>
-          <div class="tags">
-            <span>VIX</span><span>Vanna</span><span>VRP</span><span>事件研究</span><span>訊號證偽</span>
-          </div>
-          <div class="card-meta"><span>實戰經驗</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="option/vixexp_opex_vanna_charm_window.html">
-          <h3>實戰經驗 · 第三燃料：VIX 到期＋OPEX 的 vanna／charm 窗口</h3>
-          <p>軋空除了 CTA 平空，還有造市商在 VIX 到期到 OPEX 之間的 vanna／charm 回補。拆機制與 put-weighted 前提、回測邊界（VIX 到期本身零 edge），並示範把 2026-11-18 那週寫成可證偽劇本。</p>
-          <div class="tags">
-            <span>VIX exp</span><span>OPEX</span><span>Vanna／Charm</span><span>可證偽劇本</span>
-          </div>
-          <div class="card-meta"><span>實戰經驗</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="option/field_notes_price_alerts.html">
-          <h3>實戰經驗 · 價格警示與期權水位</h3>
-          <p>用一天的真實推播紀錄拆三個教訓：推播不是訊號（一律以收盤判定）、警示要定期汰換、跌破 Put Wall 是超賣不是放空訊號（該買凸性）。附 VIX 單日大跌拆解與自檢清單。</p>
-          <div class="tags">
-            <span>TradingView 警示</span><span>收盤判定</span><span>Risk Pivot / ZG</span><span>Put Wall 跌破</span><span>凸性</span>
-          </div>
-          <div class="card-meta"><span>實戰經驗</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="option/theta_carry_cost_lesson.html">
-          <h3>實戰經驗 · Long Call 的持有成本：θ 是利息嗎？</h3>
-          <p>盤前損益怎麼估（Δ 線性 vs Black-Scholes 全重估、基準價陷阱）、θ 每天燒多少，以及用 put-call parity 把 θ 拆成「利息＋保險」：利息約三分之一、保險約三分之二，換算成年化持有成本並與融資買股比較。附互動計算器。</p>
-          <div class="tags">
-            <span>Theta</span><span>Put-Call Parity</span><span>持有成本</span><span>Gamma 凸性</span>
-          </div>
-          <div class="card-meta"><span>實戰經驗</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="option/iia_abnormal_volume_alert_reading.html">
-          <h3>實戰經驗 · IIA 異常量能警報怎麼讀：爆量不是機構足跡</h3>
-          <p>TradingView 指標 IIA v2.5 的六種警報怎麼讀：同時段 log 量 z-score 分 L1／L2，K 棒形態分收漲／收跌／方向未明。實證顯示沒有方向預測力、只剩波動增量，宜當波動事件旗標讀；含觸發頻率、三個常見誤讀與自檢清單。</p>
-          <div class="tags">
-            <span>成交量</span><span>RVOL</span><span>z-score</span><span>Pine Script</span><span>訊號證偽</span>
-          </div>
-          <div class="card-meta"><span>實戰經驗</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="option/pw_break_convexity_playbook.html">
-          <h3>實戰經驗 · 跌破 Put Wall 實操：買凸性、不追空</h3>
-          <p>「破 PW＝超賣」的白話操作手冊：不要做的四件事、要做的三件事、put 貴時為何用 BePS 而非單買 put、收盤觸發表、指數 vs 個股的操作差異（個股：方向無優勢、振幅大）與適用邊界。以 TSM 跌破 PW 400 為實例。</p>
-          <div class="tags">
-            <span>Put Wall 跌破</span><span>凸性</span><span>BePS</span><span>VRP</span>
-          </div>
-          <div class="card-meta"><span>實戰經驗</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="option/put_fly_hedge_lesson.html">
-          <h3>講義 · Put Fly 當保護：押「跌到那裡就停」</h3>
-          <p>Put Butterfly 的結構與到期損益、跌破下翼為何歸零（不是尾部保護）、為什麼用短天期、到期前賺得少的原因、BWB 變形，以及「主保護＋短天期 fly」的分工。數字皆 BS 實算，附互動計算器（到期線 vs 剩餘天數重估）。</p>
-          <div class="tags">
-            <span>Put Fly</span><span>BWB</span><span>BePS</span><span>主保護分工</span><span>Pin</span>
-          </div>
-          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="option/put_posture_vanna_gamma_derivation.html">
-          <h3>講義 · 客戶買／賣 put 之後，造市商會怎麼動</h3>
-          <p>從客戶 BUY／SELL put 推到造市商 delta 的正負，再推到 IV 下降（vanna）、時間流逝（charm）、價格移動（Γ）各自逼出的買賣盤：兩種姿態方向全部相反、vanna 在價平附近翻號。用 SPX 7,300 的 40K 口 short put 試算：vanna 只有 Γ 的約 1/18，「short put 撐盤」多半是負 Γ 放大。附計算器與翻號圖。</p>
-          <div class="tags">
-            <span>Vanna</span><span>Charm</span><span>Dealer 姿態</span><span>Short Put</span><span>Risk Pivot</span>
-          </div>
-          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
-        </a>
-      </div>
+      <ul class="rows">
+        <li data-s="期權教學講義 · greeks 到 dealer gamma 從權利金的組成與 black-scholes 直覺出發，拆解 delta 的三種身分、gamma 如何牽動 delta、vega 與 ivr 的實戰讀法，再說明 dealer 為何被迫對沖、把對沖需求組裝成 gex 曲線與 zero gamma，延伸到 vanna/charm、牆位與 pin，最後合回一張決策表。附 greeks 與水位速查。 black-scholes delta gamma vega / ivr dealer 對沖 gex / zg wall / pin 講義 期權"><a href="option/greeks_dealer_gamma_lesson.html" title="從權利金的組成與 Black-Scholes 直覺出發，拆解 Delta 的三種身分、Gamma 如何牽動 Delta、Vega 與 IVR 的實戰讀法，再說明 Dealer 為何被迫對沖、把對沖需求組裝成 GEX 曲線與 Zero Gamma，延伸到 Vanna/Charm、牆位與 Pin，最後合回一張決策表。附 Greeks 與水位速查。"><span class="rt">期權教學講義 · Greeks 到 Dealer Gamma</span><span class="rk">講義</span></a></li>
+        <li data-s="roma_sys 參考卡 · fn risk pivot vs 傳統 ta s/r 拆解三層水位的生成機制差異，說明 fn↔mo 分歧偵測演算法、實測 ladder 範例，以及訊號對應到部位層級的動作。 fn risk pivot analyst vs dealer 分歧偵測 wall signals 參考卡 期權"><a href="option/fn_risk_pivot_ref.html" title="拆解三層水位的生成機制差異，說明 FN↔MO 分歧偵測演算法、實測 ladder 範例，以及訊號對應到部位層級的動作。"><span class="rt">ROMA_SYS 參考卡 · FN Risk Pivot vs 傳統 TA S/R</span><span class="rk">參考卡</span></a></li>
+        <li data-s="期權入門 · 80 put 在 90 元時算不算保險 用「自付額 vs. 保費」的保單比喻拆解價外 put：內含價值為 0 時價格為何還會漲、股價從 100 跌到 90 時實際抵銷了多少損失、履約價要挑高還是挑低。附 black-scholes 互動計算器與到期損益圖。 價外 put 內含價值 / 時間價值 delta iv 履約價選擇 講義 期權"><a href="option/put_insurance_lesson.html" title="用「自付額 vs. 保費」的保單比喻拆解價外 put：內含價值為 0 時價格為何還會漲、股價從 100 跌到 90 時實際抵銷了多少損失、履約價要挑高還是挑低。附 Black-Scholes 互動計算器與到期損益圖。"><span class="rt">期權入門 · 80 Put 在 90 元時算不算保險</span><span class="rk">講義</span></a></li>
+        <li data-s="參考卡 · 跨日水位表怎麼讀 把 hedge wall、key gamma strike、put/call wall、delta/gamma ratio、iv rank、skew rank 排成五個交易日，依「位置→漂移→部位→定價」四組順序判讀；逐欄拆解定義、機制與常見誤讀，附兩個實例（含 soxx 跌破 put wall 又收回、garch rank／vrp／p/c oi）與自檢清單。 hedge wall key gamma strike delta / gamma ratio iv rank skew rank 參考卡 期權"><a href="option/gamma_levels_cross_day_lesson.html" title="把 Hedge Wall、Key Gamma Strike、Put/Call Wall、Delta/Gamma Ratio、IV Rank、Skew Rank 排成五個交易日，依「位置→漂移→部位→定價」四組順序判讀；逐欄拆解定義、機制與常見誤讀，附兩個實例（含 SOXX 跌破 Put Wall 又收回、GARCH Rank／VRP／P/C OI）與自檢清單。"><span class="rt">參考卡 · 跨日水位表怎麼讀</span><span class="rk">參考卡</span></a></li>
+        <li data-s="講義 · flowpatrol 怎麼讀 spotgamma flowpatrol 的判讀方法：買賣軸看 greek（g$ 優先、不看 bto/sto）、開平倉軸只有 δoi 能定、標的淨部位只看 p9，ai 文字段只當索引。附 amzn 實例走讀、前瞻力實測與自檢清單。 flowpatrol 買方側 greek bto / sto 開平倉軸 δoi p9 聚合 講義 期權"><a href="option/flowpatrol_reading_lesson.html" title="SpotGamma FlowPatrol 的判讀方法：買賣軸看 greek（g$ 優先、不看 BTO/STO）、開平倉軸只有 ΔOI 能定、標的淨部位只看 p9，AI 文字段只當索引。附 AMZN 實例走讀、前瞻力實測與自檢清單。"><span class="rt">講義 · FlowPatrol 怎麼讀</span><span class="rk">講義</span></a></li>
+        <li data-s="實戰經驗 · vix 急跌，是空單在回補嗎？ vix 下跌的三種來源（slide、put 平倉、賣 vol）、vanna 回補的造市商姿態前提、燃料用完看 vrp 不看 vix 水位；附 vanna 計算器，並用 38 次 spx 急跌事件回測「燃料用完＋未收復 ⇒ 動能弱」：不成立。 vix vanna vrp 事件研究 訊號證偽 實戰經驗 期權"><a href="option/vix_drop_vanna_fuel_lesson.html" title="VIX 下跌的三種來源（slide、put 平倉、賣 vol）、vanna 回補的造市商姿態前提、燃料用完看 VRP 不看 VIX 水位；附 vanna 計算器，並用 38 次 SPX 急跌事件回測「燃料用完＋未收復 ⇒ 動能弱」：不成立。"><span class="rt">實戰經驗 · VIX 急跌，是空單在回補嗎？</span><span class="rk">實戰經驗</span></a></li>
+        <li data-s="實戰經驗 · 第三燃料：vix 到期＋opex 的 vanna／charm 窗口 軋空除了 cta 平空，還有造市商在 vix 到期到 opex 之間的 vanna／charm 回補。拆機制與 put-weighted 前提、回測邊界（vix 到期本身零 edge），並示範把 2026-11-18 那週寫成可證偽劇本。 vix exp opex vanna／charm 可證偽劇本 實戰經驗 期權"><a href="option/vixexp_opex_vanna_charm_window.html" title="軋空除了 CTA 平空，還有造市商在 VIX 到期到 OPEX 之間的 vanna／charm 回補。拆機制與 put-weighted 前提、回測邊界（VIX 到期本身零 edge），並示範把 2026-11-18 那週寫成可證偽劇本。"><span class="rt">實戰經驗 · 第三燃料：VIX 到期＋OPEX 的 vanna／charm 窗口</span><span class="rk">實戰經驗</span></a></li>
+        <li data-s="實戰經驗 · 價格警示與期權水位 用一天的真實推播紀錄拆三個教訓：推播不是訊號（一律以收盤判定）、警示要定期汰換、跌破 put wall 是超賣不是放空訊號（該買凸性）。附 vix 單日大跌拆解與自檢清單。 tradingview 警示 收盤判定 risk pivot / zg put wall 跌破 凸性 實戰經驗 期權"><a href="option/field_notes_price_alerts.html" title="用一天的真實推播紀錄拆三個教訓：推播不是訊號（一律以收盤判定）、警示要定期汰換、跌破 Put Wall 是超賣不是放空訊號（該買凸性）。附 VIX 單日大跌拆解與自檢清單。"><span class="rt">實戰經驗 · 價格警示與期權水位</span><span class="rk">實戰經驗</span></a></li>
+        <li data-s="實戰經驗 · long call 的持有成本：θ 是利息嗎？ 盤前損益怎麼估（δ 線性 vs black-scholes 全重估、基準價陷阱）、θ 每天燒多少，以及用 put-call parity 把 θ 拆成「利息＋保險」：利息約三分之一、保險約三分之二，換算成年化持有成本並與融資買股比較。附互動計算器。 theta put-call parity 持有成本 gamma 凸性 實戰經驗 期權"><a href="option/theta_carry_cost_lesson.html" title="盤前損益怎麼估（Δ 線性 vs Black-Scholes 全重估、基準價陷阱）、θ 每天燒多少，以及用 put-call parity 把 θ 拆成「利息＋保險」：利息約三分之一、保險約三分之二，換算成年化持有成本並與融資買股比較。附互動計算器。"><span class="rt">實戰經驗 · Long Call 的持有成本：θ 是利息嗎？</span><span class="rk">實戰經驗</span></a></li>
+        <li data-s="實戰經驗 · iia 異常量能警報怎麼讀：爆量不是機構足跡 tradingview 指標 iia v2.5 的六種警報怎麼讀：同時段 log 量 z-score 分 l1／l2，k 棒形態分收漲／收跌／方向未明。實證顯示沒有方向預測力、只剩波動增量，宜當波動事件旗標讀；含觸發頻率、三個常見誤讀與自檢清單。 成交量 rvol z-score pine script 訊號證偽 實戰經驗 期權"><a href="option/iia_abnormal_volume_alert_reading.html" title="TradingView 指標 IIA v2.5 的六種警報怎麼讀：同時段 log 量 z-score 分 L1／L2，K 棒形態分收漲／收跌／方向未明。實證顯示沒有方向預測力、只剩波動增量，宜當波動事件旗標讀；含觸發頻率、三個常見誤讀與自檢清單。"><span class="rt">實戰經驗 · IIA 異常量能警報怎麼讀：爆量不是機構足跡</span><span class="rk">實戰經驗</span></a></li>
+        <li data-s="實戰經驗 · 跌破 put wall 實操：買凸性、不追空 「破 pw＝超賣」的白話操作手冊：不要做的四件事、要做的三件事、put 貴時為何用 beps 而非單買 put、收盤觸發表、指數 vs 個股的操作差異（個股：方向無優勢、振幅大）與適用邊界。以 tsm 跌破 pw 400 為實例。 put wall 跌破 凸性 beps vrp 實戰經驗 期權"><a href="option/pw_break_convexity_playbook.html" title="「破 PW＝超賣」的白話操作手冊：不要做的四件事、要做的三件事、put 貴時為何用 BePS 而非單買 put、收盤觸發表、指數 vs 個股的操作差異（個股：方向無優勢、振幅大）與適用邊界。以 TSM 跌破 PW 400 為實例。"><span class="rt">實戰經驗 · 跌破 Put Wall 實操：買凸性、不追空</span><span class="rk">實戰經驗</span></a></li>
+        <li data-s="講義 · put fly 當保護：押「跌到那裡就停」 put butterfly 的結構與到期損益、跌破下翼為何歸零（不是尾部保護）、為什麼用短天期、到期前賺得少的原因、bwb 變形，以及「主保護＋短天期 fly」的分工。數字皆 bs 實算，附互動計算器（到期線 vs 剩餘天數重估）。 put fly bwb beps 主保護分工 pin 講義 期權"><a href="option/put_fly_hedge_lesson.html" title="Put Butterfly 的結構與到期損益、跌破下翼為何歸零（不是尾部保護）、為什麼用短天期、到期前賺得少的原因、BWB 變形，以及「主保護＋短天期 fly」的分工。數字皆 BS 實算，附互動計算器（到期線 vs 剩餘天數重估）。"><span class="rt">講義 · Put Fly 當保護：押「跌到那裡就停」</span><span class="rk">講義</span></a></li>
+        <li data-s="講義 · 客戶買／賣 put 之後，造市商會怎麼動 從客戶 buy／sell put 推到造市商 delta 的正負，再推到 iv 下降（vanna）、時間流逝（charm）、價格移動（γ）各自逼出的買賣盤：兩種姿態方向全部相反、vanna 在價平附近翻號。用 spx 7,300 的 40k 口 short put 試算：vanna 只有 γ 的約 1/18，「short put 撐盤」多半是負 γ 放大。附計算器與翻號圖。 vanna charm dealer 姿態 short put risk pivot 講義 期權"><a href="option/put_posture_vanna_gamma_derivation.html" title="從客戶 BUY／SELL put 推到造市商 delta 的正負，再推到 IV 下降（vanna）、時間流逝（charm）、價格移動（Γ）各自逼出的買賣盤：兩種姿態方向全部相反、vanna 在價平附近翻號。用 SPX 7,300 的 40K 口 short put 試算：vanna 只有 Γ 的約 1/18，「short put 撐盤」多半是負 Γ 放大。附計算器與翻號圖。"><span class="rt">講義 · 客戶買／賣 put 之後，造市商會怎麼動</span><span class="rk">講義</span></a></li>
+      </ul>
     </section>
 
-    <section class="group g-trading">
-      <div class="group-head">
-        <h2>交易</h2>
-        <span class="count">4</span>
-        <span class="rule"></span>
+    <section class="cat g-trading" id="c-trading">
+      <div class="cat-head">
+        <div class="ch-l"><span class="ch-super">交易與期權</span><h2>交易</h2><span class="count">4</span></div>
+        <p class="ch-d">財報日程與市場事件的互動工具頁，以及訊號有效度的實證講義。</p>
         <a class="more" href="trading/">分類頁 →</a>
       </div>
-      <div class="cards">
-        <a class="card" href="trading/tsmc_supplier_map.html">
-          <h3>台積電供應商地圖 · 設備・材料・先進封裝・廠務</h3>
-          <p>台積電主要供應商依製程排成材料、前段設備、測試、先進封裝、廠務五層，共 43 家公司的中英名稱、代號、總部與一句話角色。可依地區（含只看日商）、環節、關鍵字篩選，附供應鏈圖與日系供應商 2026-11-30 報價快照。</p>
-          <div class="tags">
-            <span>台積電</span><span>半導體設備</span><span>CoWoS</span><span>日商</span><span>供應鏈</span>
-          </div>
-          <div class="card-meta"><span>速查</span><span class="go">開啟 →</span></div>
-        </a>
-        <a class="card" href="trading/market_hours_tpe.html">
-          <h3>全球交易時段 · 台北時間對照</h3>
-          <p>MNQ、美股選擇權、美股正股、日台韓、歐盤的交易時段全部換算成台北時間，分冬令、夏令與每年兩段「美夏歐冬」錯位期。附 24 小時互動時間軸、即時開盤狀態與 2026–2028 夏令切換日。</p>
-          <div class="tags">
-            <span>交易時段</span><span>夏令 / 冬令</span><span>MNQ</span><span>SPX GTH</span><span>台指夜盤</span>
-          </div>
-          <div class="card-meta"><span>速查</span><span class="go">開啟 →</span></div>
-        </a>
-        <a class="card" href="trading/divergence_falsified_lesson.html">
-          <h3>量價背離證偽 · 五篇事件研究總整</h3>
-          <p>RSI、MACD 柱、OBV、MFI、CMF 的頂背離與底背離，日線與週線，1962–2026 數萬個事件：方向前瞻力全部是零或負，週線底背離甚至是負 edge；「背離預測波動」拆開分子分母後也是假象。附六條參照系漂移機制、定義自由度個案與自檢清單。</p>
-          <div class="tags">
-            <span>背離</span><span>OBV / MFI / CMF</span><span>RSI / MACD</span><span>事件研究</span><span>條件對照組</span>
-          </div>
-          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="trading/earnings_calendar/earnings_calendar_q4_2026.html">
-          <h3>財報與重大事件日曆 · 2026 Q4（10–12 月）</h3>
-          <p>美股科技 / 半導體財報日程，加上 FOMC、NFP / CPI / PCE / GDP 等宏觀數據、OpEx / VIX 到期、休市與公司事件的月曆檢視。事件標台北時間（GMT+8）並分重要性，頂部自動滾動「未來 14 天提醒」；可切換只看財報或只看事件，並依重點關注、ETF 重權重成分篩選。</p>
-          <div class="tags">
-            <span>財報日程</span><span>FOMC</span><span>NFP / CPI</span><span>OpEx</span><span>台北時間</span>
-          </div>
-          <div class="card-meta"><span>日曆</span><span class="go">開啟 →</span></div>
-        </a>
-      </div>
+      <ul class="rows">
+        <li data-s="台積電供應商地圖 · 設備・材料・先進封裝・廠務 台積電主要供應商依製程排成材料、前段設備、測試、先進封裝、廠務五層，共 43 家公司的中英名稱、代號、總部與一句話角色。可依地區（含只看日商）、環節、關鍵字篩選，附供應鏈圖與日系供應商 2026-11-30 報價快照。 台積電 半導體設備 cowos 日商 供應鏈 速查 交易"><a href="trading/tsmc_supplier_map.html" title="台積電主要供應商依製程排成材料、前段設備、測試、先進封裝、廠務五層，共 43 家公司的中英名稱、代號、總部與一句話角色。可依地區（含只看日商）、環節、關鍵字篩選，附供應鏈圖與日系供應商 2026-11-30 報價快照。"><span class="rt">台積電供應商地圖 · 設備・材料・先進封裝・廠務</span><span class="rk">速查</span></a></li>
+        <li data-s="全球交易時段 · 台北時間對照 mnq、美股選擇權、美股正股、日台韓、歐盤的交易時段全部換算成台北時間，分冬令、夏令與每年兩段「美夏歐冬」錯位期。附 24 小時互動時間軸、即時開盤狀態與 2026–2028 夏令切換日。 交易時段 夏令 / 冬令 mnq spx gth 台指夜盤 速查 交易"><a href="trading/market_hours_tpe.html" title="MNQ、美股選擇權、美股正股、日台韓、歐盤的交易時段全部換算成台北時間，分冬令、夏令與每年兩段「美夏歐冬」錯位期。附 24 小時互動時間軸、即時開盤狀態與 2026–2028 夏令切換日。"><span class="rt">全球交易時段 · 台北時間對照</span><span class="rk">速查</span></a></li>
+        <li data-s="量價背離證偽 · 五篇事件研究總整 rsi、macd 柱、obv、mfi、cmf 的頂背離與底背離，日線與週線，1962–2026 數萬個事件：方向前瞻力全部是零或負，週線底背離甚至是負 edge；「背離預測波動」拆開分子分母後也是假象。附六條參照系漂移機制、定義自由度個案與自檢清單。 背離 obv / mfi / cmf rsi / macd 事件研究 條件對照組 講義 交易"><a href="trading/divergence_falsified_lesson.html" title="RSI、MACD 柱、OBV、MFI、CMF 的頂背離與底背離，日線與週線，1962–2026 數萬個事件：方向前瞻力全部是零或負，週線底背離甚至是負 edge；「背離預測波動」拆開分子分母後也是假象。附六條參照系漂移機制、定義自由度個案與自檢清單。"><span class="rt">量價背離證偽 · 五篇事件研究總整</span><span class="rk">講義</span></a></li>
+        <li data-s="財報與重大事件日曆 · 2026 q4（10–12 月） 美股科技 / 半導體財報日程，加上 fomc、nfp / cpi / pce / gdp 等宏觀數據、opex / vix 到期、休市與公司事件的月曆檢視。事件標台北時間（gmt+8）並分重要性，頂部自動滾動「未來 14 天提醒」；可切換只看財報或只看事件，並依重點關注、etf 重權重成分篩選。 財報日程 fomc nfp / cpi opex 台北時間 日曆 交易"><a href="trading/earnings_calendar/earnings_calendar_q4_2026.html" title="美股科技 / 半導體財報日程，加上 FOMC、NFP / CPI / PCE / GDP 等宏觀數據、OpEx / VIX 到期、休市與公司事件的月曆檢視。事件標台北時間（GMT+8）並分重要性，頂部自動滾動「未來 14 天提醒」；可切換只看財報或只看事件，並依重點關注、ETF 重權重成分篩選。"><span class="rt">財報與重大事件日曆 · 2026 Q4（10–12 月）</span><span class="rk">日曆</span></a></li>
+      </ul>
     </section>
 
-    <section class="group g-command">
-      <div class="group-head">
-        <h2>命令列</h2>
-        <span class="count">6</span>
-        <span class="rule"></span>
+    <section class="cat g-command" id="c-command">
+      <div class="cat-head">
+        <div class="ch-l"><span class="ch-super">工程與工具</span><h2>命令列</h2><span class="count">6</span></div>
+        <p class="ch-d">從真實踩坑出發的 shell 參考卡，逐字元拆解為什麼壞掉、怎麼寫才安全。</p>
         <a class="more" href="command_set/">分類頁 →</a>
       </div>
-      <div class="cards">
-        <a class="card" href="command_set/shell_find_rm_ref.html">
-          <h3>Shell 參考卡 · find / rm 批次刪檔的三種正確寫法</h3>
-          <p>從一次真實的 <code>paths must precede expression</code> 錯誤出發，拆解檔名含空白與中文時，為什麼多數人習慣的寫法會壞掉；並逐字元解析 <code>-exec +</code>、glob 直送 <code>rm --</code>、<code>-print0 | xargs -0</code> 三種安全寫法與各自的適用時機。</p>
-          <div class="tags">
-            <span>glob 展開</span><span>word splitting</span><span>end-of-options</span><span>ARG_MAX</span><span>xargs -0</span>
-          </div>
-          <div class="card-meta"><span>參考卡</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="command_set/shell_find_today_files_ref.html">
-          <h3>Shell 參考卡 · 列出目錄樹下「今天產生」的檔案</h3>
-          <p>「今天產生」有三種定義：mtime、birth time、git 新增，各自會誤收什麼、漏掉什麼。實測發現 GNU find 4.9.0 不支援 <code>-newerBt</code>，而 atomic rename 會讓 birth time 失真；附可直接用的替代寫法。</p>
-          <div class="tags">
-            <span>mtime</span><span>birth time</span><span>statx</span><span>atomic rename</span><span>git diff-filter</span>
-          </div>
-          <div class="card-meta"><span>參考卡</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="command_set/gh_sync_guide_git_commands.html">
-          <h3>Git 參考卡 · 多機同步卡住：「工作區有改動」不等於「擋路」</h3>
-          <p>兩台機器推同一個 remote，同步腳本報「未提交＋落後 N 個 commit」。先算本機髒檔 ∩ 遠端變更，再依類型處理：人寫的 scoped commit、機器產出備份後採遠端、union 索引交給 git 合併。</p>
-          <div class="tags">
-            <span>dirty ≠ blocking</span><span>scoped commit</span><span>merge=union</span><span>pull --no-rebase</span>
-          </div>
-          <div class="card-meta"><span>參考卡</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="command_set/find-large-files-gitignore.html">
-          <h3>Shell 參考卡 · 搜尋大於 20MB 的檔案並排除於版控</h3>
-          <p>用 <code>find -size</code> 找出大檔（注意 <code>+20M</code> 是 MiB 且無條件進位），以 <code>-printf '%P\n'</code> 直接寫進 <code>.gitignore</code>，再用 <code>git rm --cached</code> 把已追蹤的大檔移出索引；最後改用副檔名規則預防同類大檔再進來。</p>
-          <div class="tags">
-            <span>find -size</span><span>MB vs MiB</span><span>.gitignore</span><span>git rm --cached</span><span>xargs -0</span>
-          </div>
-          <div class="card-meta"><span>參考卡</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="command_set/how_does_romacli_vdc_work.html">
-          <h3>CLI 拆解 · <code>roma_cli vdc</code> 會觸發哪些動作、用到哪些工具</h3>
-          <p>從 CLI 進入點走到 GPU 轉錄：<code>flock</code> 併發鎖與只看故障的告警閘、字幕優先或 Whisper 的雙路線、faster-whisper 的模型／<code>beam_size</code>／VAD 設定、CTranslate2 依硬體選 float16 或 int8，以及 GPU 失敗時的 CPU 退路。</p>
-          <div class="tags">
-            <span>yt-dlp</span><span>faster-whisper</span><span>CTranslate2</span><span>VAD</span><span>CUDA</span>
-          </div>
-          <div class="card-meta"><span>拆解</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="command_set/cron_crontab_ref.html">
-          <h3>參考卡 · <code>cron</code> 與 <code>crontab</code></h3>
-          <p>排程放進 cron 就失敗的五大原因（<code>$PATH</code>、工作目錄、<code>/bin/sh</code>、輸出被寄信吞掉、時區），DOM／DOW「或」與 <code>%</code> 跳脫陷阱，<code>flock</code> 防重疊範本，以及何時改用 systemd timer。</p>
-          <div class="tags">
-            <span>cron</span><span>crontab</span><span>flock</span><span>systemd timer</span><span>WSL2</span>
-          </div>
-          <div class="card-meta"><span>參考卡</span><span class="go">閱讀 →</span></div>
-        </a>
-      </div>
+      <ul class="rows">
+        <li data-s="shell 參考卡 · find / rm 批次刪檔的三種正確寫法 從一次真實的 paths must precede expression 錯誤出發，拆解檔名含空白與中文時，為什麼多數人習慣的寫法會壞掉；並逐字元解析 -exec +、glob 直送 rm --、-print0 | xargs -0 三種安全寫法與各自的適用時機。 glob 展開 word splitting end-of-options arg_max xargs -0 參考卡 命令列"><a href="command_set/shell_find_rm_ref.html" title="從一次真實的 paths must precede expression 錯誤出發，拆解檔名含空白與中文時，為什麼多數人習慣的寫法會壞掉；並逐字元解析 -exec +、glob 直送 rm --、-print0 | xargs -0 三種安全寫法與各自的適用時機。"><span class="rt">Shell 參考卡 · find / rm 批次刪檔的三種正確寫法</span><span class="rk">參考卡</span></a></li>
+        <li data-s="shell 參考卡 · 列出目錄樹下「今天產生」的檔案 「今天產生」有三種定義：mtime、birth time、git 新增，各自會誤收什麼、漏掉什麼。實測發現 gnu find 4.9.0 不支援 -newerbt，而 atomic rename 會讓 birth time 失真；附可直接用的替代寫法。 mtime birth time statx atomic rename git diff-filter 參考卡 命令列"><a href="command_set/shell_find_today_files_ref.html" title="「今天產生」有三種定義：mtime、birth time、git 新增，各自會誤收什麼、漏掉什麼。實測發現 GNU find 4.9.0 不支援 -newerBt，而 atomic rename 會讓 birth time 失真；附可直接用的替代寫法。"><span class="rt">Shell 參考卡 · 列出目錄樹下「今天產生」的檔案</span><span class="rk">參考卡</span></a></li>
+        <li data-s="git 參考卡 · 多機同步卡住：「工作區有改動」不等於「擋路」 兩台機器推同一個 remote，同步腳本報「未提交＋落後 n 個 commit」。先算本機髒檔 ∩ 遠端變更，再依類型處理：人寫的 scoped commit、機器產出備份後採遠端、union 索引交給 git 合併。 dirty ≠ blocking scoped commit merge=union pull --no-rebase 參考卡 命令列"><a href="command_set/gh_sync_guide_git_commands.html" title="兩台機器推同一個 remote，同步腳本報「未提交＋落後 N 個 commit」。先算本機髒檔 ∩ 遠端變更，再依類型處理：人寫的 scoped commit、機器產出備份後採遠端、union 索引交給 git 合併。"><span class="rt">Git 參考卡 · 多機同步卡住：「工作區有改動」不等於「擋路」</span><span class="rk">參考卡</span></a></li>
+        <li data-s="shell 參考卡 · 搜尋大於 20mb 的檔案並排除於版控 用 find -size 找出大檔（注意 +20m 是 mib 且無條件進位），以 -printf &#x27;%p\n&#x27; 直接寫進 .gitignore，再用 git rm --cached 把已追蹤的大檔移出索引；最後改用副檔名規則預防同類大檔再進來。 find -size mb vs mib .gitignore git rm --cached xargs -0 參考卡 命令列"><a href="command_set/find-large-files-gitignore.html" title="用 find -size 找出大檔（注意 +20M 是 MiB 且無條件進位），以 -printf &#x27;%P\n&#x27; 直接寫進 .gitignore，再用 git rm --cached 把已追蹤的大檔移出索引；最後改用副檔名規則預防同類大檔再進來。"><span class="rt">Shell 參考卡 · 搜尋大於 20MB 的檔案並排除於版控</span><span class="rk">參考卡</span></a></li>
+        <li data-s="cli 拆解 · roma_cli vdc 會觸發哪些動作、用到哪些工具 從 cli 進入點走到 gpu 轉錄：flock 併發鎖與只看故障的告警閘、字幕優先或 whisper 的雙路線、faster-whisper 的模型／beam_size／vad 設定、ctranslate2 依硬體選 float16 或 int8，以及 gpu 失敗時的 cpu 退路。 yt-dlp faster-whisper ctranslate2 vad cuda 拆解 命令列"><a href="command_set/how_does_romacli_vdc_work.html" title="從 CLI 進入點走到 GPU 轉錄：flock 併發鎖與只看故障的告警閘、字幕優先或 Whisper 的雙路線、faster-whisper 的模型／beam_size／VAD 設定、CTranslate2 依硬體選 float16 或 int8，以及 GPU 失敗時的 CPU 退路。"><span class="rt">CLI 拆解 · <code>roma_cli vdc</code> 會觸發哪些動作、用到哪些工具</span><span class="rk">拆解</span></a></li>
+        <li data-s="參考卡 · cron 與 crontab 排程放進 cron 就失敗的五大原因（$path、工作目錄、/bin/sh、輸出被寄信吞掉、時區），dom／dow「或」與 % 跳脫陷阱，flock 防重疊範本，以及何時改用 systemd timer。 cron crontab flock systemd timer wsl2 參考卡 命令列"><a href="command_set/cron_crontab_ref.html" title="排程放進 cron 就失敗的五大原因（$PATH、工作目錄、/bin/sh、輸出被寄信吞掉、時區），DOM／DOW「或」與 % 跳脫陷阱，flock 防重疊範本，以及何時改用 systemd timer。"><span class="rt">參考卡 · <code>cron</code> 與 <code>crontab</code></span><span class="rk">參考卡</span></a></li>
+      </ul>
     </section>
 
-    <section class="group g-network">
-      <div class="group-head">
-        <h2>網路</h2>
-        <span class="count">1</span>
-        <span class="rule"></span>
+    <section class="cat g-network" id="c-network">
+      <div class="cat-head">
+        <div class="ch-l"><span class="ch-super">工程與工具</span><h2>網路</h2><span class="count">1</span></div>
+        <p class="ch-d">802.11 / 802.3 協定與 Linux 收包路徑的技術筆記。</p>
         <a class="more" href="802.11_802.3/">分類頁 →</a>
       </div>
-      <div class="cards">
-        <a class="card" href="802.11_802.3/amsdu-rx-analysis.html">
-          <h3>A-MSDU 接收處理 · 格式、拆解、802.11→802.3 與上報</h3>
-          <p>從 A-MSDU 在 MPDU 中的位置與 subframe 格式出發，走過 mac80211 收包流程（BA reorder、PN replay check 為何要在 de-amsdu 之前）、<code>ieee80211_amsdu_to_8023s()</code> 拆解邏輯、LLC/SNAP 轉 Ethernet II、FragAttacks 後的安全檢查，最後整理各家 driver 分工模式與 debug 常見坑。</p>
-          <div class="tags">
-            <span>A-MSDU</span><span>mac80211</span><span>LLC / SNAP</span><span>CVE-2020-24588</span><span>RX decap offload</span>
-          </div>
-          <div class="card-meta"><span>技術筆記</span><span class="go">閱讀 →</span></div>
-        </a>
-      </div>
+      <ul class="rows">
+        <li data-s="a-msdu 接收處理 · 格式、拆解、802.11→802.3 與上報 從 a-msdu 在 mpdu 中的位置與 subframe 格式出發，走過 mac80211 收包流程（ba reorder、pn replay check 為何要在 de-amsdu 之前）、ieee80211_amsdu_to_8023s() 拆解邏輯、llc/snap 轉 ethernet ii、fragattacks 後的安全檢查，最後整理各家 driver 分工模式與 debug 常見坑。 a-msdu mac80211 llc / snap cve-2020-24588 rx decap offload 技術筆記 網路"><a href="802.11_802.3/amsdu-rx-analysis.html" title="從 A-MSDU 在 MPDU 中的位置與 subframe 格式出發，走過 mac80211 收包流程（BA reorder、PN replay check 為何要在 de-amsdu 之前）、ieee80211_amsdu_to_8023s() 拆解邏輯、LLC/SNAP 轉 Ethernet II、FragAttacks 後的安全檢查，最後整理各家 driver 分工模式與 debug 常見坑。"><span class="rt">A-MSDU 接收處理 · 格式、拆解、802.11→802.3 與上報</span><span class="rk">技術筆記</span></a></li>
+      </ul>
     </section>
 
-    <section class="group g-microwave">
-      <div class="group-head">
-        <h2>微波原理</h2>
-        <span class="count">4</span>
-        <span class="rule"></span>
+    <section class="cat g-microwave" id="c-microwave">
+      <div class="cat-head">
+        <div class="ch-l"><span class="ch-super">工程與工具</span><h2>微波原理</h2><span class="count">4</span></div>
+        <p class="ch-d">給非通訊背景讀者的射頻 / 微波物理筆記，從實際 WiFi 測試現象出發。</p>
         <a class="more" href="Microwave_Theory/">分類頁 →</a>
       </div>
-      <div class="cards">
-        <a class="card" href="Microwave_Theory/harmonics-and-intermodulation.html">
-          <h3>主波、諧波與互調 · 「一階、二階」到底指什麼</h3>
-          <p>「階」在射頻裡有兩種意思：頻率是主波的幾倍（諧波次數），或是非線性的第幾次方（失真階數）。用放大器的多項式模型展開單一正弦波得到 2f₀、3f₀ 諧波，再展開兩個載波得到互調，說明三階互調為何緊貼主波、濾不掉、成長速度是主波的 3 倍，並以 IP3、P1dB 與退功率收尾，最後套回 5 GHz WiFi 的實際頻率。</p>
-          <div class="tags">
-            <span>主波 / 諧波</span><span>二階 / 三階失真</span><span>IMD3</span><span>IP3 / P1dB</span><span>頻譜再生</span>
-          </div>
-          <div class="card-meta"><span>原理說明</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="Microwave_Theory/nhm-wifi-energy-in-noise.html">
-          <h3>為什麼 WiFi 干擾會讓 noise 上升 · NHM 把 WiFi 封包也算進去</h3>
-          <p>晶片回報的 noise 不是熱噪聲底，而是 NHM 能量直方圖的平均。直方圖只量能量、不分來源，量測包含 CCA busy 時段時，可解碼的 WiFi 封包也被算進去。用 duty 60% 干擾的直方圖拆解證明「60% 取樣在最高格」，解釋 -67 dBm 平台，對照 CLM 與 noise 的分工，最後說明排除 CCA 時段的實驗預期與副作用。</p>
-          <div class="tags">
-            <span>NHM 直方圖</span><span>CCA busy / idle</span><span>占空比</span><span>CLM vs noise</span><span>ACS</span>
-          </div>
-          <div class="card-meta"><span>原理說明</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="Microwave_Theory/tx-noise-floor-and-spurs.html">
-          <h3>發射端寬頻底噪與雜散 · 為什麼 ch36 的干擾會抬高 ch161</h3>
-          <p>從一次 5 GHz 干擾測試出發：干擾打在 ch36，600 MHz 外的 ch161 卻在 -30 dBm 起被抬高。拆解三個物理來源：熱噪聲被 PA 一起放大（dBc/Hz 換算與門檻現象）、PA 失真造成的頻譜再生、混頻與時脈產生的雜散，再對照接收端 desense，最後給出用頻譜儀與帶通濾波器區分發射端和接收端的量測方法。</p>
-          <div class="tags">
-            <span>寬頻底噪</span><span>dBc/Hz</span><span>頻譜再生</span><span>Spur</span><span>Desense</span><span>頻譜儀量測</span>
-          </div>
-          <div class="card-meta"><span>原理說明</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="Microwave_Theory/adc-aliasing-out-of-band.html">
-          <h3>ADC 取樣混疊 · 帶外干擾為何會折進頻帶內</h3>
-          <p>干擾在 ch36、接收機在 600 多 MHz 外的 ch161，只要頻率差接近 ADC 取樣率的整數倍，干擾就會被取樣搬進本信道。從取樣等式與 Nyquist zone 講起，標出接收鏈上的兩個折疊點，用公式算出 ch36 → ch161 的位置並比較不同取樣率，說明「位置」與「能量」兩個條件，最後用微調干擾頻率、DUT PSD、帶通濾波器三個實驗分辨混疊和寬頻干擾。</p>
-          <div class="tags">
-            <span>Aliasing</span><span>Nyquist zone</span><span>ADC 取樣率</span><span>Zero-IF</span><span>降取樣</span><span>DUT PSD</span>
-          </div>
-          <div class="card-meta"><span>原理說明</span><span class="go">閱讀 →</span></div>
-        </a>
-      </div>
+      <ul class="rows">
+        <li data-s="主波、諧波與互調 · 「一階、二階」到底指什麼 「階」在射頻裡有兩種意思：頻率是主波的幾倍（諧波次數），或是非線性的第幾次方（失真階數）。用放大器的多項式模型展開單一正弦波得到 2f₀、3f₀ 諧波，再展開兩個載波得到互調，說明三階互調為何緊貼主波、濾不掉、成長速度是主波的 3 倍，並以 ip3、p1db 與退功率收尾，最後套回 5 ghz wifi 的實際頻率。 主波 / 諧波 二階 / 三階失真 imd3 ip3 / p1db 頻譜再生 原理說明 微波原理"><a href="Microwave_Theory/harmonics-and-intermodulation.html" title="「階」在射頻裡有兩種意思：頻率是主波的幾倍（諧波次數），或是非線性的第幾次方（失真階數）。用放大器的多項式模型展開單一正弦波得到 2f₀、3f₀ 諧波，再展開兩個載波得到互調，說明三階互調為何緊貼主波、濾不掉、成長速度是主波的 3 倍，並以 IP3、P1dB 與退功率收尾，最後套回 5 GHz WiFi 的實際頻率。"><span class="rt">主波、諧波與互調 · 「一階、二階」到底指什麼</span><span class="rk">原理說明</span></a></li>
+        <li data-s="為什麼 wifi 干擾會讓 noise 上升 · nhm 把 wifi 封包也算進去 晶片回報的 noise 不是熱噪聲底，而是 nhm 能量直方圖的平均。直方圖只量能量、不分來源，量測包含 cca busy 時段時，可解碼的 wifi 封包也被算進去。用 duty 60% 干擾的直方圖拆解證明「60% 取樣在最高格」，解釋 -67 dbm 平台，對照 clm 與 noise 的分工，最後說明排除 cca 時段的實驗預期與副作用。 nhm 直方圖 cca busy / idle 占空比 clm vs noise acs 原理說明 微波原理"><a href="Microwave_Theory/nhm-wifi-energy-in-noise.html" title="晶片回報的 noise 不是熱噪聲底，而是 NHM 能量直方圖的平均。直方圖只量能量、不分來源，量測包含 CCA busy 時段時，可解碼的 WiFi 封包也被算進去。用 duty 60% 干擾的直方圖拆解證明「60% 取樣在最高格」，解釋 -67 dBm 平台，對照 CLM 與 noise 的分工，最後說明排除 CCA 時段的實驗預期與副作用。"><span class="rt">為什麼 WiFi 干擾會讓 noise 上升 · NHM 把 WiFi 封包也算進去</span><span class="rk">原理說明</span></a></li>
+        <li data-s="發射端寬頻底噪與雜散 · 為什麼 ch36 的干擾會抬高 ch161 從一次 5 ghz 干擾測試出發：干擾打在 ch36，600 mhz 外的 ch161 卻在 -30 dbm 起被抬高。拆解三個物理來源：熱噪聲被 pa 一起放大（dbc/hz 換算與門檻現象）、pa 失真造成的頻譜再生、混頻與時脈產生的雜散，再對照接收端 desense，最後給出用頻譜儀與帶通濾波器區分發射端和接收端的量測方法。 寬頻底噪 dbc/hz 頻譜再生 spur desense 頻譜儀量測 原理說明 微波原理"><a href="Microwave_Theory/tx-noise-floor-and-spurs.html" title="從一次 5 GHz 干擾測試出發：干擾打在 ch36，600 MHz 外的 ch161 卻在 -30 dBm 起被抬高。拆解三個物理來源：熱噪聲被 PA 一起放大（dBc/Hz 換算與門檻現象）、PA 失真造成的頻譜再生、混頻與時脈產生的雜散，再對照接收端 desense，最後給出用頻譜儀與帶通濾波器區分發射端和接收端的量測方法。"><span class="rt">發射端寬頻底噪與雜散 · 為什麼 ch36 的干擾會抬高 ch161</span><span class="rk">原理說明</span></a></li>
+        <li data-s="adc 取樣混疊 · 帶外干擾為何會折進頻帶內 干擾在 ch36、接收機在 600 多 mhz 外的 ch161，只要頻率差接近 adc 取樣率的整數倍，干擾就會被取樣搬進本信道。從取樣等式與 nyquist zone 講起，標出接收鏈上的兩個折疊點，用公式算出 ch36 → ch161 的位置並比較不同取樣率，說明「位置」與「能量」兩個條件，最後用微調干擾頻率、dut psd、帶通濾波器三個實驗分辨混疊和寬頻干擾。 aliasing nyquist zone adc 取樣率 zero-if 降取樣 dut psd 原理說明 微波原理"><a href="Microwave_Theory/adc-aliasing-out-of-band.html" title="干擾在 ch36、接收機在 600 多 MHz 外的 ch161，只要頻率差接近 ADC 取樣率的整數倍，干擾就會被取樣搬進本信道。從取樣等式與 Nyquist zone 講起，標出接收鏈上的兩個折疊點，用公式算出 ch36 → ch161 的位置並比較不同取樣率，說明「位置」與「能量」兩個條件，最後用微調干擾頻率、DUT PSD、帶通濾波器三個實驗分辨混疊和寬頻干擾。"><span class="rt">ADC 取樣混疊 · 帶外干擾為何會折進頻帶內</span><span class="rk">原理說明</span></a></li>
+      </ul>
     </section>
 
-    <section class="group g-it">
-      <div class="group-head">
-        <h2>IT</h2>
-        <span class="count">3</span>
-        <span class="rule"></span>
+    <section class="cat g-it" id="c-it">
+      <div class="cat-head">
+        <div class="ch-l"><span class="ch-super">工程與工具</span><h2>IT</h2><span class="count">3</span></div>
+        <p class="ch-d">Windows 端點資安、系統維運與排錯的技術筆記。</p>
         <a class="more" href="IT/">分類頁 →</a>
       </div>
-      <div class="cards">
-        <a class="card" href="IT/crowdstrike-falcon.html">
-          <h3>CrowdStrike Falcon · 公司電腦上的 EDR 能管控什麼</h3>
-          <p>CrowdStrike 的雲端 EDR 能管控什麼：NGAV／IOA 封鎖、全天候行為記錄（命令列、網路、DNS）、RTR 以 SYSTEM 權限遠端取檔、一鍵網路隔離、USB 管控。實機盤點哪些模組真的啟用、WSL 外掛為何「有檔案但未啟用」，以及和 Defender（EDR Block Mode）並存。附自查指令。</p>
-          <div class="tags">
-            <span>EDR</span><span>RTR</span><span>Network Containment</span><span>Device Control</span><span>WSL plugin</span>
-          </div>
-          <div class="card-meta"><span>技術筆記</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="IT/corporate-endpoint-controls.html">
-          <h3>公司電腦管控盤點 · BeyondTrust 與 TrustView 管得到什麼</h3>
-          <p>用非管理員權限盤點企業管控型 Windows 筆電：權限控管、雙 EDR、雙 DLP、行為監控、SCCM 遠端控制與 BitLocker。深入拆解 BeyondTrust PM 的提權紀錄欄位，以及 TrustView 防截圖、浮水印、剪貼簿、列印與 VDP 工作區。附自查指令。</p>
-          <div class="tags">
-            <span>BeyondTrust PM</span><span>TrustView</span><span>DLP / DRM</span><span>CrowdStrike</span><span>SCCM</span>
-          </div>
-          <div class="card-meta"><span>技術筆記</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="IT/defender-for-endpoint.html">
-          <h3>Microsoft Defender for Endpoint · 公司電腦上的 ATP 在做什麼</h3>
-          <p>舊名 Defender ATP 的端點資安平台：和防毒的差別、本機跑哪些行程、IT 從後台看得到什麼（命令列看得到、畫面不收）、和第三方防毒並存的被動模式，以及關機時 7043 preshutdown 逾時為何固定多等十幾秒。附自查指令。</p>
-          <div class="tags">
-            <span>EDR</span><span>Sense / MsSense</span><span>Tamper Protection</span><span>EDR in block mode</span><span>Event 7043</span>
-          </div>
-          <div class="card-meta"><span>技術筆記</span><span class="go">閱讀 →</span></div>
-        </a>
-      </div>
+      <ul class="rows">
+        <li data-s="crowdstrike falcon · 公司電腦上的 edr 能管控什麼 crowdstrike 的雲端 edr 能管控什麼：ngav／ioa 封鎖、全天候行為記錄（命令列、網路、dns）、rtr 以 system 權限遠端取檔、一鍵網路隔離、usb 管控。實機盤點哪些模組真的啟用、wsl 外掛為何「有檔案但未啟用」，以及和 defender（edr block mode）並存。附自查指令。 edr rtr network containment device control wsl plugin 技術筆記 it"><a href="IT/crowdstrike-falcon.html" title="CrowdStrike 的雲端 EDR 能管控什麼：NGAV／IOA 封鎖、全天候行為記錄（命令列、網路、DNS）、RTR 以 SYSTEM 權限遠端取檔、一鍵網路隔離、USB 管控。實機盤點哪些模組真的啟用、WSL 外掛為何「有檔案但未啟用」，以及和 Defender（EDR Block Mode）並存。附自查指令。"><span class="rt">CrowdStrike Falcon · 公司電腦上的 EDR 能管控什麼</span><span class="rk">技術筆記</span></a></li>
+        <li data-s="公司電腦管控盤點 · beyondtrust 與 trustview 管得到什麼 用非管理員權限盤點企業管控型 windows 筆電：權限控管、雙 edr、雙 dlp、行為監控、sccm 遠端控制與 bitlocker。深入拆解 beyondtrust pm 的提權紀錄欄位，以及 trustview 防截圖、浮水印、剪貼簿、列印與 vdp 工作區。附自查指令。 beyondtrust pm trustview dlp / drm crowdstrike sccm 技術筆記 it"><a href="IT/corporate-endpoint-controls.html" title="用非管理員權限盤點企業管控型 Windows 筆電：權限控管、雙 EDR、雙 DLP、行為監控、SCCM 遠端控制與 BitLocker。深入拆解 BeyondTrust PM 的提權紀錄欄位，以及 TrustView 防截圖、浮水印、剪貼簿、列印與 VDP 工作區。附自查指令。"><span class="rt">公司電腦管控盤點 · BeyondTrust 與 TrustView 管得到什麼</span><span class="rk">技術筆記</span></a></li>
+        <li data-s="microsoft defender for endpoint · 公司電腦上的 atp 在做什麼 舊名 defender atp 的端點資安平台：和防毒的差別、本機跑哪些行程、it 從後台看得到什麼（命令列看得到、畫面不收）、和第三方防毒並存的被動模式，以及關機時 7043 preshutdown 逾時為何固定多等十幾秒。附自查指令。 edr sense / mssense tamper protection edr in block mode event 7043 技術筆記 it"><a href="IT/defender-for-endpoint.html" title="舊名 Defender ATP 的端點資安平台：和防毒的差別、本機跑哪些行程、IT 從後台看得到什麼（命令列看得到、畫面不收）、和第三方防毒並存的被動模式，以及關機時 7043 preshutdown 逾時為何固定多等十幾秒。附自查指令。"><span class="rt">Microsoft Defender for Endpoint · 公司電腦上的 ATP 在做什麼</span><span class="rk">技術筆記</span></a></li>
+      </ul>
     </section>
 
-    <section class="group g-outdoor">
-      <div class="group-head">
-        <h2>戶外</h2>
-        <span class="count">11</span>
-        <span class="rule"></span>
-        <a class="more" href="outdoor/">分類頁 →</a>
-      </div>
-      <div class="cards">
-        <a class="card" href="outdoor/marathon/10-30-2026-sunmoonlake-marathon-plan.html">
-          <h3>日月潭馬拉松賽前備忘錄 · 2026-10-30</h3>
-          <p>29K 超半馬組的行前準備：攜帶物品與待辦清單、時程與實質關門線推算、接駁車上車點、補給站、路線高度、天氣、台鐵班次，賽後補記現場實況與住宿心得。</p>
-          <div class="tags">
-            <span>日月潭</span><span>馬拉松</span><span>行前清單</span><span>關門時間</span><span>補給站</span>
-          </div>
-          <div class="card-meta"><span>賽事紀錄</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="outdoor/marathon/11-01-2026-sunmoonlake-marathon.html">
-          <h3>日月潭馬拉松 29K 賽後分析 · 2026-11-01</h3>
-          <p>29.06 km、爬升 475 m、4 小時 4 分完賽，距終點關門 23 分鐘。互動圖表：路線、海拔、心率、配速、每公里分段與心率區間，並對照賽前計畫檢討配速策略。</p>
-          <div class="tags">
-            <span>日月潭</span><span>馬拉松</span><span>心率區間</span><span>配速策略</span><span>Garmin</span>
-          </div>
-          <div class="card-meta"><span>賽事紀錄</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="outdoor/climbing/leg-training-plan.html">
-          <h3>登山腿力與心肺訓練</h3>
-          <p>上山靠推、下山靠煞、心肺是引擎。八週分四塊練：上山向心、下山離心、肌耐力、Z2 有氧＋Z4 間歇；健身房與在家兩套版本，含慢動作下樓梯圖解、一週排程與手錶數據驗收。</p>
-          <div class="tags">
-            <span>上山 / 下山</span><span>離心訓練</span><span>肌耐力</span><span>心率區間</span><span>間歇 4x4</span><span>八週計畫</span>
-          </div>
-          <div class="card-meta"><span>訓練計畫</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="outdoor/climbing/10-17-2026-climb.html">
-          <h3>八仙山健行分析 · 2026-10-17</h3>
-          <p>佳保台登山口往返，10.4 km、爬升 1,473 m、8 小時 9 分。上下山節奏、心率區間、Garmin 數據可信度，以及出汗量推算與帶水量建議。</p>
-          <div class="tags">
-            <span>八仙山</span><span>心率區間</span><span>數據可信度</span><span>出汗量</span><span>Garmin</span>
-          </div>
-          <div class="card-meta"><span>健行紀錄</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="outdoor/hiking/11-23-2026-east-hike.html">
-          <h3>東區負重健行 · 2026-11-23（12 kg，路線不同）</h3>
-          <p>8 週負重計畫 W2 週一：背 12 kg、7.11 km，但路線和 11-16 只重疊約七成、爬升 +129 m 不到一半，不算 BM 基準。負重少 4 kg，平路與上坡心率反而高 5–6 bpm，重疊路段一樣，主因是前一天虎山 +872 m 的疲勞。互動圖表：兩趟路線疊圖、海拔、心率、坡度分段心率、心率區間。</p>
-          <div class="tags">
-            <span>東區</span><span>負重訓練</span><span>心率區間</span><span>隔天疲勞</span><span>Garmin</span>
-          </div>
-          <div class="card-meta"><span>健行紀錄</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="outdoor/climbing/11-22-2026-hushan-climb.html">
-          <h3>虎山登山分析 · 2026-11-22（負重 12 kg）</h3>
-          <p>同一條路線第三趟：上山負重 12 kg（11-08 的約 1.7 倍），上山時間與平均心率持平；中段長休後上半段猛衝、Z4 累積 22.7 分。山頂沒喝酒，下山三趟最快、心率回到 114-116 基線，佐證 11-08 下山偏高是酒精。互動圖表：路線、海拔與心率（疊 11-08）、海拔帶用時、下山心率三趟對照。</p>
-          <div class="tags">
-            <span>虎山</span><span>負重訓練</span><span>心率區間</span><span>配速策略</span><span>Garmin</span>
-          </div>
-          <div class="card-meta"><span>健行紀錄</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="outdoor/climbing/11-08-2026-hushan-climb.html">
-          <h3>虎山登山分析 · 2026-11-08（負重 +6 kg）</h3>
-          <p>同一條虎山路線第二趟：上山多背 6 kg 水，時間不變、Z4 從 16 分降到 1.6 分；下山 HR 高 14-19 下，延遲約 20 分鐘出現且不隨速度變化，主因是山頂那罐啤酒。補水與出汗量對照、下次建議。</p>
-          <div class="tags">
-            <span>虎山</span><span>負重訓練</span><span>心率區間</span><span>酒精與心率</span><span>Garmin</span>
-          </div>
-          <div class="card-meta"><span>健行紀錄</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="outdoor/climbing/10-04-2026-hushan-climb.html">
-          <h3>虎山登山分析 · 2026-10-04</h3>
-          <p>苗栗泰安鄉原路往返，6.4 km、爬升 895 m、4 小時 28 分。中午出發的濕熱天，強度反而比八仙山高：上下山節奏、各海拔帶心率、數據可信度、出汗量與帶水量。</p>
-          <div class="tags">
-            <span>虎山</span><span>心率區間</span><span>濕熱天</span><span>出汗量</span><span>Garmin</span>
-          </div>
-          <div class="card-meta"><span>健行紀錄</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="outdoor/swimming/11-07-2026-pool-swim.html">
-          <h3>泳池游泳分析 · 2026-11-07（恢復游）</h3>
-          <p>馬拉松後第 6 天的 25 m 池恢復游。Garmin 記 475 m，扣掉誤判後實游約 300-350 m；手錶單趟秒數包含按鍵與牆邊停留，自由式以自己看的 38-40 秒／25 m 為準。</p>
-          <div class="tags">
-            <span>泳池</span><span>自由式</span><span>恢復訓練</span><span>數據可信度</span><span>Garmin</span>
-          </div>
-          <div class="card-meta"><span>訓練紀錄</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="outdoor/swimming/09-20-2026-sunmoonlake-swim.html">
-          <h3>日月潭泳渡分析 · 2026-09-20</h3>
-          <p>朝霧碼頭→伊達邵，約 2.5 km、2 小時 38 分。腰間浮標蛙式 vs 仰躺抱浮標蛙腳：沿路線的前進速度、心率、手錶距離為何偏長，以及下次怎麼搭配、怎麼穿才不會磨傷手臂。</p>
-          <div class="tags">
-            <span>日月潭</span><span>開放水域</span><span>魚雷浮標</span><span>蛙式</span><span>Garmin</span>
-          </div>
-          <div class="card-meta"><span>賽事紀錄</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="outdoor/swimming/swiftwater-swimming-guide.html">
-          <h3>急流泳渡與救援</h3>
-          <p>核心原則「頭朝上游，腳朝下游」與四個判讀重點，接著是防衛式與攻擊式泳渡、入水與上岸技巧、四個會致命的判斷，以及主繩輔助橫渡的七個階段。含俯視與側視圖解。</p>
-          <div class="tags">
-            <span>防衛式泳渡</span><span>攻擊式泳渡</span><span>入水 / 上岸</span><span>主繩橫渡</span>
-          </div>
-          <div class="card-meta"><span>技術教學</span><span class="go">閱讀 →</span></div>
-        </a>
-      </div>
-    </section>
-
-    <section class="group g-health">
-      <div class="group-head">
-        <h2>保健</h2>
-        <span class="count">1</span>
-        <span class="rule"></span>
-        <a class="more" href="health_care/">分類頁 →</a>
-      </div>
-      <div class="cards">
-        <a class="card" href="health_care/test-x180-testosterone-booster-analysis.html">
-          <h3>睪固酮增強劑解析 · Test X180 吃了為什麼想運動、不想吃</h3>
-          <p>逐項拆解 Force Factor Test X180 綜合維他命版的成分表：T 相關成分只有 75 mg、沒有葫蘆巴，體感多半來自大劑量 B 群與空腹吃藥的胃不適。附 B6 50 mg 的上限提醒、睪固酮補充成分證據排行，以及驗血自我對照做法。</p>
-          <div class="tags">
-            <span>睪固酮</span><span>綜合維他命</span><span>B6 上限</span><span>KSM-66</span><span>N-of-1</span>
-          </div>
-          <div class="card-meta"><span>補充品分析</span><span class="go">閱讀 →</span></div>
-        </a>
-      </div>
-    </section>
-
-    <section class="group g-utility">
-      <div class="group-head">
-        <h2>工具</h2>
-        <span class="count">2</span>
-        <span class="rule"></span>
+    <section class="cat g-utility" id="c-utility">
+      <div class="cat-head">
+        <div class="ch-l"><span class="ch-super">工程與工具</span><h2>工具</h2><span class="count">2</span></div>
+        <p class="ch-d">開發工具與 AI coding agent 的設定、成本與協作用法，以及其他雜項討論。</p>
         <a class="more" href="utility/">分類頁 →</a>
       </div>
-      <div class="cards">
-        <a class="card" href="utility/ee-grad-track-solid-state-vs-control.html">
-          <h3>電機研究所選組 · 固態 vs 自動控制，AI 會不會取代 IC 設計</h3>
-          <p>評估「AI 比碩士強，所以 IC 設計公司不招人」的傳言（部分屬實：門檻變高、職業不消失），更正類比就是「多訊號」的誤解，補充 AI 取代的是「動手」不是「懂行」（門外漢連指令都下不好），對照固態與自動控制兩組的課程（含白話解說、生活例子、數學與工具、研究所日常、先修建議）、風格、出路與跟 AI 的關係，以及職涯發展（工作型態、薪資結構、職涯時間軸、兩組交集職位、公司類型、研究所該累積什麼、常見陷阱），以及怎麼選：自問清單、偏向訊號、實驗室比組別重要、具體行動與三個迷思；延伸比較交大電子物理、清華工科與光電，以及矽光子（CPO）有沒有潛力；番外用《宅男行不行》三個角色對照理論、實驗、工程三條路。</p>
-          <div class="tags">
-            <span>研究所選組</span><span>固態</span><span>自動控制</span><span>IC 設計</span><span>AI 取代</span>
-          </div>
-          <div class="card-meta"><span>討論</span><span class="go">閱讀 →</span></div>
-        </a>
-        <a class="card" href="utility/cc-statusline-cost-session-coordination.html">
-          <h3>Claude Code 使用筆記 · statusline、成本、session 協調</h3>
-          <p>statusline 怎麼設定、ctx／cache／out／$ 每一段怎麼讀；高用量成本的七個成因、診斷法與控管建議，附單輪成本試算器（cache 命中與否差 20 倍）；以及 CC 內建的 session 協調五層，哪些內建、哪些要自己補。</p>
-          <div class="tags">
-            <span>Claude Code</span><span>statusline</span><span>prompt cache</span><span>SendMessage</span><span>worktree</span>
-          </div>
-          <div class="card-meta"><span>技術筆記</span><span class="go">閱讀 →</span></div>
-        </a>
-      </div>
+      <ul class="rows">
+        <li data-s="電機研究所選組 · 固態 vs 自動控制，ai 會不會取代 ic 設計 評估「ai 比碩士強，所以 ic 設計公司不招人」的傳言（部分屬實：門檻變高、職業不消失），更正類比就是「多訊號」的誤解，補充 ai 取代的是「動手」不是「懂行」（門外漢連指令都下不好），對照固態與自動控制兩組的課程（含白話解說、生活例子、數學與工具、研究所日常、先修建議）、風格、出路與跟 ai 的關係，以及職涯發展（工作型態、薪資結構、職涯時間軸、兩組交集職位、公司類型、研究所該累積什麼、常見陷阱），以及怎麼選：自問清單、偏向訊號、實驗室比組別重要、具體行動與三個迷思；延伸比較交大電子物理、清華工科與光電，以及矽光子（cpo）有沒有潛力；番外用《宅男行不行》三個角色對照理論、實驗、工程三條路。 研究所選組 固態 自動控制 ic 設計 ai 取代 討論 工具"><a href="utility/ee-grad-track-solid-state-vs-control.html" title="評估「AI 比碩士強，所以 IC 設計公司不招人」的傳言（部分屬實：門檻變高、職業不消失），更正類比就是「多訊號」的誤解，補充 AI 取代的是「動手」不是「懂行」（門外漢連指令都下不好），對照固態與自動控制兩組的課程（含白話解說、生活例子、數學與工具、研究所日常、先修建議）、風格、出路與跟 AI 的關係，以及職涯發展（工作型態、薪資結構、職涯時間軸、兩組交集職位、公司類型、研究所該累積什麼、常見陷阱），以及怎麼選：自問清單、偏向訊號、實驗室比組別重要、具體行動與三個迷思；延伸比較交大電子物理、清華工科與光電，以及矽光子（CPO）有沒有潛力；番外用《宅男行不行》三個角色對照理論、實驗、工程三條路。"><span class="rt">電機研究所選組 · 固態 vs 自動控制，AI 會不會取代 IC 設計</span><span class="rk">討論</span></a></li>
+        <li data-s="claude code 使用筆記 · statusline、成本、session 協調 statusline 怎麼設定、ctx／cache／out／$ 每一段怎麼讀；高用量成本的七個成因、診斷法與控管建議，附單輪成本試算器（cache 命中與否差 20 倍）；以及 cc 內建的 session 協調五層，哪些內建、哪些要自己補。 claude code statusline prompt cache sendmessage worktree 技術筆記 工具"><a href="utility/cc-statusline-cost-session-coordination.html" title="statusline 怎麼設定、ctx／cache／out／$ 每一段怎麼讀；高用量成本的七個成因、診斷法與控管建議，附單輪成本試算器（cache 命中與否差 20 倍）；以及 CC 內建的 session 協調五層，哪些內建、哪些要自己補。"><span class="rt">Claude Code 使用筆記 · statusline、成本、session 協調</span><span class="rk">技術筆記</span></a></li>
+      </ul>
     </section>
 
-    <section class="group g-movies">
-      <div class="group-head">
-        <h2>電影</h2>
-        <span class="count">1</span>
-        <span class="rule"></span>
+    <section class="cat g-outdoor" id="c-outdoor">
+      <div class="cat-head">
+        <div class="ch-l"><span class="ch-super">健康與戶外</span><h2>戶外</h2><span class="count">11</span></div>
+        <p class="ch-d">野外環境的技術筆記、健行紀錄與訓練計畫，以圖解為主。</p>
+        <a class="more" href="outdoor/">分類頁 →</a>
+      </div>
+      <ul class="rows">
+        <li data-s="日月潭馬拉松賽前備忘錄 · 2026-10-30 29k 超半馬組的行前準備：攜帶物品與待辦清單、時程與實質關門線推算、接駁車上車點、補給站、路線高度、天氣、台鐵班次，賽後補記現場實況與住宿心得。 日月潭 馬拉松 行前清單 關門時間 補給站 賽事紀錄 戶外"><a href="outdoor/marathon/10-30-2026-sunmoonlake-marathon-plan.html" title="29K 超半馬組的行前準備：攜帶物品與待辦清單、時程與實質關門線推算、接駁車上車點、補給站、路線高度、天氣、台鐵班次，賽後補記現場實況與住宿心得。"><span class="rt">日月潭馬拉松賽前備忘錄 · 2026-10-30</span><span class="rk">賽事紀錄</span></a></li>
+        <li data-s="日月潭馬拉松 29k 賽後分析 · 2026-11-01 29.06 km、爬升 475 m、4 小時 4 分完賽，距終點關門 23 分鐘。互動圖表：路線、海拔、心率、配速、每公里分段與心率區間，並對照賽前計畫檢討配速策略。 日月潭 馬拉松 心率區間 配速策略 garmin 賽事紀錄 戶外"><a href="outdoor/marathon/11-01-2026-sunmoonlake-marathon.html" title="29.06 km、爬升 475 m、4 小時 4 分完賽，距終點關門 23 分鐘。互動圖表：路線、海拔、心率、配速、每公里分段與心率區間，並對照賽前計畫檢討配速策略。"><span class="rt">日月潭馬拉松 29K 賽後分析 · 2026-11-01</span><span class="rk">賽事紀錄</span></a></li>
+        <li data-s="登山腿力與心肺訓練 上山靠推、下山靠煞、心肺是引擎。八週分四塊練：上山向心、下山離心、肌耐力、z2 有氧＋z4 間歇；健身房與在家兩套版本，含慢動作下樓梯圖解、一週排程與手錶數據驗收。 上山 / 下山 離心訓練 肌耐力 心率區間 間歇 4x4 八週計畫 訓練計畫 戶外"><a href="outdoor/climbing/leg-training-plan.html" title="上山靠推、下山靠煞、心肺是引擎。八週分四塊練：上山向心、下山離心、肌耐力、Z2 有氧＋Z4 間歇；健身房與在家兩套版本，含慢動作下樓梯圖解、一週排程與手錶數據驗收。"><span class="rt">登山腿力與心肺訓練</span><span class="rk">訓練計畫</span></a></li>
+        <li data-s="八仙山健行分析 · 2026-10-17 佳保台登山口往返，10.4 km、爬升 1,473 m、8 小時 9 分。上下山節奏、心率區間、garmin 數據可信度，以及出汗量推算與帶水量建議。 八仙山 心率區間 數據可信度 出汗量 garmin 健行紀錄 戶外"><a href="outdoor/climbing/10-17-2026-climb.html" title="佳保台登山口往返，10.4 km、爬升 1,473 m、8 小時 9 分。上下山節奏、心率區間、Garmin 數據可信度，以及出汗量推算與帶水量建議。"><span class="rt">八仙山健行分析 · 2026-10-17</span><span class="rk">健行紀錄</span></a></li>
+        <li data-s="東區負重健行 · 2026-11-23（12 kg，路線不同） 8 週負重計畫 w2 週一：背 12 kg、7.11 km，但路線和 11-16 只重疊約七成、爬升 +129 m 不到一半，不算 bm 基準。負重少 4 kg，平路與上坡心率反而高 5–6 bpm，重疊路段一樣，主因是前一天虎山 +872 m 的疲勞。互動圖表：兩趟路線疊圖、海拔、心率、坡度分段心率、心率區間。 東區 負重訓練 心率區間 隔天疲勞 garmin 健行紀錄 戶外"><a href="outdoor/hiking/11-23-2026-east-hike.html" title="8 週負重計畫 W2 週一：背 12 kg、7.11 km，但路線和 11-16 只重疊約七成、爬升 +129 m 不到一半，不算 BM 基準。負重少 4 kg，平路與上坡心率反而高 5–6 bpm，重疊路段一樣，主因是前一天虎山 +872 m 的疲勞。互動圖表：兩趟路線疊圖、海拔、心率、坡度分段心率、心率區間。"><span class="rt">東區負重健行 · 2026-11-23（12 kg，路線不同）</span><span class="rk">健行紀錄</span></a></li>
+        <li data-s="虎山登山分析 · 2026-11-22（負重 12 kg） 同一條路線第三趟：上山負重 12 kg（11-08 的約 1.7 倍），上山時間與平均心率持平；中段長休後上半段猛衝、z4 累積 22.7 分。山頂沒喝酒，下山三趟最快、心率回到 114-116 基線，佐證 11-08 下山偏高是酒精。互動圖表：路線、海拔與心率（疊 11-08）、海拔帶用時、下山心率三趟對照。 虎山 負重訓練 心率區間 配速策略 garmin 健行紀錄 戶外"><a href="outdoor/climbing/11-22-2026-hushan-climb.html" title="同一條路線第三趟：上山負重 12 kg（11-08 的約 1.7 倍），上山時間與平均心率持平；中段長休後上半段猛衝、Z4 累積 22.7 分。山頂沒喝酒，下山三趟最快、心率回到 114-116 基線，佐證 11-08 下山偏高是酒精。互動圖表：路線、海拔與心率（疊 11-08）、海拔帶用時、下山心率三趟對照。"><span class="rt">虎山登山分析 · 2026-11-22（負重 12 kg）</span><span class="rk">健行紀錄</span></a></li>
+        <li data-s="虎山登山分析 · 2026-11-08（負重 +6 kg） 同一條虎山路線第二趟：上山多背 6 kg 水，時間不變、z4 從 16 分降到 1.6 分；下山 hr 高 14-19 下，延遲約 20 分鐘出現且不隨速度變化，主因是山頂那罐啤酒。補水與出汗量對照、下次建議。 虎山 負重訓練 心率區間 酒精與心率 garmin 健行紀錄 戶外"><a href="outdoor/climbing/11-08-2026-hushan-climb.html" title="同一條虎山路線第二趟：上山多背 6 kg 水，時間不變、Z4 從 16 分降到 1.6 分；下山 HR 高 14-19 下，延遲約 20 分鐘出現且不隨速度變化，主因是山頂那罐啤酒。補水與出汗量對照、下次建議。"><span class="rt">虎山登山分析 · 2026-11-08（負重 +6 kg）</span><span class="rk">健行紀錄</span></a></li>
+        <li data-s="虎山登山分析 · 2026-10-04 苗栗泰安鄉原路往返，6.4 km、爬升 895 m、4 小時 28 分。中午出發的濕熱天，強度反而比八仙山高：上下山節奏、各海拔帶心率、數據可信度、出汗量與帶水量。 虎山 心率區間 濕熱天 出汗量 garmin 健行紀錄 戶外"><a href="outdoor/climbing/10-04-2026-hushan-climb.html" title="苗栗泰安鄉原路往返，6.4 km、爬升 895 m、4 小時 28 分。中午出發的濕熱天，強度反而比八仙山高：上下山節奏、各海拔帶心率、數據可信度、出汗量與帶水量。"><span class="rt">虎山登山分析 · 2026-10-04</span><span class="rk">健行紀錄</span></a></li>
+        <li data-s="泳池游泳分析 · 2026-11-07（恢復游） 馬拉松後第 6 天的 25 m 池恢復游。garmin 記 475 m，扣掉誤判後實游約 300-350 m；手錶單趟秒數包含按鍵與牆邊停留，自由式以自己看的 38-40 秒／25 m 為準。 泳池 自由式 恢復訓練 數據可信度 garmin 訓練紀錄 戶外"><a href="outdoor/swimming/11-07-2026-pool-swim.html" title="馬拉松後第 6 天的 25 m 池恢復游。Garmin 記 475 m，扣掉誤判後實游約 300-350 m；手錶單趟秒數包含按鍵與牆邊停留，自由式以自己看的 38-40 秒／25 m 為準。"><span class="rt">泳池游泳分析 · 2026-11-07（恢復游）</span><span class="rk">訓練紀錄</span></a></li>
+        <li data-s="日月潭泳渡分析 · 2026-09-20 朝霧碼頭→伊達邵，約 2.5 km、2 小時 38 分。腰間浮標蛙式 vs 仰躺抱浮標蛙腳：沿路線的前進速度、心率、手錶距離為何偏長，以及下次怎麼搭配、怎麼穿才不會磨傷手臂。 日月潭 開放水域 魚雷浮標 蛙式 garmin 賽事紀錄 戶外"><a href="outdoor/swimming/09-20-2026-sunmoonlake-swim.html" title="朝霧碼頭→伊達邵，約 2.5 km、2 小時 38 分。腰間浮標蛙式 vs 仰躺抱浮標蛙腳：沿路線的前進速度、心率、手錶距離為何偏長，以及下次怎麼搭配、怎麼穿才不會磨傷手臂。"><span class="rt">日月潭泳渡分析 · 2026-09-20</span><span class="rk">賽事紀錄</span></a></li>
+        <li data-s="急流泳渡與救援 核心原則「頭朝上游，腳朝下游」與四個判讀重點，接著是防衛式與攻擊式泳渡、入水與上岸技巧、四個會致命的判斷，以及主繩輔助橫渡的七個階段。含俯視與側視圖解。 防衛式泳渡 攻擊式泳渡 入水 / 上岸 主繩橫渡 技術教學 戶外"><a href="outdoor/swimming/swiftwater-swimming-guide.html" title="核心原則「頭朝上游，腳朝下游」與四個判讀重點，接著是防衛式與攻擊式泳渡、入水與上岸技巧、四個會致命的判斷，以及主繩輔助橫渡的七個階段。含俯視與側視圖解。"><span class="rt">急流泳渡與救援</span><span class="rk">技術教學</span></a></li>
+      </ul>
+    </section>
+
+    <section class="cat g-health" id="c-health">
+      <div class="cat-head">
+        <div class="ch-l"><span class="ch-super">健康與戶外</span><h2>保健</h2><span class="count">1</span></div>
+        <p class="ch-d">營養補充品的成分拆解、劑量比對、證據強度，以及用驗血與自我對照驗證效果的方法。</p>
+        <a class="more" href="health_care/">分類頁 →</a>
+      </div>
+      <ul class="rows">
+        <li data-s="睪固酮增強劑解析 · test x180 吃了為什麼想運動、不想吃 逐項拆解 force factor test x180 綜合維他命版的成分表：t 相關成分只有 75 mg、沒有葫蘆巴，體感多半來自大劑量 b 群與空腹吃藥的胃不適。附 b6 50 mg 的上限提醒、睪固酮補充成分證據排行，以及驗血自我對照做法。 睪固酮 綜合維他命 b6 上限 ksm-66 n-of-1 補充品分析 保健"><a href="health_care/test-x180-testosterone-booster-analysis.html" title="逐項拆解 Force Factor Test X180 綜合維他命版的成分表：T 相關成分只有 75 mg、沒有葫蘆巴，體感多半來自大劑量 B 群與空腹吃藥的胃不適。附 B6 50 mg 的上限提醒、睪固酮補充成分證據排行，以及驗血自我對照做法。"><span class="rt">睪固酮增強劑解析 · Test X180 吃了為什麼想運動、不想吃</span><span class="rk">補充品分析</span></a></li>
+      </ul>
+    </section>
+
+    <section class="cat g-movies" id="c-movies">
+      <div class="cat-head">
+        <div class="ch-l"><span class="ch-super">生活雜談</span><h2>電影</h2><span class="count">1</span></div>
+        <p class="ch-d">電影的劇情結構、角色動機與開放式結局討論整理。</p>
         <a class="more" href="movies/">分類頁 →</a>
       </div>
-      <div class="cards">
-        <a class="card" href="movies/inception_analysis.html">
-          <h3>《全面啟動》解析 · 植入悲劇、陀螺與重來一次的解法</h3>
-          <p>從全片夢境層級結構談起：柯柏救齋藤在第幾層、柯柏對茉兒植入了什麼又為何害了她、茉兒逼柯柏跳樓的邏輯鏈、茉兒為何不再轉陀螺，以及一個陀螺的各自解讀；推演「如果重來一次」該如何帶茉兒回來，並拆解正面 vs 負面情緒植入的三個軸，再延伸到日常：負面偏誤、正向幻想的反效果，以及人際溝通與自我管理上的「念頭改寫三問」（附查證過的參考文獻）。</p>
-          <div class="tags">
-            <span>Inception</span><span>Christopher Nolan</span><span>夢境層級</span><span>植入</span><span>陀螺</span>
-          </div>
-          <div class="card-meta"><span>電影解析</span><span class="go">閱讀 →</span></div>
-        </a>
-      </div>
+      <ul class="rows">
+        <li data-s="《全面啟動》解析 · 植入悲劇、陀螺與重來一次的解法 從全片夢境層級結構談起：柯柏救齋藤在第幾層、柯柏對茉兒植入了什麼又為何害了她、茉兒逼柯柏跳樓的邏輯鏈、茉兒為何不再轉陀螺，以及一個陀螺的各自解讀；推演「如果重來一次」該如何帶茉兒回來，並拆解正面 vs 負面情緒植入的三個軸，再延伸到日常：負面偏誤、正向幻想的反效果，以及人際溝通與自我管理上的「念頭改寫三問」（附查證過的參考文獻）。 inception christopher nolan 夢境層級 植入 陀螺 電影解析 電影"><a href="movies/inception_analysis.html" title="從全片夢境層級結構談起：柯柏救齋藤在第幾層、柯柏對茉兒植入了什麼又為何害了她、茉兒逼柯柏跳樓的邏輯鏈、茉兒為何不再轉陀螺，以及一個陀螺的各自解讀；推演「如果重來一次」該如何帶茉兒回來，並拆解正面 vs 負面情緒植入的三個軸，再延伸到日常：負面偏誤、正向幻想的反效果，以及人際溝通與自我管理上的「念頭改寫三問」（附查證過的參考文獻）。"><span class="rt">《全面啟動》解析 · 植入悲劇、陀螺與重來一次的解法</span><span class="rk">電影解析</span></a></li>
+      </ul>
     </section>
 
+    <p id="none" class="none" hidden>沒有符合的文章。</p>
   </main>
 
   <footer class="site">
@@ -510,5 +259,29 @@
 </div>
 
 <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+<script>
+(function(){
+  var q=document.getElementById('q'),qn=document.getElementById('qn'),none=document.getElementById('none');
+  var secs=document.querySelectorAll('section.cat');
+  function run(){
+    var v=q.value.trim().toLowerCase(),terms=v?v.split(/\s+/):[],shown=0;
+    Array.prototype.forEach.call(secs,function(sec){
+      var n=0;
+      Array.prototype.forEach.call(sec.querySelectorAll('li'),function(li){
+        var s=li.getAttribute('data-s'),ok=terms.every(function(t){return s.indexOf(t)>=0;});
+        li.hidden=!ok; if(ok)n++;
+      });
+      sec.hidden=n===0; shown+=n;
+    });
+    qn.textContent=v?shown+' 篇符合':'';
+    none.hidden=shown>0;
+  }
+  q.addEventListener('input',run);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}
+    if(e.key==='Escape'&&document.activeElement===q){q.value='';run();}
+  });
+})();
+</script>
 </body>
 </html>

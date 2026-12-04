@@ -27,7 +27,12 @@ GitHub Pages 站台原始碼。線上位址：<https://ongtsinging24.github.io/>
 | `utility/` | 工具分類頁（Claude Code 使用筆記：statusline 設定與讀法、高用量成本成因與試算、session 協調機制；電機研究所選組：固態 vs 自動控制） |
 | `movies/` | 電影分類頁（《全面啟動》解析：夢境層級、柯柏對茉兒的植入、陀螺解讀） |
 
-首頁 `index.html` 以卡片列表彙整各分類文章；新增/移除文章時，`index.html` 與各分類頁自己的 `index.html` 都要同步改（卡片 + `count`）。
+首頁 `index.html` 採「分類優先」版面：頂部是搜尋框和四個大分類（交易與期權／工程與工具／健康與戶外／生活雜談）的分類磚，下面每個分類一塊色帶標頭，文章只列一行（`ul.rows > li`：標題＋類型標籤，描述放在 `title` 與搜尋用的 `data-s`）。分類頁自己的 `index.html` 仍用完整卡片。
+
+新增/移除文章時要同步改：
+- 分類頁 `index.html`：卡片＋`count`
+- 首頁：該分類的 `li` 列、分類標頭 `count`、分類磚與快速跳轉列的數字、大分類的「N 篇」、搜尋框 placeholder 的總篇數
+- 新分類：在 `assets/style.css` 加色票與 `.g-<分類>`，並決定歸到哪個大分類
 
 ## 新增文章：視覺風格（Visual Style）要與既有頁一致
 
