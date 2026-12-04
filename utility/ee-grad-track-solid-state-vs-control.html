@@ -68,10 +68,6 @@
   dl.abbr dt{font-family:var(--mono);font-weight:500}
   dl.abbr dd{margin:0}
 
-  .chatlog{border:1px solid var(--rule);background:var(--paper);padding:14px 18px;margin:14px 0;max-width:44em}
-  .msg{display:grid;grid-template-columns:52px 1fr;gap:10px;margin:8px 0;font-size:15px}
-  .msg .t{font-family:var(--mono);color:var(--muted);font-size:13px;padding-top:6px}
-  .msg .b{background:var(--soft);border-radius:12px;padding:6px 12px}
 
   .claims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
   .claim{border:1px solid var(--rule);background:var(--paper);padding:14px 16px}
@@ -115,7 +111,6 @@
 <nav class="toc" aria-label="章節">
   <ol>
     <li><a href="#abbr">縮寫</a></li>
-    <li><a href="#chat">原始對話</a></li>
     <li><a href="#claims">先釐清兩件事</a></li>
     <li><a href="#courses">兩組學什麼</a></li>
     <li><a href="#how">怎麼選</a></li>
@@ -151,17 +146,8 @@
     </dl>
   </section>
 
-  <section id="chat">
-    <h2><span class="sid">S_1</span>原始對話</h2>
-    <p>姪子是電機系大學生，正要選研究所組別。以下是他傳來的兩則訊息（原文照錄）：</p>
-    <div class="chatlog">
-      <div class="msg"><span class="t">13:48</span><span class="b">我同學的舅舅是聯發科高管他說他舅舅前幾天跟他說別走ic聯發科招人越來越少ai比碩士生強所以都用ai</span></div>
-      <div class="msg"><span class="t">13:50</span><span class="b">雖然我不知道他具體是指數位還是類比，類比是多訊號嗎比數位複雜，但應該還是會被ai搞掉吧 ; 那阿伯你覺得我要走固態嗎還是自動控制，固態感覺進台積電還不錯但固態分數越來越高了</span></div>
-    </div>
-  </section>
-
   <section id="claims">
-    <h2><span class="sid">S_2</span>先釐清兩件事</h2>
+    <h2><span class="sid">S_1</span>先釐清兩件事</h2>
     <div class="claims">
       <div class="claim">
         <p class="q">「高管說 AI 比碩士強，所以不招人」</p>
@@ -184,7 +170,7 @@
   </section>
 
   <section id="courses">
-    <h2><span class="sid">S_3</span>兩個組大致在學什麼</h2>
+    <h2><span class="sid">S_2</span>兩個組大致在學什麼</h2>
     <p>各校課名不同，下表是常見的課程骨架。</p>
     <div class="tbl">
       <table>
@@ -216,7 +202,7 @@
   </section>
 
   <section id="how">
-    <h2><span class="sid">S_4</span>怎麼選：先問自己兩件事</h2>
+    <h2><span class="sid">S_3</span>怎麼選：先問自己兩件事</h2>
     <ol class="ask">
       <li>比較喜歡<b>物理和化學</b>（電子在材料裡怎麼跑、進無塵室做實驗），還是<b>數學和寫程式</b>（建模型、讓機器照你的意思動）？</li>
       <li>能不能接受晶圓廠的工作強度？固態進晶圓廠的路很實在，但大多是製程和整合，壓力大、工時長，也比較綁在半導體這一行。</li>
@@ -226,7 +212,7 @@
   </section>
 
   <section id="reply">
-    <h2><span class="sid">S_5</span>回覆稿（LINE 口吻，可以直接改）</h2>
+    <h2><span class="sid">S_4</span>回覆稿（LINE 口吻，可以直接改）</h2>
     <p>回覆最後丟一個問題回去，讓他自己講出偏好，比長輩直接替他做決定好。</p>
     <div class="reply" id="replyText">
       <button class="copy" id="copyBtn" type="button">複製</button>
