@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>電機研究所選組｜固態 vs 自動控制，AI 會不會取代 IC 設計</title>
-<meta name="description" content="電機系大學生選研究所組別的討論：評估「AI 比碩士強，所以 IC 設計公司不招人」的傳言，更正類比與數位的觀念，對照固態（半導體元件）與自動控制兩組的課程、風格與出路。">
+<meta name="description" content="電機系大學生選研究所組別的討論：評估「AI 比碩士強，所以 IC 設計公司不招人」的傳言，更正類比與數位的觀念，對照固態（半導體元件）與自動控制兩組的課程、風格、出路與職涯發展。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
@@ -110,6 +110,7 @@
     <li><a href="#abbr">縮寫</a></li>
     <li><a href="#claims">先釐清兩件事</a></li>
     <li><a href="#courses">兩組學什麼</a></li>
+    <li><a href="#career">職涯比較</a></li>
     <li><a href="#how">怎麼選</a></li>
   </ol>
 </nav>
@@ -121,7 +122,7 @@
   <header>
     <p class="eyebrow">Utility · 選組討論</p>
     <h1>電機研究所選組：固態還是自動控制？AI 會不會取代 IC 設計？</h1>
-    <p class="lede">電機系大學生聽到一個傳言：「IC 設計公司的高管說 AI 比碩士生強，所以招人越來越少，別走 IC。」接著他問：該選固態還是自動控制？這篇先評估傳言、更正一個類比電路的觀念，再對照兩組的課程與出路。</p>
+    <p class="lede">電機系大學生聽到一個傳言：「IC 設計公司的高管說 AI 比碩士生強，所以招人越來越少，別走 IC。」接著他問：該選固態還是自動控制？這篇先評估傳言、更正一個類比電路的觀念，再對照兩組的課程、出路與職涯發展。</p>
     <div class="verdict">
       <div><b>傳言部分屬實</b><span>AI 讓門檻變高，但這個職業不會消失</span></div>
       <div><b>類比 = 連續訊號</b><span>不是「多訊號」，難在雜訊和製程變異</span></div>
@@ -138,6 +139,7 @@
       <dt>RF</dt><dd>Radio Frequency，射頻</dd>
       <dt>MOSFET</dt><dd>Metal-Oxide-Semiconductor Field-Effect Transistor，金氧半場效電晶體</dd>
       <dt>TCAD</dt><dd>Technology Computer-Aided Design，半導體元件與製程模擬軟體</dd>
+      <dt>PE</dt><dd>Process Engineer，晶圓廠的製程工程師（負責單一製程站點）</dd>
       <dt>PIE</dt><dd>Process Integration Engineer，晶圓廠的製程整合工程師</dd>
     </dl>
   </section>
@@ -197,8 +199,50 @@
     </div>
   </section>
 
+  <section id="career">
+    <h2><span class="sid">S_3</span>出路與職涯發展比較</h2>
+    <p>上表最後幾列是「能去哪裡」，這張表比較的是「進去之後會過什麼樣的日子、十年後可能在哪裡」。</p>
+    <div class="tbl">
+      <table>
+        <thead>
+          <tr><th></th><th class="c1">固態（電子物理／半導體元件）</th><th class="c2">自動控制（控制組）</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>起手職位</th>
+            <td class="c1">製程工程師（PE）、製程整合（PIE）、元件工程師、良率工程師；設備商的應用工程師</td>
+            <td class="c2">控制演算法工程師、韌體或嵌入式工程師、機電整合工程師、電源與馬達驅動工程師</td></tr>
+          <tr><th>日常工作</th>
+            <td class="c1">盯製程數據與機台、解良率問題、跑實驗批次、和設備或客戶端開會對參數</td>
+            <td class="c2">建模、調控制器參數、寫韌體、上機台或實車測試、追系統不穩的原因</td></tr>
+          <tr><th>工作型態</th>
+            <td class="c1">晶圓廠 24 小時運轉，常要假日待命、半夜接電話；要進無塵室</td>
+            <td class="c2">以辦公室和實驗室為主，壓力來自專案 deadline；測試期可能要跑現場</td></tr>
+          <tr><th>地點</th>
+            <td class="c1">綁在科學園區（新竹、台中、台南、高雄）；大廠海外設廠（美、日、德）有外派機會</td>
+            <td class="c2">比較分散：台中工具機、北部機器人與車用電子；海外的機器人與自駕公司也收控制背景</td></tr>
+          <tr><th>薪資結構</th>
+            <td class="c1">大廠起薪高、分紅占比大，總薪資跟半導體景氣一起起落</td>
+            <td class="c2">公司之間差異很大：外商、晶片或 AI 機器人公司可以很高，中小型自動化廠偏低</td></tr>
+          <tr><th>5～10 年發展</th>
+            <td class="c1">資深工程師 → 課長或部經理，或走技術專家路線；也可轉產品工程、客戶技術支援、設備商</td>
+            <td class="c2">演算法工程師 → 系統架構師或技術主管；也可轉機器人、自駕、半導體設備控制、電源管理</td></tr>
+          <tr><th>轉職彈性</th>
+            <td class="c1">專業綁半導體，跨到別的產業比較難；但半導體內部可以在晶圓廠、封測、設備商之間移動</td>
+            <td class="c2">數學加程式的底子可以跨車用、機器人、設備甚至軟體與 AI，換跑道比較容易</td></tr>
+          <tr><th>主要風險</th>
+            <td class="c1">半導體景氣循環；工時與待命壓力；工作地點綁廠區</td>
+            <td class="c2">台灣的機器人與自動化產業規模比半導體小，好職缺集中在少數公司；程式能力要自己持續累積</td></tr>
+          <tr><th>博士的價值</th>
+            <td class="c1">先進製程與元件研發（R&amp;D）的博士比例高，想走研發可以考慮</td>
+            <td class="c2">研究型和演算法核心職位偏好博士；一般工程職碩士就夠</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout"><p><b>簡單說：</b>固態是一條<b>窄而深、起薪高</b>的路，跟半導體產業同進退；自控是一條<b>寬而分散</b>的路，起點落差大，但換跑道的彈性比較高。表中是定性比較，沒有引用薪資數字。</p></div>
+  </section>
+
   <section id="how">
-    <h2><span class="sid">S_3</span>怎麼選：先問自己兩件事</h2>
+    <h2><span class="sid">S_4</span>怎麼選：先問自己兩件事</h2>
     <ol class="ask">
       <li>比較喜歡<b>物理和化學</b>（電子在材料裡怎麼跑、進無塵室做實驗），還是<b>數學和寫程式</b>（建模型、讓機器照你的意思動）？</li>
       <li>能不能接受晶圓廠的工作強度？固態進晶圓廠的路很實在，但大多是製程和整合，壓力大、工時長，也比較綁在半導體這一行。</li>
