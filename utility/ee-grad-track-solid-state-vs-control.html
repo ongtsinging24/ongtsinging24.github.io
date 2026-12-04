@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>電機研究所選組｜固態 vs 自動控制，AI 會不會取代 IC 設計</title>
-<meta name="description" content="電機系大學生選研究所組別的討論：評估「AI 比碩士強，所以 IC 設計公司不招人」的傳言，更正類比與數位的觀念，對照固態（半導體元件）與自動控制兩組的課程、風格、出路與職涯發展，並延伸比較交大電子物理、清華工科與光電，以及矽光子（CPO）的前景。">
+<meta name="description" content="電機系大學生選研究所組別的討論：評估「AI 比碩士強，所以 IC 設計公司不招人」的傳言，更正類比與數位的觀念，對照固態（半導體元件）與自動控制兩組的課程、風格、出路與職涯發展，並延伸比較交大電子物理、清華工科與光電，以及矽光子（CPO）的前景；番外用《宅男行不行》的 Sheldon、Leonard、Howard 對照理論、實驗、工程三條路。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
@@ -96,6 +96,14 @@
   ol.steps{padding-left:1.4em;max-width:44em} ol.steps li{margin:8px 0}
   ul.myth{list-style:none;padding:0;max-width:44em}
   ul.myth li{padding:10px 0 10px 14px;border-left:3px solid var(--bear);margin:10px 0}
+  .cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+  .who{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--paper);padding:14px 16px;font-size:15px}
+  .who.e{border-top-color:var(--cyan)} .who.g{border-top-color:var(--warn)}
+  .who .role{font-family:var(--mono);font-size:12px;color:var(--muted);margin:0;letter-spacing:.04em}
+  .who > b{display:block;font-family:var(--serif);font-size:20px;margin:2px 0 6px}
+  .who p{margin:6px 0}
+  .who .map{border-top:1px dashed var(--rule);padding-top:6px}
+  .who .map span{display:inline-block;font-family:var(--mono);font-size:12px;color:var(--accent);margin-right:8px}
   .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
   .callout p{margin:4px 0}
 
@@ -103,7 +111,7 @@
 
   @media (max-width:760px){
     section{padding:24px 18px}
-    .verdict,.claims{grid-template-columns:1fr}
+    .verdict,.claims,.cast{grid-template-columns:1fr}
     body{font-size:16px}
   }
 </style>
@@ -118,6 +126,7 @@
     <li><a href="#career">職涯比較</a></li>
     <li><a href="#how">怎麼選</a></li>
     <li><a href="#next">電物／工科／光電</a></li>
+    <li><a href="#bbt">宅男行不行對照</a></li>
   </ol>
 </nav>
 
@@ -349,6 +358,35 @@
       <li>先把幾個目標系所的考科攤開，找出重疊最多的組合（例如電子學、電磁學、近代物理、光學），準備起來最省力。</li>
     </ul>
     <div class="callout"><p><b>資料來源：</b>矽光子與 CPO 的進度整理自 <a href="https://www.trendforce.com/news/2026/04/01/news-silicon-photonics-race-intensifies-as-tsmc-targets-2026-coupe-production-samsung-eyes-2029-cpo-turnkey/">TrendForce</a>、<a href="https://www.tomshardware.com/tech-industry/artificial-intelligence/co-packaged-optics-cpo-foundry-roadmaps-breaking-down-tsmc-intel-samsung-and-globalfoundries-approach-to-next-generation-scale-up-connectivity?type=Enterprise">Tom's Hardware</a>、<a href="https://www.taipeitimes.com/News/biz/archives/2026/09/01/2003863454">Taipei Times</a> 等產業新聞，沒有對照台積電的官方文件。台聯大參與系所參考 <a href="https://iacs.nccu.edu.tw/upload/79/doc/30864/台灣聯合大學系統 115 學年度碩士班招生公告.pdf">115 學年度碩士班招生公告</a>。</p></div>
+  </section>
+
+  <section id="bbt">
+    <h2><span class="sid">S_6</span>番外：用《宅男行不行》三個角色看這幾條路</h2>
+    <p>《宅男行不行》（The Big Bang Theory）裡的 Sheldon、Leonard、Howard 都在加州理工學院（Caltech）工作，卻剛好代表三種完全不同的路線：<b>理論、實驗、工程</b>。拿來對照前面幾節，比較容易想像自己適合哪一種日子。</p>
+    <div class="cast">
+      <div class="who t">
+        <p class="role">理論物理學家</p>
+        <b>Sheldon Cooper</b>
+        <p>做弦論，只用紙筆和白板推公式，看不起實驗和工程。16 歲拿博士，最終季拿到諾貝爾物理獎。</p>
+        <p class="map"><span>對應</span>電子物理裡偏理論計算的實驗室</p>
+        <p class="map"><span>現實</span>出業界的職缺最少，幾乎要走博士與學術路線</p>
+      </div>
+      <div class="who e">
+        <p class="role">實驗物理學家</p>
+        <b>Leonard Hofstadter</b>
+        <p>普林斯頓博士，做雷射和超流體實驗；每天的工作是架設備、量數據、處理實驗不如預期的結果。</p>
+        <p class="map"><span>對應</span>交大電子物理、固態元件、光電實驗室（<a href="#next">S_5</a>）</p>
+        <p class="map"><span>現實</span>最接近晶圓廠的元件工程與製程研發、光電元件的工作日常（<a href="#career">S_3</a>）</p>
+      </div>
+      <div class="who g">
+        <p class="role">航太工程師</p>
+        <b>Howard Wolowitz</b>
+        <p>MIT 工程碩士，設計太空設備和機械手臂；常被笑沒有博士，卻是三人裡唯一上過國際太空站的。</p>
+        <p class="map"><span>對應</span>清華工科、自動控制（<a href="#courses">S_2</a> 機器人學、機電整合）</p>
+        <p class="map"><span>現實</span>呼應 <a href="#career">S_3</a>「博士的價值」：一般工程職碩士就夠，重點是能把東西做出來</p>
+      </div>
+    </div>
+    <div class="callout"><p><b>對照結論：</b>對固態有興趣、又想進半導體業，最接近實際職涯的是「<b>Leonard 加一點 Howard</b>」：懂元件物理，也能動手做實驗、解決工程問題。如果發現自己其實比較像 Howard，那 <a href="#courses">S_2</a> 的自動控制也值得再看一次；如果比較像 Sheldon，就要有讀博士的心理準備。</p></div>
   </section>
 
   <footer>
