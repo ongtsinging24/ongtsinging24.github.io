@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>電機研究所選組｜固態 vs 自動控制，AI 會不會取代 IC 設計</title>
-<meta name="description" content="電機系大學生選研究所組別的討論：評估「AI 比碩士強，所以 IC 設計公司不招人」的傳言，更正類比與數位的觀念，對照固態（半導體元件）與自動控制兩組的課程、風格、出路與職涯發展，並延伸比較交大電子物理、清華工科與光電，以及矽光子（CPO）的前景；番外用《宅男行不行》的 Sheldon、Leonard、Howard 對照理論、實驗、工程三條路。">
+<meta name="description" content="電機系大學生選研究所組別的討論：評估「AI 比碩士強，所以 IC 設計公司不招人」的傳言，更正類比與數位的觀念，說明 AI 取代的是動手而不是懂行，對照固態（半導體元件）與自動控制兩組的課程、風格、出路與職涯發展，並延伸比較交大電子物理、清華工科與光電，以及矽光子（CPO）的前景；番外用《宅男行不行》的 Sheldon、Leonard、Howard 對照理論、實驗、工程三條路。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
@@ -148,6 +148,7 @@
   <section id="abbr">
     <h2><span class="sid">S_0</span>縮寫</h2>
     <dl class="abbr">
+      <dt>zero coding</dt><dd>自己不親手寫程式碼，用自然語言指揮 AI 產生程式</dd>
       <dt>IC</dt><dd>Integrated Circuit，積體電路；在台灣學制裡「走 IC」通常是指 IC 設計組</dd>
       <dt>EDA</dt><dd>Electronic Design Automation，電子設計自動化軟體，例如 Synopsys、Cadence 的工具</dd>
       <dt>RTL</dt><dd>Register-Transfer Level，數位電路的硬體描述碼（Verilog 等）</dd>
@@ -183,6 +184,28 @@
         </ul>
       </div>
     </div>
+
+    <h3>補充：AI 取代的是「動手」，不是「懂行」</h3>
+    <p>筆者自己的經驗：現在幾乎不親手寫程式了，大多是叫 AI 寫（zero coding）。但這件事能成立有個前提：<b>我知道要什麼、知道怎麼把問題拆開、也看得出 AI 寫錯的地方</b>。如果換一個門外漢坐在同一台電腦前，他連該怎麼下指令都不知道。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th></th><th class="c1">懂行的人用 AI</th><th class="c2">門外漢用 AI</th></tr></thead>
+        <tbody>
+          <tr><th>下指令</th><td class="c1">講得出規格、邊界條件和取捨，知道要先做哪一步</td><td class="c2">只能說「幫我做一個 XX」，不知道要補什麼條件</td></tr>
+          <tr><th>看結果</th><td class="c1">一眼看出哪裡不合理，例如模擬結果違反物理、數據量級不對</td><td class="c2">看起來能跑、數字漂亮就當成對的</td></tr>
+          <tr><th>出錯時</th><td class="c1">知道去哪裡找原因，能叫 AI 換一種做法</td><td class="c2">卡住只能一直重問，或根本不知道出錯了</td></tr>
+          <tr><th>產能</th><td class="c1">一個人加 AI 可以抵好幾個人</td><td class="c2">做得很快，但做出來的東西不能用</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>AI 替代不了的是三件事：</p>
+    <ol class="steps">
+      <li><b>定義問題</b>：要做什麼、規格是什麼、哪些條件不能妥協。</li>
+      <li><b>判斷對錯</b>：AI 給的答案常常「看起來很對」，要有領域知識才看得出它錯在哪裡。</li>
+      <li><b>負責</b>：晶片下線、製程變更出了事，要有人簽字、追根究柢，這個責任 AI 扛不了。</li>
+    </ol>
+    <p>所以回到開頭的傳言，比較精確的版本是：<b>被壓縮的是「只會照規格執行」的初階人力；懂行的人加上 AI 反而更值錢。</b>研究所該練的是兩件事：一是領域底子（元件物理、控制理論這些 AI 替你判斷不了的東西），二是熟練使用 AI 工具。用 AI 加速沒問題，但要能驗算，也要說得出「為什麼是這樣」。</p>
+    <div class="callout"><p><b>對選組的意義：</b>不管選固態還是自控，都不要因為「AI 會寫程式」就覺得基本功不重要。正好相反：AI 越強，<b>能指揮 AI、檢查 AI 的人</b>越吃香，而指揮和檢查靠的就是基本功。</p></div>
   </section>
 
   <section id="courses">
