@@ -21,6 +21,7 @@
 | `vixexp_opex_vanna_charm_window.html` | 實戰經驗：第三燃料——VIX 到期＋OPEX 的 vanna／charm 窗口：部位擁擠 vs dealer 回補兩種燃料、vanna／charm 機制與 BS 拆段計算器、窗口時鐘（11-17～12-09）、put-weighted 前提四格、VIX 到期日 249 次配對週三檢定（零方向 edge）、OPEX 後反彈基準（長期無、put-weighted 樣本才有）、ZG 是終點不是起點的分段水位圖、2026-11-18 週可證偽劇本與自檢清單（內嵌 SVG，無外部 JS） | 內嵌 `<style>`（同 flowpatrol 版型），淺/深色自動切換，不吃站台共用樣式 |
 | `put_fly_hedge_lesson.html` | 講義：Put Fly 當保護——結構（兩組 BePS 疊加）、到期損益（跌破下翼歸零、不是尾部保護）、短天期的理由與「fly 比 BePS 便宜」只在近價平成立的更正、到期前賺得少（BS 重估）、vega 換號、BWB 變形、主保護＋短天期 fly 分工與自檢清單、S_8 適用情境（SG 2026-11-23：高 skew 時以深價外 put fly 代替裸 put）、S_9 Ratio Calendar（近月重≠保護、遠月重才符合 SG「負 delta＋局部 long vega」，BS 三變形對照）；數字皆 BS 實算，互動計算器（內嵌 SVG，無外部 JS） | 內嵌 `<style>`（同 flowpatrol 版型），淺/深色自動切換，不吃站台共用樣式 |
 | `put_posture_vanna_gamma_derivation.html` | 講義：客戶買／賣 put 之後，造市商會怎麼動——put Δ 的三個驅動（IV／時間／價格）與 vanna、charm 在價平附近翻號、兩種姿態（造市商 short／long put）的方向總表、官方「PW 支撐」句的缺口（Γ 永遠跌時賣）、SPX 7,300 的 40K 口量級試算（vanna ≈ Γ 的 1/18）與 2026-11-30 走讀；BS 計算器＋翻號圖（內嵌 SVG，無外部 JS） | 內嵌 `<style>`（同 flowpatrol 版型），淺/深色自動切換，不吃站台共用樣式 |
+| `fn_dealer_short_put_expiry_doi_trace.html` | 實戰經驗：FN 2026-12-09 PM「dealer short 36K／35K put @ SPX 7,250／7,300」追查——到期定位（Dec18 月選 AM root；yfinance 鏈只回 SPXW 的漏抓陷阱）、ΔOI（7250P FP oi=＋逐日成交量夾出 12-07 新開 +2,183；7300P V/OI 0.13 ⏸）、字面機制、待補與自檢清單；OI 橫條圖（內嵌 SVG，無外部 JS） | 內嵌 `<style>`（同 flowpatrol 版型），淺/深色自動切換，不吃站台共用樣式 |
 
 ## 注意
 

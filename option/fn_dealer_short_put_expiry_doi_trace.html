@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FN 說「造市商 short 36K／35K put」，是哪個到期？｜期權實戰</title>
+<meta name="description" content="追查 SpotGamma FN 2026-12-09 PM「dealer 在 SPX 7,250／7,300 short 36K／35K put」：用 yfinance 全鏈與合約代碼定位到期日（Dec18 月選 AM root）、用 FP oi= 與逐日成交量算 ΔOI（7250P 新開 +2,183；7300P 無法裁決），並說明 SPX 雙 root 的漏抓陷阱。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  h3 .sid{font-family:var(--mono);font-size:13px;color:var(--muted);font-weight:500;margin-right:8px}
+
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.n,th.n{text-align:right;white-space:nowrap}
+  .bear{color:var(--bear);font-weight:700}
+  .bull{color:var(--bull);font-weight:700}
+  .warnc{color:var(--warn);font-weight:700}
+  tr.hl td{background:var(--soft)}
+
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+
+  .axes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+  .ax{border:1px solid var(--rule);border-top:4px solid var(--bear);padding:16px 18px;background:var(--paper)}
+  .ax:nth-child(2){border-top-color:var(--bull)}
+  .ax h3{margin:0 0 6px}
+  .ax .q{color:var(--muted);font-size:15px;margin:0 0 8px}
+  .ax ol{margin:6px 0;padding-left:1.3em;font-size:15.5px}
+  .ax li{margin:5px 0}
+
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  .quote{border-left:4px solid var(--accent);padding:6px 16px;margin:14px 0;max-width:44em;color:var(--muted);font-style:italic}
+  .formula{font-family:var(--mono);background:var(--paper);border:1px solid var(--rule);padding:10px 14px;margin:14px 0;max-width:44em;overflow-x:auto}
+  .check{list-style:none;padding:0;max-width:44em}
+  .check li{padding:8px 0 8px 32px;border-bottom:1px dashed var(--rule);position:relative}
+  .check li::before{content:"";position:absolute;left:4px;top:13px;width:14px;height:14px;border:2px solid var(--accent)}
+  ul.rel{max-width:44em;padding-left:1.2em}
+  ul.rel li{margin:8px 0}
+
+  .chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0;max-width:46em}
+  .chain span{border:1px solid var(--rule);background:var(--paper);padding:6px 12px;font-size:15px}
+  .chain i{font-style:normal;color:var(--muted)}
+
+  .calc{border:1px solid var(--rule);background:var(--paper);padding:18px 20px;margin:18px 0;max-width:760px}
+  .calc .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}
+  .calc label{display:block;font-size:14px;color:var(--muted)}
+  .calc input,.calc select{width:100%;font-family:var(--mono);font-size:15px;padding:6px 8px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink)}
+  .calc .out{margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .calc .out div{border-top:3px solid var(--accent);padding-top:6px}
+  .calc .out b{display:block;font-family:var(--mono);font-size:18px}
+  .calc .out span{font-size:13px;color:var(--muted)}
+  .calc .note{font-size:13px;color:var(--muted);margin:12px 0 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;min-width:600px;width:100%;height:auto}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--mono);font-size:11px}
+  .fig svg .muted{fill:var(--muted)}
+  .fig svg .zero{stroke:var(--ink);stroke-width:1}
+  .fig svg .grid{stroke:var(--rule);stroke-width:1}
+  .fig svg .vline{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:4 3}
+  .fig svg .kline{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:2 3}
+  .fig svg .curve{fill:none;stroke:var(--accent);stroke-width:2.2}
+  .fig svg .pos{fill:var(--bull);opacity:.13}
+  .fig svg .neg{fill:var(--bear);opacity:.13}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .axes{grid-template-columns:1fr}
+    .calc .row,.calc .out{grid-template-columns:1fr 1fr}
+    body{font-size:16px}
+  }
+  .fig svg .b1{fill:var(--bear);opacity:.75}
+  .fig svg .b2{fill:var(--accent);opacity:.75}
+  .fig svg .hlrow{fill:var(--warn);opacity:.12}
+  .legend{display:flex;gap:18px;font-size:13px;color:var(--muted);margin:0 0 6px}
+  .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+  .verdict{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+  .vcard{border:1px solid var(--rule);border-top:4px solid var(--bull);padding:16px 18px;background:var(--paper)}
+  .vcard.pause{border-top-color:var(--warn)}
+  .vcard h3{margin:0 0 6px}
+  .vcard .big{font-family:var(--mono);font-size:26px;font-weight:500;margin:4px 0}
+  .vcard p{margin:6px 0;font-size:15.5px}
+  @media (max-width:760px){.verdict{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#scene">原句</a></li>
+    <li><a href="#read">字面拆解</a></li>
+    <li><a href="#expiry">哪個到期</a></li>
+    <li><a href="#doi">ΔOI</a></li>
+    <li><a href="#meaning">合起來怎麼讀</a></li>
+    <li><a href="#check">待補與自檢</a></li>
+  </ol>
+</nav>
+
+<div class="wrap">
+
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">期權</a> / FN 的 36K／35K put 是哪個到期</div>
+
+  <header>
+    <p class="eyebrow">Options · Field Note · 2026-12-10</p>
+    <h1>FN 說「造市商 short 36K／35K put」，是哪個到期？</h1>
+    <p class="lede">SpotGamma 收盤後盤評寫：SPX 7,250 與 7,300 上，造市商各 short 約 36K、35K 口 put。原文<strong>沒寫到期日</strong>，也<strong>沒說是新開倉還是舊倉</strong>。這篇記錄怎麼用公開期權鏈把兩件事查出來：到期日定位到 <b>12-18 月選（AM 結算）</b>；7,250 put 在 12-07 有 <b>+2,183 口新開倉</b>；7,300 put 的 ΔOI <b>無法裁決</b>。</p>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>FN</dt><dd>Founder's Note，SpotGamma 每日盤評；AM＝盤前版，PM＝收盤後版</dd>
+      <dt>FP</dt><dd>FlowPatrol，SpotGamma 的期權大單流量報告；<code>oi=</code> 欄是該合約的未平倉量</dd>
+      <dt>OI／ΔOI</dt><dd>Open Interest，未平倉量／兩次讀數之間的變化；只有 ΔOI 能判斷開倉還是平倉</dd>
+      <dt>V/OI</dt><dd>當日成交量 ÷ OI；比值小，OI 的可能變動範圍就窄</dd>
+      <dt>AM／SPXW</dt><dd>SPX 的兩個 root：<code>SPX</code> 是月選，開盤價結算（AM）；<code>SPXW</code> 是週選／日選，收盤價結算（PM）</dd>
+      <dt>OPEX</dt><dd>Options Expiration，月選到期日；這裡指 2026-12-18</dd>
+      <dt>PW</dt><dd>Put Wall，SpotGamma 定義的 put 部位最大履約價</dd>
+      <dt>Γ（gamma）</dt><dd>價格移動時 Δ 變多少；造市商 short put ＝ short Γ</dd>
+      <dt>ITM／OTM</dt><dd>價內／價外；put 的履約價高於現價就是價內</dd>
+    </dl>
+  </section>
+
+  <section id="scene">
+    <h2><span class="sid">S_1</span>原句與當時盤勢</h2>
+    <p class="quote">"Dealer short put positions of 36K contracts at 7,250 and 35K contracts at 7,300 contributed to negative dealer gamma in this region, likely amplifying price swings around these strikes."<br>—— FN PM，2026-12-09</p>
+    <div class="tbl"><table>
+      <thead><tr><th>時點</th><th class="n">SPX</th><th>備註</th></tr></thead>
+      <tbody>
+        <tr><td>12-09 收盤</td><td class="n">7,258</td><td>當日振幅 183 bp、收平；收在 PW 7,250 上方；SpotGamma 一日隱含波動下緣 7,179 多次測試</td></tr>
+        <tr class="hl"><td>12-10 10:00 ET（台北 23:00）</td><td class="n">7,215</td><td>盤中價，非收盤；已跌回兩個履約價下方</td></tr>
+      </tbody>
+    </table></div>
+    <p>同一篇 FN 還提到 "put flies for Dec OPEX"，這是後面判定到期日的旁證之一。</p>
+  </section>
+
+  <section id="read">
+    <h2><span class="sid">S_2</span>字面拆解</h2>
+    <div class="chain">
+      <span>客戶淨買 put</span><i>→</i><span>造市商淨賣 put</span><i>→</i><span>造市商持正 Δ，放空期貨對沖</span><i>→</i><span>造市商 short Γ</span>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>情境</th><th>put Δ 變化</th><th>造市商動作</th><th>對指數</th></tr></thead>
+      <tbody>
+        <tr><td>價格往下</td><td>Δ 絕對值變大</td><td class="bear">加空</td><td>放大跌勢</td></tr>
+        <tr><td>價格往上</td><td>Δ 絕對值變小</td><td class="bull">回補空單</td><td>放大漲勢</td></tr>
+        <tr><td>IV 回落／時間流逝</td><td>價內 put Δ 仍偏大；價外 put Δ 縮小</td><td>視價內外而定</td><td>見 <a href="put_posture_vanna_gamma_derivation.html#table">put 姿態講義 S_4</a></td></tr>
+      </tbody>
+    </table></div>
+    <p>12-10 盤中 7,215 時，兩個履約價都是<b>價內</b>：7,250 價內約 35 點，Γ 最集中；7,300 價內約 85 點，Γ 已經較小。再往下跌，put 越來越深價內，Δ 逼近 −1、Γ 下降，造市商要追加的空單反而減少。所以加速區集中在履約價附近，不會無限延伸。</p>
+  </section>
+
+  <section id="expiry">
+    <h2><span class="sid">S_3</span>到期日：Dec18 月選（AM root）</h2>
+    <h3><span class="sid">S_3_1</span>全鏈 OI 分布</h3>
+    <p>資料：yfinance <code>^SPX</code> 全鏈（2026-12-10 10:00 ET 查詢），加上 AM 合約代碼 <code>SPX261218P07250000</code>／<code>SPX261218P07300000</code> 單獨查詢。只列 OI ≥ 4,000 的到期。</p>
+    <div class="fig">
+      <div class="legend"><span><i style="background:var(--bear)"></i>7,250 put</span><span><i style="background:var(--accent)"></i>7,300 put</span></div>
+      <svg id="oibar" role="img" aria-label="各到期日 7250 與 7300 put 未平倉量橫條圖"></svg>
+      <p class="cap">橘底列＝判定的到期。FN 的 36K／35K 是 SpotGamma 模型推算的造市商淨部位，不是原始 OI，所以只能比量級，不會逐字對上。</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>到期</th><th>root</th><th class="n">7250P OI</th><th class="n">7300P OI</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td><b>2026-12-18（OPEX）</b></td><td>AM</td><td class="n"><b>33,614</b></td><td class="n"><b>43,103</b></td></tr>
+        <tr><td>2026-12-18</td><td>SPXW</td><td class="n">7,783</td><td class="n">6,214</td></tr>
+        <tr><td>2026-12-31</td><td>SPXW</td><td class="n">32,838</td><td class="n">18,365</td></tr>
+        <tr><td>2027-01-15</td><td>AM</td><td class="n">12,505</td><td class="n">28,499</td></tr>
+        <tr><td>2027-02-19</td><td>AM</td><td class="n">20,493</td><td class="n">14,681</td></tr>
+        <tr><td>2027-03-19</td><td>AM</td><td class="n">—</td><td class="n">14,990</td></tr>
+        <tr><td colspan="2">全到期合計（不含 Dec18 AM）</td><td class="n">約 103K</td><td class="n">約 130K</td></tr>
+      </tbody>
+    </table></div>
+    <h3><span class="sid">S_3_2</span>判定理由</h3>
+    <ol class="prose">
+      <li><b>量級最吻合。</b>33.6K／43.1K 對 FN 的 36K／35K。全到期合計高達十幾萬口，所以 FN 講的是單一到期，不是加總。</li>
+      <li><b>Γ 最大。</b>12-10 時剩 6 個交易日到期，價平附近的 Γ 遠高於月份更遠的合約，最能解釋 FN 說的 "amplifying price swings"。</li>
+      <li><b>FN 自己的旁證。</b>同篇建議 "put flies for Dec OPEX"，關注的就是這個到期。</li>
+    </ol>
+    <p>次要候選：12-31 SPXW 的 7250P（32.8K），量級也接近，不能完全排除。</p>
+    <div class="callout">
+      <p><b>SPX 雙 root 陷阱。</b>yfinance 的 <code>option_chain()</code> 每個履約價只回一列，root 不固定。這次 Dec18 只回了 SPXW（7,783／6,214 口），<b>真正的大部位在 AM root</b>，必須用合約代碼另外查。只看鏈表的話，會以為 Dec18 這兩個履約價幾乎沒有部位。</p>
+    </div>
+  </section>
+
+  <section id="doi">
+    <h2><span class="sid">S_4</span>ΔOI：一個能判，一個不能</h2>
+    <h3><span class="sid">S_4_1</span>逐日成交量（Dec18 AM）</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>交易日</th><th class="n">7250P 成交</th><th class="n">7250P 收盤</th><th class="n">7300P 成交</th><th class="n">7300P 收盤</th></tr></thead>
+      <tbody>
+        <tr><td>12-03</td><td class="n">4</td><td class="n">41.85</td><td class="n">28</td><td class="n">51.80</td></tr>
+        <tr><td>12-04</td><td class="n">3,269</td><td class="n">87.20</td><td class="n warnc">12,256</td><td class="n">103.50</td></tr>
+        <tr class="hl"><td>12-07</td><td class="n warnc">5,971</td><td class="n">116.00</td><td class="n">2,540</td><td class="n">140.62</td></tr>
+        <tr><td>12-08</td><td class="n">1</td><td class="n">90.92</td><td class="n">1</td><td class="n">113.92</td></tr>
+        <tr><td>12-09（FN 當天）</td><td class="n">5</td><td class="n">80.00</td><td class="n warnc">5,538</td><td class="n">102.50</td></tr>
+        <tr><td>12-10（盤中）</td><td class="n">797</td><td class="n">112.80</td><td class="n">394</td><td class="n">113.04</td></tr>
+      </tbody>
+    </table></div>
+    <p>來源：yfinance 合約日線（AM root）。12-10 為盤中數字。</p>
+
+    <div class="verdict">
+      <div class="vcard">
+        <h3>7,250 put：新開倉</h3>
+        <div class="big bull">ΔOI = +2,183</div>
+        <p>FP 12-08 報告（資料為 12-07 收盤）這一列：<code>oi=31,431</code>、<code>prem=14.12M</code>、<code>dir=BUY</code>。現在 OI 是 33,614。</p>
+        <p>12-08、12-09 合計只成交 6 口，OI 不可能在這兩天多出 2,183 口，所以這筆增加只能落在 <b>12-07</b>（成交 5,971 口）。</p>
+        <p>FP 抓到的大單約 1,200 口（$14.12M ÷ $116 ÷ 100），方向是買進，與「客戶買 put、造市商賣 put」一致。</p>
+      </div>
+      <div class="vcard pause">
+        <h3>7,300 put：無法裁決 ⏸</h3>
+        <div class="big warnc">ΔOI ∈ [−5,538, +5,538]</div>
+        <p>沒有任何前一場的 OI 可以比：FP 沒有這一列，逐 strike OI 序列（strike_ladder）也不收 SPX。</p>
+        <p>12-09 成交 5,538 口，V/OI = 0.13。歐式指數選擇權不會提前行權，所以 ΔOI 只能夾在 ± 當日成交量之間，開倉、平倉都可能。</p>
+        <p>近期最大量在 12-04（12,256 口），同樣分不出開平。</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p><b>推論前提（未直接驗證）。</b>上面 7250P 的結論，前提是這一列 FP 的 <code>oi=</code> 是 12-07 <b>開盤前</b>的 OI（＝12-04 結算值），而不是 12-07 收盤後。反推理由：如果它是收盤後的值，+2,183 就必須發生在只成交 6 口的 12-08／12-09，這不可能。另一種可能是 yfinance 的 AM 日線成交量不完整。兩者都會改變「哪一天開的倉」，但不改變「近一週淨增加約 2.2K 口」。</p>
+      <p>同樣地，33,614／43,103 推定為 12-09 結算後的 OI，但手上沒有前一份快照可以驗證。</p>
+    </div>
+  </section>
+
+  <section id="meaning">
+    <h2><span class="sid">S_5</span>合起來怎麼讀</h2>
+    <ol class="prose">
+      <li><b>這是一塊 12-18 到期的客戶 put 避險部位。</b>7,250 那一檔至少有一部分是 12-07 跌勢中新買進的，不是舊倉。</li>
+      <li><b>站回 7,250 以上：</b>造市商回補空單，順勢助漲；越接近 12-18，同樣價格變動帶出的回補越集中。</li>
+      <li><b>留在 7,250 下方、IV 繼續升：</b>造市商要追加空單，盤中振幅被放大。但這是波動放大器，<b>不能據此宣稱「跌破必然加速」</b>。我方回測顯示跌破 PW 更接近超賣，見 <a href="pw_break_convexity_playbook.html">跌破 PW 實操</a>。</li>
+      <li><b>12-18 到期本身是一次釋放。</b>這批 put 到期結算後，對沖空單隨之了結。若屆時仍價內，結算當下等於一筆被動的回補。</li>
+    </ol>
+  </section>
+
+  <section id="check">
+    <h2><span class="sid">S_6</span>待補與自檢清單</h2>
+    <h3><span class="sid">S_6_1</span>待補</h3>
+    <ul class="rel">
+      <li><b>12-11 開盤後</b>再抓一次 Dec18 AM 7300P 的 OI，就能得到 12-10 的 ΔOI。12-09 那一筆已經無法回推。</li>
+      <li>若要長期追蹤，SPX 需要加進逐 strike OI 序列，而且要指定 AM root，不能只靠 <code>option_chain()</code>。</li>
+    </ul>
+    <h3><span class="sid">S_6_2</span>自檢清單</h3>
+    <ul class="check">
+      <li>FN 給的口數是模型推算的造市商淨部位，不是原始 OI；只拿來比量級</li>
+      <li>FN 沒寫到期日時，先列出全到期的 OI 分布，確認是單一到期還是加總</li>
+      <li>SPX 先認 root：AM 月選的部位常比 SPXW 大兩個數量級，鏈表可能漏抓</li>
+      <li>OI 先定 as-of：是哪一天結算後的值；FP 的 <code>oi=</code> 也要確認是開盤前還是收盤後</li>
+      <li>ΔOI 用成交量夾上下界：|ΔOI| ≤ 當日成交量（歐式指數選擇權不提前行權）</li>
+      <li>成交量只能排除可能性，不能證明是平倉；看到大量不等於平倉</li>
+      <li>判斷履約價在價內還是價外，再決定 Γ／vanna 的方向與強弱</li>
+    </ul>
+    <h3>延伸閱讀</h3>
+    <ul class="rel">
+      <li><a href="put_posture_vanna_gamma_derivation.html">客戶買／賣 put 之後，造市商會怎麼動</a> —— 同一類 FN 句子的機制推導，含 11-30 的 7,300 試算。</li>
+      <li><a href="flowpatrol_reading_lesson.html">FlowPatrol 怎麼讀</a> —— 為什麼開平倉只有 ΔOI 能定。</li>
+      <li><a href="vixexp_opex_vanna_charm_window.html">VIX 到期＋OPEX 的 vanna／charm 窗口</a> —— 到期前後的回補燃料。</li>
+      <li><a href="pw_break_convexity_playbook.html">跌破 PW 實操</a> —— 7,250 正好是 PW，跌破之後怎麼做。</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>資料來源：SpotGamma Founder's Note（2026-12-09 PM）、SpotGamma FlowPatrol（2026-12-08 報告，資料為 12-07 收盤）、yfinance 期權鏈與合約日線（2026-12-10 10:00 ET 查詢，盤中）。僅為個人學習紀錄，不構成投資建議。</span>
+    <span><a href="./">回期權分類</a></span>
+  </footer>
+</div>
+<script>
+(function(){
+  var D=[
+    ["12-18 AM",33614,43103,1],["12-18 W",7783,6214,0],["12-31 W",32838,18365,0],
+    ["01-15 AM",12505,28499,0],["02-19 AM",20493,14681,0],["03-19 AM",0,14990,0],
+    ["06-17 AM",3444,8847,0],["09-17 AM",1024,6313,0],["12-17-27 AM",5193,6159,0],["12-11 W",2621,4174,0]
+  ];
+  var NS="http://www.w3.org/2000/svg",svg=document.getElementById("oibar");
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e;}
+  var L=100,R=730,T=10,rowH=34,bh=12,max=45000,W=R-L;
+  function X(v){return L+v/max*W;}
+  var B=T+D.length*rowH;
+  [0,10000,20000,30000,40000].forEach(function(v){
+    el("line",{x1:X(v),x2:X(v),y1:T-4,y2:B,"class":"grid"});
+    el("text",{x:X(v),y:B+14,"text-anchor":"middle","class":"muted"},(v/1000)+"K");
+  });
+  D.forEach(function(d,i){
+    var y=T+i*rowH;
+    if(d[3])el("rect",{x:0,y:y-3,width:760,height:rowH-2,"class":"hlrow"});
+    el("text",{x:L-8,y:y+bh+3,"text-anchor":"end"},d[0]);
+    el("rect",{x:L,y:y,width:Math.max(0,X(d[1])-L),height:bh,"class":"b1"});
+    el("rect",{x:L,y:y+bh+2,width:Math.max(0,X(d[2])-L),height:bh,"class":"b2"});
+    if(d[1])el("text",{x:X(d[1])+4,y:y+bh-2,"class":"muted"},d[1].toLocaleString());
+    if(d[2])el("text",{x:X(d[2])+4,y:y+2*bh,"class":"muted"},d[2].toLocaleString());
+  });
+  var y36=X(36000);
+  el("line",{x1:y36,x2:y36,y1:T-4,y2:B,"class":"vline"});
+  el("text",{x:y36+4,y:B+14,"class":"muted"},"FN 36K");
+  svg.setAttribute("viewBox","0 0 760 "+(B+24));
+})();
+</script>
+</body>
+</html>
