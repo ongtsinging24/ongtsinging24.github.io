@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自研 AI 晶片的三種模式｜誰自己做、誰找博通</title>
+<meta name="description" content="Google、Amazon、Microsoft、Meta、OpenAI、SpaceX 與 Apple 的自研晶片各走哪一種模式：全自研、自做架構加設計服務夥伴、或共同開發。附 AI 加速器五層光譜（通用 GPU 到固定功能 ASIC）、各家協助者與確定程度、自主程度軸，以及 2026-12-22 收盤報價快照。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6;
+    --night:#6B5B95;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei";
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416;
+      --night:#9C8CCB;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416;
+    --night:#9C8CCB;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+  .verdict div{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--sheet);padding:14px 16px}
+  .verdict div:nth-child(2){border-top-color:var(--warn)}
+  .verdict div:nth-child(3){border-top-color:var(--night)}
+  .verdict b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  .verdict span{font-size:15px;color:var(--muted)}
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.t{font-family:var(--mono);font-size:14px;white-space:nowrap}
+  td.num{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+  th.num{text-align:right}
+  td.up{color:var(--bull);font-weight:500}
+  td.dn{color:var(--bear);font-weight:500}
+  .mut{color:var(--muted)}
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  ul.pts,ol.pts{max-width:44em;padding-left:1.3em}
+  ul.pts li,ol.pts li{margin:6px 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;width:100%;height:auto}
+  .fig svg.wide{min-width:720px}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--sans);font-size:12px}
+  .fig svg text.hd{font-size:15px;font-weight:700}
+  .fig svg text.sub{fill:var(--muted);font-size:11px}
+  .fig svg text.mono{font-family:var(--mono);font-size:11px}
+  .fig svg text.ok{fill:var(--bull);font-weight:700}
+  .fig svg text.no{fill:var(--bear);font-weight:700}
+  .fig svg text.half{fill:var(--warn);font-weight:700}
+  .fig svg .box{fill:var(--sheet);stroke:var(--rule);stroke-width:1.2}
+  .fig svg .l1{fill:var(--muted)}
+  .fig svg .l2{fill:var(--bull)}
+  .fig svg .l3{fill:var(--accent)}
+  .fig svg .l4{fill:var(--warn)}
+  .fig svg .l5{fill:var(--bear)}
+  .fig svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+  .fig svg .arrh{fill:var(--muted)}
+  .fig svg .axis{stroke:var(--ink);stroke-width:2}
+  .fig svg .dot{fill:var(--accent);stroke:var(--sheet);stroke-width:2}
+  .fig svg .dot.self{fill:var(--bull)}
+  .fig svg .dot.dep{fill:var(--bear)}
+  .fig svg .dot.mid{fill:var(--warn)}
+  .fig svg .stem{stroke:var(--rule);stroke-width:1.2}
+  .fig svg .grid{stroke:var(--rule);stroke-width:1}
+  .fig svg .zero{stroke:var(--ink);stroke-width:1.2}
+  .fig svg .bar.up{fill:var(--bull)}
+  .fig svg .bar.dn{fill:var(--bear)}
+
+  .filters{display:flex;flex-direction:column;gap:8px;margin:14px 0 6px}
+  .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);align-self:flex-start}
+  .seg button{font:inherit;font-size:14px;padding:5px 12px;border:0;background:var(--sheet);color:var(--ink);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:var(--sheet)}
+  .seg-lab{font-size:13px;color:var(--muted);margin-right:8px}
+  .frow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .hits{font-size:14px;color:var(--muted);margin:6px 0 12px}
+  .hits b{font-family:var(--mono);color:var(--ink)}
+  .cos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .co{border:1px solid var(--rule);border-left:4px solid var(--accent);background:var(--paper);padding:12px 14px}
+  .co[data-a="hi"]{border-left-color:var(--bull)}
+  .co[data-a="mid"]{border-left-color:var(--warn)}
+  .co[data-a="lo"]{border-left-color:var(--bear)}
+  .co .zh{font-family:var(--serif);font-weight:900;font-size:20px;line-height:1.3}
+  .co .en{font-size:14px;color:var(--muted)}
+  .co .meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .co .meta span{font-size:12px;border:1px solid var(--rule);padding:0 7px;color:var(--muted)}
+  .co .meta span.tk{font-family:var(--mono);color:var(--ink)}
+  .co .meta span.c-ok{border-color:var(--bull);color:var(--bull)}
+  .co .meta span.c-rep{border-color:var(--warn);color:var(--warn)}
+  .co .meta span.c-rum{border-color:var(--bear);color:var(--bear)}
+  .co dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:6px 0 0;font-size:15px;line-height:1.6}
+  .co dt{color:var(--muted);font-size:13px;padding-top:2px}
+  .co dd{margin:0}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:4px 0 10px}
+  .legend i{display:inline-block;width:14px;height:10px;margin-right:6px}
+  .empty{color:var(--muted);font-size:15px}
+  ul.src{max-width:none;padding-left:1.3em;font-size:15px}
+  ul.src li{margin:4px 0;overflow-wrap:anywhere}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .verdict{grid-template-columns:1fr}
+    body{font-size:16px}
+    .cos{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#modes">三種模式</a></li>
+    <li><a href="#layers">五層光譜</a></li>
+    <li><a href="#cos">各家速查</a></li>
+    <li><a href="#axis">自主程度</a></li>
+    <li><a href="#notes">投資含義</a></li>
+    <li><a href="#px">報價快照</a></li>
+    <li><a href="#src">資料說明</a></li>
+  </ol>
+</nav>
+<div class="wrap">
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">交易</a> / 自研 AI 晶片的三種模式</div>
+  <header>
+    <p class="eyebrow">Trading · Custom Silicon</p>
+    <h1>自研 AI 晶片的三種模式</h1>
+    <p class="lede">大廠說的「自研晶片」其實分三種做法：<strong>全部自己做</strong>、<strong>自己做架構再找夥伴做後段</strong>、<strong>與夥伴共同開發</strong>。本頁整理 Google、Amazon、Microsoft、Meta、OpenAI、SpaceX 各走哪一種、協助者是誰，並用 Apple 當全自研的對照。</p>
+    <div class="verdict">
+      <div><b>能訓練的只有兩家</b><span>雲端大廠的自研晶片裡，只有 Google TPU 與 Amazon Trainium 以訓練為主場</span></div>
+      <div><b>博通賺在依賴深的那端</b><span>客戶的晶片團隊越成熟，設計服務商能收的越薄</span></div>
+      <div><b>TPU 不是只跑特定模型</b><span>它是可程式化加速器，真正寫死架構的是固定功能 ASIC</span></div>
+    </div>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>ASIC</dt><dd>Application-Specific Integrated Circuit，特用晶片</dd>
+      <dt>XPU</dt><dd>各家客製 AI 加速器的統稱，X 代表任意</dd>
+      <dt>TPU</dt><dd>Tensor Processing Unit，Google 的自研 AI 加速器</dd>
+      <dt>MTIA</dt><dd>Meta Training and Inference Accelerator，Meta 的自研加速器</dd>
+      <dt>COT</dt><dd>Customer-Owned Tooling，客戶自己做完前後段設計，直接向晶圓廠投片</dd>
+      <dt>前段／後段</dt><dd>前段是架構與邏輯設計；後段是實體佈局繞線到投片（tape-out）</dd>
+      <dt>RTL</dt><dd>Register-Transfer Level，用 Verilog 這類語言描述電路行為的程式碼</dd>
+      <dt>網表</dt><dd>gate-level netlist，邏輯閘的連接表，前段交給後段的產出</dd>
+      <dt>DFT</dt><dd>Design for Test，插入掃描鏈等電路，讓量產時能測出製造瑕疵</dd>
+      <dt>STA</dt><dd>Static Timing Analysis，靜態時序分析，確認訊號趕得上時脈</dd>
+      <dt>CTS</dt><dd>Clock Tree Synthesis，建立時脈分配網路</dd>
+      <dt>DRC / LVS</dt><dd>Design Rule Check／Layout Versus Schematic，佈局是否合乎製程規則／是否與網表一致</dd>
+      <dt>GDSII</dt><dd>交給晶圓廠製作光罩的佈局檔格式</dd>
+      <dt>SerDes</dt><dd>Serializer/Deserializer，高速傳輸介面的矽智財</dd>
+      <dt>CoWoS</dt><dd>Chip-on-Wafer-on-Substrate，台積電的先進封裝</dd>
+      <dt>HBM</dt><dd>High Bandwidth Memory，高頻寬記憶體</dd>
+      <dt>SRAM</dt><dd>Static Random-Access Memory，速度快但容量小、成本高的記憶體</dd>
+      <dt>decode</dt><dd>推論時逐字產生輸出的階段，相對於一次讀入整段輸入的 prefill</dd>
+      <dt>XLA</dt><dd>Accelerated Linear Algebra，Google 把模型運算圖編譯到 TPU 的編譯器</dd>
+      <dt>CUDA</dt><dd>輝達的 GPU 軟體生態</dd>
+      <dt>JAX</dt><dd>Google 的數值運算框架，在 TPU 上支援最完整</dd>
+      <dt>kernel</dt><dd>在加速器上執行的底層運算核心，例如手寫的 CUDA 運算子</dd>
+      <dt>AVGO / MRVL</dt><dd>博通（Broadcom）／邁威爾（Marvell）</dd>
+      <dt>Alchip / GUC</dt><dd>世芯電子（3661）／創意電子（3443，台積電轉投資）</dd>
+      <dt>Annapurna</dt><dd>Annapurna Labs，Amazon 2015 年收購的自家晶片設計部門</dd>
+    </dl>
+  </section>
+
+  <section id="modes">
+    <h2><span class="sid">S_1</span>三種模式：差在後段誰做</h2>
+    <p>一顆晶片從想法到量產要經過架構、前段邏輯設計、後段實體設計、投片、封裝。三種模式的分界是「後段與供應鏈管理由誰負責」。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>模式</th><th>代表</th><th>自己做什麼</th><th>外包什麼</th></tr></thead>
+        <tbody>
+          <tr><td><strong>全自研（COT）</strong></td><td>Apple M 系列</td><td>架構、前段、後段全包，直接對台積電</td><td>只買設計工具與 Arm 架構授權</td></tr>
+          <tr><td><strong>自做架構＋設計服務</strong></td><td>Google、Amazon、Microsoft</td><td>架構與前段</td><td>後段實體設計、高速介面矽智財、投片與封裝產能管理</td></tr>
+          <tr><td><strong>共同開發</strong></td><td>Meta、OpenAI、SpaceX</td><td>定規格、提需求、部分設計</td><td>晶片設計到部署大半交給夥伴，OpenAI 連機櫃與網路一起包</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><strong>Apple 沒有博通這類角色。</strong>Apple 自 A4 起累積完整的晶片團隊，M 系列前後段都自己做。博通賣給 Apple 的是 Wi-Fi／藍牙與射頻零件，而且 Apple 正逐步自研替換。唯一的例外是 2024 年底報導的 AI 伺服器晶片（代號 Baltra），據稱找博通合作網路技術，但那不是 M 系列。</p>
+    </div>
+    <h3>前段與後段各做什麼</h3>
+    <p>分界點是<strong>網表</strong>：前段把「要做什麼」變成一張邏輯閘連接表，後段把這張表變成晶圓廠能製造的幾何圖形。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>階段</th><th>步驟</th><th>做什麼</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="6"><strong>前段</strong><br><span class="mut">規格到網表</span></td><td>規格與架構</td><td>定功能、效能、功耗、面積目標；切模組、定資料路徑與記憶體配置</td></tr>
+          <tr><td>RTL 編寫</td><td>把各模組寫成可合成的程式碼</td></tr>
+          <tr><td>功能驗證</td><td>跑模擬確認 RTL 行為符合規格，通常是前段最耗人力的一步</td></tr>
+          <tr><td>邏輯合成</td><td>工具把 RTL 轉成製程元件庫裡的標準邏輯閘，同時依時序、面積、功耗最佳化</td></tr>
+          <tr><td>DFT 插入</td><td>加入掃描鏈與記憶體自測電路</td></tr>
+          <tr><td>合成後檢查</td><td>初步 STA；確認網表與 RTL 邏輯等價</td></tr>
+          <tr><td rowspan="7"><strong>後段</strong><br><span class="mut">網表到投片</span></td><td>平面與電源規劃</td><td>定晶片尺寸、大型區塊與接腳位置，鋪設電源網路</td></tr>
+          <tr><td>佈局</td><td>把數百萬到數十億個標準元件擺上晶片，兼顧時序與繞線擁擠度</td></tr>
+          <tr><td>CTS</td><td>讓時脈到達各暫存器的時間差盡量小</td></tr>
+          <tr><td>繞線</td><td>用多層金屬把所有元件實際連起來</td></tr>
+          <tr><td>簽核</td><td>萃取導線的電阻電容後重跑 STA，並檢查電源壓降、電遷移、訊號串擾</td></tr>
+          <tr><td>實體驗證</td><td>DRC 與 LVS；違規用小幅修改修掉再重跑</td></tr>
+          <tr><td>投片</td><td>全部通過後輸出 GDSII 交給晶圓廠</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="pts">
+      <li><strong>前段相對獨立於製程，後段高度綁定製程。</strong>先進製程的設計規則極多，後段需要大量與晶圓廠磨合的經驗，這是設計服務商的價值所在。</li>
+      <li><strong>改錯成本差很多。</strong>前段改 RTL 重跑即可；投片後才發現錯要重開光罩。</li>
+      <li><strong>不是單向流水線。</strong>後段時序收不起來時常要回前段改 RTL 或架構，來回數輪才收斂。</li>
+    </ul>
+  </section>
+
+  <section id="layers">
+    <h2><span class="sid">S_2</span>五層光譜：從通用到寫死</h2>
+    <p>「ASIC 只能跑特定模型」只對最右邊那一層成立。TPU 這類晶片針對的是張量與矩陣運算這一類數學，不是某一個模型，只要模型能用 JAX、TensorFlow 或 PyTorch 寫出來就能跑。</p>
+    <div class="fig">
+      <svg class="wide" viewBox="0 0 1000 300" role="img" aria-label="AI 加速器五層光譜，由通用 GPU 到固定功能 ASIC">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+        <rect class="box" x="10" y="20" width="184" height="220"/><rect class="l1" x="10" y="20" width="184" height="5"/>
+        <text class="mono" x="22" y="46">層 1</text>
+        <text class="hd" x="22" y="68">通用 GPU</text>
+        <text class="sub" x="22" y="88">什麼運算都能跑，生態最廣</text>
+        <text x="22" y="118">輝達</text>
+        <text x="22" y="140">超微</text>
+        <text class="ok" x="22" y="222">能訓練</text>
+
+        <rect class="box" x="208" y="20" width="184" height="220"/><rect class="l2" x="208" y="20" width="184" height="5"/>
+        <text class="mono" x="220" y="46">層 2</text>
+        <text class="hd" x="220" y="68">全能型 XPU</text>
+        <text class="sub" x="220" y="88">各種神經網路都能跑</text>
+        <text x="220" y="118">Google TPU 訓練版</text>
+        <text x="220" y="140">Amazon Trainium 3／4</text>
+        <text class="ok" x="220" y="222">能訓練，這是主場</text>
+
+        <rect class="box" x="406" y="20" width="184" height="220"/><rect class="l3" x="406" y="20" width="184" height="5"/>
+        <text class="mono" x="418" y="46">層 3</text>
+        <text class="hd" x="418" y="68">推論優先 XPU</text>
+        <text class="sub" x="418" y="88">砍記憶體與互連換成本</text>
+        <text x="418" y="118">Google TPU「e」版</text>
+        <text x="418" y="140">Microsoft Maia 200／300</text>
+        <text x="418" y="162">Meta MTIA</text>
+        <text x="418" y="184">OpenAI 首代</text>
+        <text class="half" x="418" y="222">可以，但不是為此設計</text>
+
+        <rect class="box" x="604" y="20" width="184" height="220"/><rect class="l4" x="604" y="20" width="184" height="5"/>
+        <text class="mono" x="616" y="46">層 4</text>
+        <text class="hd" x="616" y="68">decode 特化</text>
+        <text class="sub" x="616" y="88">用 SRAM 換極高出字速度</text>
+        <text x="616" y="118">Amazon Trainium3SR</text>
+        <text x="616" y="140">Cerebras</text>
+        <text x="616" y="162">Groq</text>
+        <text class="no" x="616" y="222">不能訓練</text>
+
+        <rect class="box" x="802" y="20" width="188" height="220"/><rect class="l5" x="802" y="20" width="188" height="5"/>
+        <text class="mono" x="814" y="46">層 5</text>
+        <text class="hd" x="814" y="68">固定功能 ASIC</text>
+        <text class="sub" x="814" y="88">架構寫死在矽裡</text>
+        <text x="814" y="118">Etched Sohu</text>
+        <text class="sub" x="814" y="136">只跑 transformer</text>
+        <text class="no" x="814" y="222">不能訓練</text>
+
+        <line class="arr" x1="10" y1="272" x2="986" y2="272" marker-end="url(#ah)"/>
+        <text class="sub" x="10" y="292">彈性高、單位成本高</text>
+        <text class="sub" x="990" y="292" text-anchor="end">彈性低、單位成本低</text>
+      </svg>
+      <p class="cap">層 2 與層 3 的分界是規格取捨（HBM 容量、晶片間互連、叢集規模），不是能不能跑。層 4 因為 SRAM 容量小，裝不下訓練。</p>
+    </div>
+    <h3>訓練版和推論版差在哪</h3>
+    <ul class="pts">
+      <li><strong>訓練版</strong>要大量 HBM、最高速的晶片間互連、能串成數萬顆的叢集。規格頂、單價高，後段設計難度也最高。</li>
+      <li><strong>推論版</strong>單顆或小群運作，重點是每個 token 的成本與功耗，規格放寬、追求便宜。</li>
+    </ul>
+    <h3>TPU 真正的弱點</h3>
+    <ul class="pts">
+      <li><strong>軟體生態。</strong>研究圈多數程式碼以 CUDA 為預設，搬到 TPU 要改寫與調校。外部客戶少的主因是這個，不是硬體跑不動。</li>
+      <li><strong>架構押注。</strong>晶片從設計到量產約兩到三年。期間主流模型的運算型態若大改，專用晶片的效率優勢會縮水，通用 GPU 受傷較小。</li>
+      <li><strong>取得管道。</strong>只能透過 Google Cloud 租用，不能買回自己的機房。</li>
+    </ul>
+    <h3>有 AI 輔助，搬到 TPU 還難嗎</h3>
+    <p>AI 把「改寫」這半變簡單了，「調校」這半仍然難，整體大約從高降到中。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>層次</th><th>有 AI 輔助後</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr><td>模型定義、訓練迴圈</td><td>低</td><td>PyTorch 轉 JAX 多半是機械式翻譯</td></tr>
+          <tr><td>動態形狀、依資料分支的控制流</td><td>中</td><td>XLA 偏好靜態形狀，形狀一變就重新編譯；要改成補齊或分桶</td></tr>
+          <tr><td>依賴的第三方套件</td><td>中到高</td><td>許多研究碼依賴只有 CUDA 後端的套件，要找替代品或重寫</td></tr>
+          <tr><td>手寫 CUDA kernel</td><td>高</td><td>TPU 不開放使用者寫底層 kernel，只能用 XLA 既有運算重新表達</td></tr>
+          <tr><td>效能調校</td><td>高</td><td>要在真機上反覆量測；AI 沒有硬體回饋時只能猜</td></tr>
+          <tr><td>數值結果對齊</td><td>中到高</td><td>亂數、精度、運算順序都不同，要驗證訓練結果真的重現</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="pts">
+      <li><strong>瓶頸在量測，不在寫碼。</strong>TPU 只在 Google Cloud 上有，改一版要實際跑才知道快不快。</li>
+      <li><strong>語料不對稱。</strong>公開的 CUDA／PyTorch 程式碼遠多於 TPU／JAX，AI 對前者的除錯品質較好。</li>
+      <li><strong>對大型實驗室，CUDA 的鎖定力在下降。</strong>他們有專職團隊，遷移成本早已付過，AI 讓維護雙後端更便宜。</li>
+      <li><strong>對長尾研究者與新創，改變不大。</strong>抓開源碼就要能跑，沒有人力調校，預設仍是 CUDA。</li>
+    </ul>
+    <p class="mut">TPU 工具鏈變動快（例如 PyTorch 在 XLA 上的成熟度），引用這段前請再查現況。</p>
+  </section>
+
+  <section id="cos">
+    <h2><span class="sid">S_3</span>各家速查：晶片、協助者、確定程度</h2>
+    <p>協助者多半沒有官方名單。每張卡片標出資訊的確定程度，分成官方確認、多家報導、單一報導或推測三級。</p>
+    <div class="filters">
+      <div class="frow"><span class="seg-lab">協助者</span>
+        <div class="seg" id="fh">
+          <button type="button" data-v="all" aria-pressed="true">全部</button>
+          <button type="button" data-v="AVGO" aria-pressed="false">博通</button>
+          <button type="button" data-v="MRVL" aria-pressed="false">邁威爾</button>
+          <button type="button" data-v="TW" aria-pressed="false">台系（聯發科／世芯／創意）</button>
+          <button type="button" data-v="none" aria-pressed="false">無</button>
+        </div>
+      </div>
+      <div class="frow"><span class="seg-lab">用途</span>
+        <div class="seg" id="ft">
+          <button type="button" data-v="all" aria-pressed="true">全部</button>
+          <button type="button" data-v="train" aria-pressed="false">有訓練主場產品</button>
+          <button type="button" data-v="infer" aria-pressed="false">只攻推論</button>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--bull)"></i>自主程度高</span>
+      <span><i style="background:var(--warn)"></i>中</span>
+      <span><i style="background:var(--bear)"></i>低</span>
+    </div>
+    <p class="hits">符合 <b id="hn">0</b> 家</p>
+    <div class="cos" id="grid"></div>
+    <p class="empty" id="empty" hidden>沒有符合條件的公司。</p>
+  </section>
+
+  <section id="axis">
+    <h2><span class="sid">S_4</span>自主程度：越往右，協助者拿得越多</h2>
+    <p>把七家依「自己做掉多少」由左排到右。左端的 Apple 不需要設計服務商；右端的 OpenAI 與 SpaceX 把設計到部署大半交給博通。</p>
+    <div class="fig">
+      <svg class="wide" viewBox="0 0 1000 210" role="img" aria-label="七家公司的晶片自主程度軸，由全自研到高度依賴協助者">
+        <line class="axis" x1="60" y1="110" x2="940" y2="110"/>
+        <g>
+          <line class="stem" x1="80" y1="110" x2="80" y2="62"/><circle class="dot self" cx="80" cy="110" r="8"/>
+          <text class="hd" x="80" y="52" text-anchor="middle">Apple</text><text class="sub" x="80" y="140" text-anchor="middle">無協助者</text>
+        </g>
+        <g>
+          <line class="stem" x1="225" y1="110" x2="225" y2="62"/><circle class="dot self" cx="225" cy="110" r="8"/>
+          <text class="hd" x="225" y="52" text-anchor="middle">Amazon</text><text class="sub" x="225" y="140" text-anchor="middle">邁威爾・世芯</text><text class="sub" x="225" y="156" text-anchor="middle">只做後段</text>
+        </g>
+        <g>
+          <line class="stem" x1="370" y1="110" x2="370" y2="62"/><circle class="dot mid" cx="370" cy="110" r="8"/>
+          <text class="hd" x="370" y="52" text-anchor="middle">Google</text><text class="sub" x="370" y="140" text-anchor="middle">博通・聯發科</text><text class="sub" x="370" y="156" text-anchor="middle">多供應商</text>
+        </g>
+        <g>
+          <line class="stem" x1="515" y1="110" x2="515" y2="62"/><circle class="dot mid" cx="515" cy="110" r="8"/>
+          <text class="hd" x="515" y="52" text-anchor="middle">Microsoft</text><text class="sub" x="515" y="140" text-anchor="middle">創意・邁威爾</text><text class="sub" x="515" y="156" text-anchor="middle">未官方點名</text>
+        </g>
+        <g>
+          <line class="stem" x1="650" y1="110" x2="650" y2="62"/><circle class="dot mid" cx="650" cy="110" r="8"/>
+          <text class="hd" x="650" y="52" text-anchor="middle">Meta</text><text class="sub" x="650" y="140" text-anchor="middle">博通</text><text class="sub" x="650" y="156" text-anchor="middle">合約到 2029</text>
+        </g>
+        <g>
+          <line class="stem" x1="790" y1="110" x2="790" y2="62"/><circle class="dot dep" cx="790" cy="110" r="8"/>
+          <text class="hd" x="790" y="52" text-anchor="middle">OpenAI</text><text class="sub" x="790" y="140" text-anchor="middle">博通</text><text class="sub" x="790" y="156" text-anchor="middle">含機櫃與網路</text>
+        </g>
+        <g>
+          <line class="stem" x1="920" y1="110" x2="920" y2="62"/><circle class="dot dep" cx="920" cy="110" r="8"/>
+          <text class="hd" x="920" y="52" text-anchor="middle">SpaceX</text><text class="sub" x="920" y="140" text-anchor="middle">博通（報導）</text><text class="sub" x="920" y="156" text-anchor="middle">尚無產品</text>
+        </g>
+        <text class="sub" x="60" y="196">全自研</text>
+        <text class="sub" x="940" y="196" text-anchor="end">高度依賴協助者</text>
+      </svg>
+      <p class="cap">位置是依公開資訊做的定性排序，不是量化指標。</p>
+    </div>
+  </section>
+
+  <section id="notes">
+    <h2><span class="sid">S_5</span>投資上的含義</h2>
+    <ol class="pts">
+      <li><strong>有全能型產品的只有 Google 與 Amazon。</strong>兩家都有長年的自有晶片團隊，也都有大型外部客戶（Anthropic）幫忙攤銷。Microsoft 與 Meta 的訓練仍靠輝達。</li>
+      <li><strong>博通在 Google 這條線的議價力在下降。</strong>供應商從一家變成三到四家，量大的低成本推論版被聯發科切走。不過報導稱雙方 2026 年 4 月簽了到 2031 年的長約，最難的訓練版仍在博通手上。</li>
+      <li><strong>博通在 OpenAI、Meta、SpaceX 這條線綁得深，風險在客戶端。</strong>客戶的融資與執行進度會直接落在博通的出貨上。</li>
+      <li><strong>Apple 模式是設計服務商的長期終局風險。</strong>客戶團隊成熟後會把後段收回自己做。引入第二、第三供應商是往這個方向走的第一步。</li>
+      <li><strong>邁威爾的位置最尷尬。</strong>在 Amazon 被世芯分食，在 Microsoft 的角色未獲確認，在 Google 還在洽談，三條線都不是主供應商。</li>
+    </ol>
+  </section>
+
+  <section id="px">
+    <h2><span class="sid">S_6</span>報價快照：2026-12-22 收盤</h2>
+    <p>相關公司在 2026-12-22 美股收盤的價格與單日漲跌。這只是整理當天的時點紀錄，不會自動更新。</p>
+    <div class="fig">
+      <svg id="pxbar" role="img" aria-label="相關公司 2026-12-22 單日漲跌幅長條圖"></svg>
+      <p class="cap">單日漲跌幅（%），相對前一交易日收盤。</p>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>角色</th><th>公司</th><th>代號</th><th class="num">收盤</th><th class="num">前收</th><th class="num">漲跌</th></tr></thead>
+        <tbody id="pxtb"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="src">
+    <h2><span class="sid">S_7</span>資料說明</h2>
+    <div class="callout">
+      <p>各家的設計服務夥伴大多沒有官方名單。除了 Meta 與 OpenAI 是雙方官宣之外，其餘都來自媒體與分析師報導，而且互相矛盾的地方不少，引用前請再核對最新公告。</p>
+    </div>
+    <ul class="pts">
+      <li>整理時點：2026-12-23。報價來源 yfinance，抓取時間 2026-12-23 15:43 至 16:01（台北時間），為 12-22 收盤價。</li>
+      <li>Google TPU v8／v9 的供應商份額，各來源說法不一，分配尚未定案；聯發科從未官方確認這筆業務。</li>
+      <li>Microsoft 從未點名 Maia 的夥伴。創意是業界普遍推測，邁威爾有多家報導，但也有券商報告認為邁威爾只供應網路晶片。</li>
+      <li>SpaceX 的晶片計畫只有 Reuters 2026-12-16 一則報導，雙方未證實；有追蹤來源稱 Musk 已否認，但找不到第二個來源佐證。</li>
+      <li>OpenAI 晶片原訂 2026 下半年開始部署，整理時沒有查到實際出貨狀態。</li>
+      <li>Tesla 的 AI5／AI6 是車用與機器人晶片，由 Tesla 自己設計、AI6 交三星代工，與 SpaceX 的計畫是兩條線，本頁未納入。</li>
+      <li>本頁只整理產業結構，不構成任何買賣建議。</li>
+    </ul>
+    <h3>來源</h3>
+    <ul class="src">
+      <li><a href="https://openai.com/index/openai-and-broadcom-announce-strategic-collaboration/">OpenAI：OpenAI and Broadcom announce strategic collaboration</a></li>
+      <li><a href="https://www.theregister.com/2025/10/13/openai_broadcom_deal/">The Register：Broadcom–OpenAI 10 GW custom chip deal</a></li>
+      <li><a href="https://www.tomshardware.com/tech-industry/semiconductors/open-ai-building-its-own-chip-still-dependent-on-nvidia">Tom's Hardware：OpenAI building its own chip, still dependent on Nvidia</a></li>
+      <li><a href="https://www.trendforce.com/news/2026/08/20/news-marvell-amd-reportedly-shake-up-google-tpu-race-putting-broadcom-mediatek-under-pressure/">TrendForce 2026-08-20：Marvell, AMD reportedly shake up Google TPU race</a></li>
+      <li><a href="https://wccftech.com/google-splits-tpuv8-strategy-two-chips-broadcom-training-mediatek-inference-duties/amp/">Wccftech：Google splits TPUv8 strategy into two chips</a></li>
+      <li><a href="https://thenextweb.com/news/google-inference-chips-nvidia-challenge-supply-chain">TNW：Google is building a four-partner chip supply chain</a></li>
+      <li><a href="https://www.trendforce.com/news/2026/12/02/news-aws-unveils-sram-based-trainium3sr-deepening-competition-with-cerebras">TrendForce 2026-12-02：AWS unveils SRAM-based Trainium3SR</a></li>
+      <li><a href="https://www.thestack.technology/aws-trainium4-was-designed-for-the-bigger-models-coming-next-year/">The Stack：AWS Trainium4 was designed for the bigger models</a></li>
+      <li><a href="https://newsletter.semianalysis.com/p/aws-trainium3-deep-dive-a-potential?open=false">SemiAnalysis：AWS Trainium3 deep dive</a></li>
+      <li><a href="https://www.nextplatform.com/compute/2026/10/13/microsofts-clea-maia-300-inference-xpu-is-a-bandwidth-beast/5302874">Next Platform 2026-10-13：Microsoft "Clea" Maia 300 inference XPU</a></li>
+      <li><a href="https://blogs.microsoft.com/blog/2026/10/12/microsoft-to-expand-azure-maia-system-to-multi-gigawatt-deployments/">Microsoft 2026-10-12：Azure Maia system to multi-gigawatt deployments</a></li>
+      <li><a href="https://blogs.microsoft.com/blog/2026/01/26/maia-200/">Microsoft 2026-01-26：Maia 200, the AI accelerator built for inference</a></li>
+      <li><a href="https://technews.tw/2026/01/28/microsofts-maia-200-server-rack-boosts-these-vendors/">TechNews 2026-01-28：Maia 200 server rack vendors</a></li>
+      <li><a href="https://about.fb.com/news/2026/04/meta-partners-with-broadcom-to-co-develop-custom-ai-silicon/">Meta 2026-04：Meta partners with Broadcom to co-develop custom AI silicon</a></li>
+      <li><a href="https://www.tomshardware.com/tech-industry/artificial-intelligence/broadcom-to-supply-meta-with-custom-silicon-through-2029-broadom-ceo-hock-tan-departs-metas-board">Tom's Hardware：Broadcom to supply Meta with custom silicon through 2029</a></li>
+      <li><a href="https://www.tomshardware.com/tech-industry/semiconductors/metas-mtia-chip-lineup-joins-hyperscaler-push-to-replace-nvidia-at-inference">Tom's Hardware：Meta's MTIA chip lineup</a></li>
+      <li><a href="https://www.trendforce.com/news/2026/12/17/news-spacex-reportedly-taps-broadcom-for-ai-chip-eyes-tsmc-production-in-2028-but-design-may-slip-to-2029/">TrendForce 2026-12-17：SpaceX reportedly taps Broadcom for AI chip</a></li>
+      <li><a href="https://investinglive.com/stocks/broadcom-s-unnamed-fifth-ai-customer-may-have-just-been-revealed-its-spacex/">investingLive：Broadcom's unnamed fifth AI customer may be SpaceX</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© <span id="y"></span> ongtsinging24</span>
+    <span><a href="./">回交易分類</a> · <a href="../">回首頁</a></span>
+  </footer>
+</div>
+
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+
+/* 各家速查：a=自主程度 hi/mid/lo；h=協助者標籤；t=train/infer/na；c=確定程度 ok/rep/rum */
+const CO = [
+  {zh:'Google', en:'TPU v7／v8', tk:'GOOGL', a:'mid', t:'train', h:['AVGO','MRVL','TW'], c:'rep', cl:'多家報導',
+   layer:'層 2＋層 3', help:'博通（訓練版）、聯發科（推論「e」版）；邁威爾洽談中',
+   note:'Google 定架構與前段，博通做後段並管理投片與封裝產能。報導稱 2026-04 與博通簽長約到 2031 年。Gemini 全系列在 TPU 上訓練。'},
+  {zh:'Amazon', en:'Trainium 3／3SR／4', tk:'AMZN', a:'hi', t:'train', h:['MRVL','TW'], c:'rep', cl:'多家報導',
+   layer:'層 2＋層 4', help:'邁威爾、世芯（只做後段）',
+   note:'主體設計由自家的 Annapurna 負責。Trainium 2 以邁威爾為主，Trainium 3 加入世芯。2026-12 推出 SRAM 版的 Trainium3SR，Trainium 4 預計 2027 下半年。'},
+  {zh:'Microsoft', en:'Maia 200／300', tk:'MSFT', a:'mid', t:'infer', h:['MRVL','TW'], c:'rum', cl:'業界推測',
+   layer:'層 3', help:'創意（投片與封裝管理）、邁威爾',
+   note:'官方定位就是推論加速器，訓練仍靠輝達。Maia 200 於 2026-01 發表，Maia 300（代號 Clea）預計 2027 年量產部署。Microsoft 從未點名夥伴。'},
+  {zh:'Meta', en:'MTIA 300／400／450／500', tk:'META', a:'mid', t:'infer', h:['AVGO'], c:'ok', cl:'官方確認',
+   layer:'層 3', help:'博通（設計、先進封裝、網路）',
+   note:'2026-04 官宣擴大合作，合約到 2029 年，首期承諾超過 1GW，新一代採 2 奈米。以推論為主；報導稱最高階訓練晶片專案（代號 Olympus）已停。'},
+  {zh:'OpenAI', en:'首代客製加速器', tk:'未上市', a:'lo', t:'infer', h:['AVGO'], c:'ok', cl:'官方確認',
+   layer:'層 3', help:'博通（晶片到機櫃、乙太網路一起包）',
+   note:'2025-10 官宣共同開發 10GW 客製加速器，台積電代工。首代主攻推論。原訂 2026 下半年開始部署、2029 年底完成，曾有報導稱延後。'},
+  {zh:'SpaceX', en:'開發中，尚無產品', tk:'SPCX', a:'lo', t:'na', h:['AVGO'], c:'rum', cl:'單一報導',
+   layer:'未定', help:'博通',
+   note:'Reuters 2026-12-16 引述知情人士，稱由台積電代工、不用自家的 Terafab。目標 2028 年中量產，設計可能拖到 2029 年。雙方未證實。'},
+  {zh:'Apple', en:'M 系列（對照組）', tk:'AAPL', a:'hi', t:'na', h:['none'], c:'ok', cl:'公開事實',
+   layer:'不適用（個人電腦處理器）', help:'無',
+   note:'前段到後段全部自己做，直接投片台積電。放在這裡當全自研的對照，不是 AI 加速器。'},
+];
+const TLAB = {train:'有訓練主場產品', infer:'只攻推論', na:'不適用'};
+const state = {h:'all', t:'all'};
+
+function render(){
+  const list = CO.filter(o => (state.h==='all' || o.h.includes(state.h)) && (state.t==='all' || o.t===state.t));
+  document.getElementById('grid').innerHTML = list.map(o =>
+    '<div class="co" data-a="' + o.a + '">' +
+      '<div class="zh">' + o.zh + '</div><div class="en">' + o.en + '</div>' +
+      '<div class="meta"><span class="tk">' + o.tk + '</span><span>' + TLAB[o.t] + '</span>' +
+        '<span class="c-' + o.c + '">' + o.cl + '</span></div>' +
+      '<dl><dt>光譜</dt><dd>' + o.layer + '</dd><dt>協助者</dt><dd>' + o.help + '</dd><dt>重點</dt><dd>' + o.note + '</dd></dl>' +
+    '</div>').join('');
+  document.getElementById('hn').textContent = list.length;
+  document.getElementById('empty').hidden = list.length > 0;
+}
+[['fh','h'],['ft','t']].forEach(([id,key]) => {
+  document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    state[key] = b.dataset.v;
+    b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    render();
+  });
+});
+render();
+
+/* 報價快照：[角色, 公司, 代號, 收盤, 前收] */
+const PX = [
+  ['自研方','Google','GOOGL',289.92,291.95],
+  ['自研方','Amazon','AMZN',272.83,269.89],
+  ['自研方','Microsoft','MSFT',458.91,461.20],
+  ['自研方','Meta','META',732.04,725.25],
+  ['自研方','SpaceX','SPCX',150.35,154.00],
+  ['自研方','Apple','AAPL',341.54,342.57],
+  ['協助者','博通','AVGO',388.94,397.81],
+  ['協助者','邁威爾','MRVL',161.53,173.79],
+  ['代工','台積電 ADR','TSM',347.09,358.21],
+].map(a => ({role:a[0], zh:a[1], tk:a[2], px:a[3], prev:a[4], pct:(a[3]/a[4]-1)*100}));
+const sign = v => (v >= 0 ? '+' : '') + v.toFixed(1);
+
+document.getElementById('pxtb').innerHTML = PX.map(o =>
+  '<tr><td>' + o.role + '</td><td>' + o.zh + '</td><td class="t">' + o.tk + '</td><td class="num">' + o.px.toFixed(2) +
+  '</td><td class="num">' + o.prev.toFixed(2) + '</td><td class="num ' + (o.pct >= 0 ? 'up' : 'dn') + '">' + sign(o.pct) + '%</td></tr>').join('');
+
+(function(){
+  const s = PX.slice().sort((a,b) => b.pct - a.pct);
+  const W = 640, rowH = 26, top = 8, left = 110, right = 50, H = top + s.length*rowH + 22;
+  const lo = -8, hi = 2, sx = v => left + (v-lo)/(hi-lo)*(W-left-right);
+  let g = '';
+  for(let t=lo; t<=hi; t+=2){
+    g += '<line class="' + (t===0 ? 'zero' : 'grid') + '" x1="' + sx(t) + '" y1="' + top + '" x2="' + sx(t) + '" y2="' + (H-20) + '"/>' +
+         '<text class="mono" x="' + sx(t) + '" y="' + (H-6) + '" text-anchor="middle" style="fill:var(--muted)">' + t + '%</text>';
+  }
+  s.forEach((o,i) => {
+    const y = top + i*rowH, x0 = sx(0), x1 = sx(o.pct), up = o.pct >= 0;
+    g += '<text x="' + (left-8) + '" y="' + (y+17) + '" text-anchor="end">' + o.zh + '</text>' +
+         '<rect class="bar ' + (up ? 'up' : 'dn') + '" x="' + Math.min(x0,x1) + '" y="' + (y+5) + '" width="' + Math.abs(x1-x0) + '" height="16"/>' +
+         '<text class="mono" x="' + (up ? x1+6 : x1-6) + '" y="' + (y+17) + '" text-anchor="' + (up ? 'start' : 'end') + '">' + sign(o.pct) + '</text>';
+  });
+  const svg = document.getElementById('pxbar');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.innerHTML = g;
+})();
+</script>
+</body>
+</html>
