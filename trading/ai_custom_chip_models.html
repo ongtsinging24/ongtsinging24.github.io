@@ -154,6 +154,7 @@
     <li><a href="#modes">三種模式</a></li>
     <li><a href="#layers">五層光譜</a></li>
     <li><a href="#cos">各家速查</a></li>
+    <li><a href="#jalapeno">Jalapeño 進度</a></li>
     <li><a href="#axis">自主程度</a></li>
     <li><a href="#notes">投資含義</a></li>
     <li><a href="#px">報價快照</a></li>
@@ -182,13 +183,8 @@
       <dt>MTIA</dt><dd>Meta Training and Inference Accelerator，Meta 的自研加速器</dd>
       <dt>COT</dt><dd>Customer-Owned Tooling，客戶自己做完前後段設計，直接向晶圓廠投片</dd>
       <dt>前段／後段</dt><dd>前段是架構與邏輯設計；後段是實體佈局繞線到投片（tape-out）</dd>
-      <dt>RTL</dt><dd>Register-Transfer Level，用 Verilog 這類語言描述電路行為的程式碼</dd>
-      <dt>網表</dt><dd>gate-level netlist，邏輯閘的連接表，前段交給後段的產出</dd>
-      <dt>DFT</dt><dd>Design for Test，插入掃描鏈等電路，讓量產時能測出製造瑕疵</dd>
-      <dt>STA</dt><dd>Static Timing Analysis，靜態時序分析，確認訊號趕得上時脈</dd>
-      <dt>CTS</dt><dd>Clock Tree Synthesis，建立時脈分配網路</dd>
-      <dt>DRC / LVS</dt><dd>Design Rule Check／Layout Versus Schematic，佈局是否合乎製程規則／是否與網表一致</dd>
-      <dt>GDSII</dt><dd>交給晶圓廠製作光罩的佈局檔格式</dd>
+      <dt>A0 / B0</dt><dd>晶片的步進版本：A0 是首版矽，B0 是修訂版</dd>
+      <dt>GW</dt><dd>Gigawatt，十億瓦，用來描述資料中心的電力規模</dd>
       <dt>SerDes</dt><dd>Serializer/Deserializer，高速傳輸介面的矽智財</dd>
       <dt>CoWoS</dt><dd>Chip-on-Wafer-on-Substrate，台積電的先進封裝</dd>
       <dt>HBM</dt><dd>High Bandwidth Memory，高頻寬記憶體</dd>
@@ -220,33 +216,7 @@
     <div class="callout">
       <p><strong>Apple 沒有博通這類角色。</strong>Apple 自 A4 起累積完整的晶片團隊，M 系列前後段都自己做。博通賣給 Apple 的是 Wi-Fi／藍牙與射頻零件，而且 Apple 正逐步自研替換。唯一的例外是 2024 年底報導的 AI 伺服器晶片（代號 Baltra），據稱找博通合作網路技術，但那不是 M 系列。</p>
     </div>
-    <h3>前段與後段各做什麼</h3>
-    <p>分界點是<strong>網表</strong>：前段把「要做什麼」變成一張邏輯閘連接表，後段把這張表變成晶圓廠能製造的幾何圖形。</p>
-    <div class="tbl">
-      <table>
-        <thead><tr><th>階段</th><th>步驟</th><th>做什麼</th></tr></thead>
-        <tbody>
-          <tr><td rowspan="6"><strong>前段</strong><br><span class="mut">規格到網表</span></td><td>規格與架構</td><td>定功能、效能、功耗、面積目標；切模組、定資料路徑與記憶體配置</td></tr>
-          <tr><td>RTL 編寫</td><td>把各模組寫成可合成的程式碼</td></tr>
-          <tr><td>功能驗證</td><td>跑模擬確認 RTL 行為符合規格，通常是前段最耗人力的一步</td></tr>
-          <tr><td>邏輯合成</td><td>工具把 RTL 轉成製程元件庫裡的標準邏輯閘，同時依時序、面積、功耗最佳化</td></tr>
-          <tr><td>DFT 插入</td><td>加入掃描鏈與記憶體自測電路</td></tr>
-          <tr><td>合成後檢查</td><td>初步 STA；確認網表與 RTL 邏輯等價</td></tr>
-          <tr><td rowspan="7"><strong>後段</strong><br><span class="mut">網表到投片</span></td><td>平面與電源規劃</td><td>定晶片尺寸、大型區塊與接腳位置，鋪設電源網路</td></tr>
-          <tr><td>佈局</td><td>把數百萬到數十億個標準元件擺上晶片，兼顧時序與繞線擁擠度</td></tr>
-          <tr><td>CTS</td><td>讓時脈到達各暫存器的時間差盡量小</td></tr>
-          <tr><td>繞線</td><td>用多層金屬把所有元件實際連起來</td></tr>
-          <tr><td>簽核</td><td>萃取導線的電阻電容後重跑 STA，並檢查電源壓降、電遷移、訊號串擾</td></tr>
-          <tr><td>實體驗證</td><td>DRC 與 LVS；違規用小幅修改修掉再重跑</td></tr>
-          <tr><td>投片</td><td>全部通過後輸出 GDSII 交給晶圓廠</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <ul class="pts">
-      <li><strong>前段相對獨立於製程，後段高度綁定製程。</strong>先進製程的設計規則極多，後段需要大量與晶圓廠磨合的經驗，這是設計服務商的價值所在。</li>
-      <li><strong>改錯成本差很多。</strong>前段改 RTL 重跑即可；投片後才發現錯要重開光罩。</li>
-      <li><strong>不是單向流水線。</strong>後段時序收不起來時常要回前段改 RTL 或架構，來回數輪才收斂。</li>
-    </ul>
+    <p>前段把規格變成邏輯閘連接表，後段把它變成晶圓廠能製造的佈局。後段高度綁定製程，需要大量與晶圓廠磨合的經驗，這是設計服務商的價值所在。13 個步驟的完整流程見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉。</p>
   </section>
 
   <section id="layers">
@@ -280,7 +250,7 @@
         <text x="418" y="118">Google TPU「e」版</text>
         <text x="418" y="140">Microsoft Maia 200／300</text>
         <text x="418" y="162">Meta MTIA</text>
-        <text x="418" y="184">OpenAI 首代</text>
+        <text x="418" y="184">OpenAI Jalapeño</text>
         <text class="half" x="418" y="222">可以，但不是為此設計</text>
 
         <rect class="box" x="604" y="20" width="184" height="220"/><rect class="l4" x="604" y="20" width="184" height="5"/>
@@ -370,6 +340,30 @@
     <p class="hits">符合 <b id="hn">0</b> 家</p>
     <div class="cos" id="grid"></div>
     <p class="empty" id="empty" hidden>沒有符合條件的公司。</p>
+
+    <h3 id="jalapeno">OpenAI Jalapeño 做到哪了（2026-12-26 查核）</h3>
+    <p><strong>晶片已經做出來，也開始出貨，但還沒到大量部署。</strong>沒有查到官方來源確認它已在資料中心正式上線。照目前說法，放量要看 2027 下半年到 2028 上半年。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>時間</th><th>進度</th><th>依據</th></tr></thead>
+        <tbody>
+          <tr><td class="t">2025-11</td><td>投片（tape-out）</td><td>SemiAnalysis</td></tr>
+          <tr><td class="t">2026-06-24</td><td>正式發表；工程樣品已在實驗室以目標頻率與功耗跑模型</td><td>OpenAI 官方</td></tr>
+          <tr><td class="t">2026-08</td><td>公布效能數據；修訂版 B0 已在晶圓廠，每瓦效能比 A0 高約 25%</td><td>SemiAnalysis</td></tr>
+          <tr><td class="t">2026-09-02</td><td>博通執行長 Hock Tan：會計第三季已出貨，第四季會繼續；第二代接近投片，第三代開發中</td><td>博通法說會</td></tr>
+          <tr><td class="t">2026-12-09</td><td>法說會沒有提到 Jalapeño，也沒有更新 OpenAI 的部署規模</td><td>博通法說會</td></tr>
+          <tr><td class="t">2026 年底</td><td>初始部署目標；Tan 在 6 月形容為小規模原型開發</td><td>目標，未見達成確認</td></tr>
+          <tr><td class="t">2027</td><td>計畫部署 1.3 GW；產出多集中在年底</td><td>Tan 9 月；SemiAnalysis 8 月</td></tr>
+          <tr><td class="t">2028</td><td>超過 5 GW，含後繼晶片；上半年全速放量</td><td>Tan 9 月；Tan 6 月</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="pts">
+      <li><strong>規格：</strong>運算晶粒用台積電 N3P，I/O 小晶片用 N3E；每個封裝配六顆 HBM4，共 216 GiB、15.4 TB/s；額定功耗 700W。製程節點出自 SemiAnalysis；HBM4 據報由三星供應，未獲證實。</li>
+      <li><strong>分工：</strong>OpenAI 定義架構，博通負責矽實作與網路，Celestica 負責電路板與機櫃整合，台積電製造。</li>
+      <li><strong>「贏過輝達」要看對手是誰。</strong>每千瓦吞吐量 1.5 到 1.9 倍，比的是 GB200／GB300（Blackwell），不是新一代 Vera Rubin。數據由 OpenAI 提供，SemiAnalysis 只在現場驗過一部分。</li>
+      <li><strong>「多數晶片從首版矽直接進量產」不等於已大量出貨。</strong>這是 2026-12-10 的二手報導，沒有找到博通原文；就算屬實，也只代表 A0 不必改版。</li>
+    </ul>
   </section>
 
   <section id="axis">
@@ -418,7 +412,7 @@
     <ol class="pts">
       <li><strong>有全能型產品的只有 Google 與 Amazon。</strong>兩家都有長年的自有晶片團隊，也都有大型外部客戶（Anthropic）幫忙攤銷。Microsoft 與 Meta 的訓練仍靠輝達。</li>
       <li><strong>博通在 Google 這條線的議價力在下降。</strong>供應商從一家變成三到四家，量大的低成本推論版被聯發科切走。不過報導稱雙方 2026 年 4 月簽了到 2031 年的長約，最難的訓練版仍在博通手上。</li>
-      <li><strong>博通在 OpenAI、Meta、SpaceX 這條線綁得深，風險在客戶端。</strong>客戶的融資與執行進度會直接落在博通的出貨上。</li>
+      <li><strong>博通在 OpenAI、Meta、SpaceX 這條線綁得深，風險在客戶端。</strong>客戶的融資與執行進度會直接落在博通的出貨上。博通對兩家客戶的融資曝險在 2026-11-01 為 15 億美元，預計 2027 會計年度底約 500 億美元；法說會只點名 Anthropic，另一家是誰沒有公布。</li>
       <li><strong>Apple 模式是設計服務商的長期終局風險。</strong>客戶團隊成熟後會把後段收回自己做。引入第二、第三供應商是往這個方向走的第一步。</li>
       <li><strong>邁威爾的位置最尷尬。</strong>在 Amazon 被世芯分食，在 Microsoft 的角色未獲確認，在 Google 還在洽談，三條線都不是主供應商。</li>
     </ol>
@@ -445,17 +439,25 @@
       <p>各家的設計服務夥伴大多沒有官方名單。除了 Meta 與 OpenAI 是雙方官宣之外，其餘都來自媒體與分析師報導，而且互相矛盾的地方不少，引用前請再核對最新公告。</p>
     </div>
     <ul class="pts">
-      <li>整理時點：2026-12-23。報價來源 yfinance，抓取時間 2026-12-23 15:43 至 16:01（台北時間），為 12-22 收盤價。</li>
+      <li>整理時點：2026-12-23；OpenAI Jalapeño 進度於 2026-12-26 更新。報價來源 yfinance，抓取時間 2026-12-23 15:43 至 16:01（台北時間），為 12-22 收盤價。</li>
       <li>Google TPU v8／v9 的供應商份額，各來源說法不一，分配尚未定案；聯發科從未官方確認這筆業務。</li>
       <li>Microsoft 從未點名 Maia 的夥伴。創意是業界普遍推測，邁威爾有多家報導，但也有券商報告認為邁威爾只供應網路晶片。</li>
       <li>SpaceX 的晶片計畫只有 Reuters 2026-12-16 一則報導，雙方未證實；有追蹤來源稱 Musk 已否認，但找不到第二個來源佐證。</li>
-      <li>OpenAI 晶片原訂 2026 下半年開始部署，整理時沒有查到實際出貨狀態。</li>
+      <li>Jalapeño 的出貨與 GW 數字來自博通 2026-09-02 法說會逐字稿（後段未能讀到原文）；SemiAnalysis 為付費文，未讀全。博通的會計年度約在 11 月初結束，與日曆年不同。</li>
       <li>Tesla 的 AI5／AI6 是車用與機器人晶片，由 Tesla 自己設計、AI6 交三星代工，與 SpaceX 的計畫是兩條線，本頁未納入。</li>
       <li>本頁只整理產業結構，不構成任何買賣建議。</li>
     </ul>
     <h3>來源</h3>
     <ul class="src">
       <li><a href="https://openai.com/index/openai-and-broadcom-announce-strategic-collaboration/">OpenAI：OpenAI and Broadcom announce strategic collaboration</a></li>
+      <li><a href="https://openai.com/index/openai-broadcom-jalapeno-inference-chip/">OpenAI 2026-06-24：Jalapeño inference chip</a></li>
+      <li><a href="https://www.cnbc.com/2026/06/24/openai-and-broadcom-reveal-jalapeno-first-ai-chip-in-partnership.html">CNBC 2026-06-24：OpenAI and Broadcom reveal Jalapeño</a></li>
+      <li><a href="https://newsletter.semianalysis.com/p/openai-jalapeno-better-than-nvidia">SemiAnalysis 2026-08-25：OpenAI Jalapeño</a></li>
+      <li><a href="https://www.trendforce.com/news/2026/08/26/news-openai-debuts-jalapeno-ai-inference-chip-with-samsung-reportedly-supplying-hbm4/">TrendForce 2026-08-26：OpenAI debuts Jalapeño</a></li>
+      <li><a href="https://www.datacenterdynamics.com/en/news/openai-details-jalape%C3%B1o-ai-chip-with-700w-tdp/">Data Center Dynamics：OpenAI details Jalapeño AI chip with 700W TDP</a></li>
+      <li><a href="https://www.fool.com/earnings/call-transcripts/2026/09/09/broadcom-avgo-q3-2026-earnings-call-transcript/">Broadcom 2026 會計第三季法說會逐字稿（2026-09-02）</a></li>
+      <li><a href="https://www.fool.com/earnings/call-transcripts/2026/12/10/broadcom-avgo-q4-2026-earnings-call-transcript/">Broadcom 2026 會計第四季法說會逐字稿（2026-12-09）</a></li>
+      <li><a href="https://www.tokenpost.com/news/technology/72954">TokenPost 2026-12-10：Broadcom says AI tools move most Jalapeño chips to production</a></li>
       <li><a href="https://www.theregister.com/2025/10/13/openai_broadcom_deal/">The Register：Broadcom–OpenAI 10 GW custom chip deal</a></li>
       <li><a href="https://www.tomshardware.com/tech-industry/semiconductors/open-ai-building-its-own-chip-still-dependent-on-nvidia">Tom's Hardware：OpenAI building its own chip, still dependent on Nvidia</a></li>
       <li><a href="https://www.trendforce.com/news/2026/08/20/news-marvell-amd-reportedly-shake-up-google-tpu-race-putting-broadcom-mediatek-under-pressure/">TrendForce 2026-08-20：Marvell, AMD reportedly shake up Google TPU race</a></li>
@@ -499,9 +501,9 @@ const CO = [
   {zh:'Meta', en:'MTIA 300／400／450／500', tk:'META', a:'mid', t:'infer', h:['AVGO'], c:'ok', cl:'官方確認',
    layer:'層 3', help:'博通（設計、先進封裝、網路）',
    note:'2026-04 官宣擴大合作，合約到 2029 年，首期承諾超過 1GW，新一代採 2 奈米。以推論為主；報導稱最高階訓練晶片專案（代號 Olympus）已停。'},
-  {zh:'OpenAI', en:'首代客製加速器', tk:'未上市', a:'lo', t:'infer', h:['AVGO'], c:'ok', cl:'官方確認',
+  {zh:'OpenAI', en:'Jalapeño（首代）', tk:'未上市', a:'lo', t:'infer', h:['AVGO'], c:'ok', cl:'官方確認',
    layer:'層 3', help:'博通（晶片到機櫃、乙太網路一起包）',
-   note:'2025-10 官宣共同開發 10GW 客製加速器，台積電代工。首代主攻推論。原訂 2026 下半年開始部署、2029 年底完成，曾有報導稱延後。'},
+   note:'2025-10 官宣共同開發 10GW 客製加速器，台積電代工。首代 Jalapeño 主攻推論，2026-06 發表，博通稱 2026 會計第三季已出貨；計畫 2027 年部署 1.3GW、2028 年超過 5GW。尚未查到正式上線的確認，詳見下方進度表。'},
   {zh:'SpaceX', en:'開發中，尚無產品', tk:'SPCX', a:'lo', t:'na', h:['AVGO'], c:'rum', cl:'單一報導',
    layer:'未定', help:'博通',
    note:'Reuters 2026-12-16 引述知情人士，稱由台積電代工、不用自家的 Terafab。目標 2028 年中量產，設計可能拖到 2029 年。雙方未證實。'},

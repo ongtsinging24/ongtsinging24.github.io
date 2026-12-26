@@ -14,6 +14,7 @@
 | `tsmc_supplier_map.html` | 台積電供應商地圖：材料／前段設備／測試／先進封裝／廠務五層共 43 家一階＋1 家二階（華展電機，代理 ORC 的載板曝光設備）（中英名、代號、總部、簡介），地區・環節（含二階）・關鍵字篩選（含只看日商），附 SVG 供應鏈圖與日商 2026-11-30 報價快照（頁內 `CO`、`JP` 陣列） | 內嵌 `<style>`，沿用 option 講義 token（含深色模式） |
 | `market_hours_tpe.html` | 全球交易時段台北時間對照：MNQ、美股選擇權（含 SPX GTH/curb、0DTE 例外）、美股正股（盤前/盤後/夜盤）、日台韓、歐盤；冬令／夏令／美夏歐冬錯位三態，24h 互動時間軸＋即時開盤狀態，2026–2028 切換日 | 內嵌 `<style>`，沿用 option 講義 token（含深色模式） |
 | `ai_custom_chip_models.html` | 自研 AI 晶片的三種模式：全自研／自做架構＋設計服務／共同開發；AI 加速器五層光譜 SVG、七家公司（Google、Amazon、Microsoft、Meta、OpenAI、SpaceX、Apple 對照）速查卡（協助者・用途篩選、確定程度標籤）、自主程度軸、2026-12-22 收盤報價快照（頁內 `CO`、`PX` 陣列） | 內嵌 `<style>`，沿用 option 講義 token（含深色模式） |
+| `semiconductor_design_intro.html` | 半導體設計概論：前段六步（規格到網表）、後段七步（網表到投片）流程 SVG 與步驟表、前後段對照、三種自研模式各外包哪一段；由 `ai_custom_chip_models.html` 的前後段一節抽出 | 內嵌 `<style>`，沿用 option 講義 token（含深色模式） |
 | `blue_yellow_ladder_lesson.html` | 藍黃梯子講義：藍梯／黃梯兩條 EMA 通道的排列判讀、買點、賣點與止損；QQQ 2026-06-22～12-23 互動圖（頁內 `D` 陣列）、半年逐筆復盤、2000 年至今規則檢驗、與 200 日均線等類似策略比較、可信度限制 | 內嵌 `<style>`，沿用 option 講義 token（含深色模式） |
 
 ## 注意

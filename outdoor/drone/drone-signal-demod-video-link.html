@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>無人機訊號篇：控制、調變與解調、圖傳</title>
-<meta name="description" content="無人機的無線訊號怎麼運作：控制上行與圖傳下行的差別、DJI O4+ 和 Wi-Fi 的不同、OFDM 調變與解調步驟、圖傳延遲與壓縮，以及 ELRS、類比圖傳等非 DJI 系統用什麼協議。附可調距離的星座圖，和斷訊時的處理。">
+<title>無人機訊號篇：控制與圖傳</title>
+<meta name="description" content="無人機的控制訊號與圖傳怎麼運作：上行與下行的差別、DJI O4+ 和 Wi-Fi 的不同、圖傳延遲、實際距離與斷訊處理，以及 ELRS、類比圖傳等非 DJI 系統用什麼協議，和軍用、民用機的航程差異。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -117,38 +117,23 @@ button:hover{background:var(--accent-soft)} button:focus-visible,input:focus-vis
   .facts{grid-template-columns:1fr 1fr}
 }
 
-.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
-.lab .ctl{display:grid;gap:14px;font-size:14.5px}
-.lab .ctl label{display:grid;gap:2px}
-.lab .ctl label span{display:flex;justify-content:space-between}
-.lab .ctl b{font-family:var(--mono)}
-.lab input[type=range]{width:100%;accent-color:var(--accent)}
-.lab .seg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.lab .seg em{font-style:normal;min-width:4.5em}
-.lab button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
-.lab .out{width:100%;margin-top:4px}
-.lab .out td:last-child{text-align:right;font-family:var(--mono);white-space:nowrap}
-#iq .g,#cn .g{fill:var(--accent);fill-opacity:.6} #iq .e{fill:var(--bad)} #iq .ax,#cn .ax{stroke:var(--rule)} #iq .th{stroke:var(--muted);stroke-dasharray:4 4}
-#iq .id,#cn .id{fill:none;stroke:var(--ink);stroke-width:1.5}
-#say{margin:14px 0 0;font-weight:500;min-height:3.5em}
 svg .up{stroke:var(--warn);stroke-width:3;fill:none} svg .fu{fill:var(--warn)} svg .fa{fill:var(--accent)}
-@media (max-width:860px){.lab{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <nav class="crumb" aria-label="麵包屑"><a href="../../">筆記與教學</a><span class="sep">/</span><a href="../">戶外</a><span class="sep">/</span>無人機訊號篇</nav>
-<nav class="toc" aria-label="目錄"><p>目錄</p><ol><li><a href="#abbr">縮寫說明</a></li><li><a href="#s1">1. 先看結論</a></li><li><a href="#s2">2. 控制與圖傳：兩條方向相反的鏈路</a></li><li><a href="#s3">3. 調變：發射端怎麼把資料放上電波</a></li><li><a href="#s4">4. 解調：接收端怎麼還原</a></li><li><a href="#s5">5. 動手試：距離怎麼弄壞訊號</a></li><li><a href="#s6">6. 圖傳：從鏡頭到眼鏡</a></li><li><a href="#s7">7. Avata 360 的規格與實際距離</a></li><li><a href="#s8">8. 訊號變差時怎麼辦</a></li><li><a href="#s9">9. 非 DJI 無人機用什麼協議</a></li><li><a href="#s10">10. 大家為什麼說 DJI 好用</a></li><li><a href="#s11">11. 軍用和民用的航程為什麼差那麼多</a></li><li><a href="#s12">12. 哪些確定，哪些不確定</a></li><li><a href="#s13">13. 資料來源</a></li></ol></nav>
+<nav class="toc" aria-label="目錄"><p>目錄</p><ol><li><a href="#abbr">縮寫說明</a></li><li><a href="#s1">1. 先看結論</a></li><li><a href="#s2">2. 控制與圖傳：兩條方向相反的鏈路</a></li><li><a href="#s3">3. 調變與解調：和飛行有關的重點</a></li><li><a href="#s4">4. 圖傳：從鏡頭到眼鏡</a></li><li><a href="#s5">5. Avata 360 的規格與實際距離</a></li><li><a href="#s6">6. 訊號變差時怎麼辦</a></li><li><a href="#s7">7. 非 DJI 無人機用什麼協議</a></li><li><a href="#s8">8. 大家為什麼說 DJI 好用</a></li><li><a href="#s9">9. 軍用和民用的航程為什麼差那麼多</a></li><li><a href="#s10">10. 哪些確定，哪些不確定</a></li><li><a href="#s11">11. 資料來源</a></li></ol></nav>
 <main>
-<h1>無人機訊號篇：控制、調變與解調、圖傳</h1>
-<p class="lede">畫面為什麼會卡、為什麼飛到樹後面就變差，電波又怎麼變回影像。以 DJI Avata 360 為主，第 9 節整理其他系統；操作方法見 <a href="avata-360-beginner-guide.html">Avata 360 新手操作</a>。</p>
+<h1>無人機訊號篇：控制與圖傳</h1>
+<p class="lede">畫面為什麼會卡、為什麼飛到樹後面就變差，斷訊時又該怎麼辦。以 DJI Avata 360 為主，第 7 節整理其他系統；操作方法見 <a href="avata-360-beginner-guide.html">Avata 360 新手操作</a>。</p>
 <section id="abbr">
 <h2><span class="n">0</span>縮寫說明</h2>
-<dl class="abbr"><dt>上行／下行</dt><dd>上行是遙控端到飛機，下行是飛機到遙控端</dd><dt>圖傳</dt><dd>影像傳輸，把鏡頭畫面即時送到眼鏡或螢幕</dd><dt>O4+</dt><dd>DJI 目前的無線傳輸系統，前身叫 OcuSync</dd><dt>OFDM</dt><dd>Orthogonal Frequency-Division Multiplexing，正交分頻多工</dd><dt>QPSK／QAM</dt><dd>Quadrature Phase Shift Keying／Quadrature Amplitude Modulation，用相位或振幅代表位元的調變方式</dd><dt>CP</dt><dd>Cyclic Prefix，循環前綴，符號前面的保護段</dd><dt>FFT</dt><dd>Fast Fourier Transform，快速傅立葉轉換，把波形拆成各個頻率</dd><dt>IFFT</dt><dd>Inverse Fast Fourier Transform，反向快速傅立葉轉換，把各頻率合成波形</dd><dt>ZC</dt><dd>Zadoff-Chu 序列，收發兩端都知道的同步訊號</dd><dt>CRC</dt><dd>Cyclic Redundancy Check，循環冗餘檢查碼</dd><dt>SNR</dt><dd>Signal-to-Noise Ratio，訊號雜訊比</dd><dt>EIRP</dt><dd>Equivalent Isotropically Radiated Power，等效全向輻射功率</dd><dt>dBm</dt><dd>功率單位；每多 3 dB，功率約加倍</dd><dt>GFSK</dt><dd>Gaussian Frequency-Shift Keying，高斯頻移鍵控</dd><dt>ELRS</dt><dd>ExpressLRS，開源的遙控訊號系統</dd><dt>LoRa</dt><dd>Long Range，速度慢、距離遠的展頻調變</dd><dt>FLRC</dt><dd>Fast Long Range Communication，比 LoRa 快、距離較短的調變</dd><dt>FM／FSK</dt><dd>Frequency Modulation／Frequency-Shift Keying，調頻／頻移鍵控，用頻率變化帶訊號</dd><dt>PA</dt><dd>Power Amplifier，功率放大器</dd><dt>PAPR</dt><dd>Peak-to-Average Power Ratio，峰均功率比</dd><dt>EVM</dt><dd>Error Vector Magnitude，誤差向量幅度，星座點偏離理想位置的程度</dd><dt>FCC／CE／SRRC</dt><dd>美國／歐盟／中國的無線電規範</dd></dl>
+<dl class="abbr"><dt>上行／下行</dt><dd>上行是遙控端到飛機，下行是飛機到遙控端</dd><dt>圖傳</dt><dd>影像傳輸，把鏡頭畫面即時送到眼鏡或螢幕</dd><dt>O4+</dt><dd>DJI 目前的無線傳輸系統，前身叫 OcuSync</dd><dt>OFDM</dt><dd>Orthogonal Frequency-Division Multiplexing，正交分頻多工</dd><dt>QPSK</dt><dd>Quadrature Phase Shift Keying，用四種相位代表位元的調變方式</dd><dt>GFSK</dt><dd>Gaussian Frequency-Shift Keying，高斯頻移鍵控</dd><dt>ELRS</dt><dd>ExpressLRS，開源的遙控訊號系統</dd><dt>LoRa</dt><dd>Long Range，速度慢、距離遠的展頻調變</dd><dt>FLRC</dt><dd>Fast Long Range Communication，比 LoRa 快、距離較短的調變</dd><dt>EIRP</dt><dd>Equivalent Isotropically Radiated Power，等效全向輻射功率</dd><dt>dBm</dt><dd>功率單位；每多 3 dB，功率約加倍</dd><dt>FCC／CE／SRRC</dt><dd>美國／歐盟／中國的無線電規範</dd></dl>
 </section>
 <section id="s1">
 <h2><span class="n">1</span>先看結論</h2>
-<ul><li><strong>兩個方向，兩種需求。</strong>控制訊號從你手上到飛機，資料很少；圖傳從飛機回到你眼前，資料很多。</li><li><strong>畫面卡住不等於失控。</strong>圖傳要的訊號品質比較高，通常會先變差。但這是該往回飛的警訊。</li><li><strong>DJI 用的不是 Wi-Fi。</strong>O4+ 是自家專有協定；<a href="#s9">其他無人機</a>則沒有統一標準，控制和圖傳常是兩套系統。</li><li><strong>遮擋比距離更傷。</strong>官方數字：無遮擋的遠郊約 10–20 km，被建築物擋住只剩約 0–0.7 km。</li><li><strong>調變把 0 和 1 放上電波，解調再把它讀回來。</strong>訊號越弱，點越散，判錯越多。<a href="#s5">可以自己調調看</a>。</li></ul>
+<ul><li><strong>兩個方向，兩種需求。</strong>控制訊號從你手上到飛機，資料很少；圖傳從飛機回到你眼前，資料很多。</li><li><strong>畫面卡住不等於失控。</strong>圖傳要的訊號品質比較高，通常會先變差。但這是該往回飛的警訊。</li><li><strong>DJI 用的不是 Wi-Fi。</strong>O4+ 是自家專有協定；<a href="#s7">其他無人機</a>則沒有統一標準，控制和圖傳常是兩套系統。</li><li><strong>遮擋比距離更傷。</strong>官方數字：無遮擋的遠郊約 10–20 km，被建築物擋住只剩約 0–0.7 km。</li><li><strong>訊號越弱，接收端越容易讀錯，</strong>畫面就會變差。原理見<a href="../../Microwave_Theory/modulation-demodulation-ofdm.html">通訊基礎</a>。</li></ul>
 </section>
 <section id="s2">
 <h2><span class="n">2</span>控制與圖傳：兩條方向相反的鏈路</h2>
@@ -156,159 +141,42 @@ svg .up{stroke:var(--warn);stroke-width:3;fill:none} svg .fu{fill:var(--warn)} s
 <h3>用的是 802.11（Wi-Fi）嗎？</h3><p><strong>不是。</strong>Avata 360 的上行和下行都走 DJI 專有的 O4+，一般 Wi-Fi 裝置連不上。</p><div class="scroll"><table><thead><tr><th></th><th>802.11（Wi-Fi）</th><th>OcuSync／O4+</th></tr></thead><tbody><tr><td>標準</td><td>IEEE 公開標準</td><td>DJI 專有，未公開</td></tr><tr><td>頻段</td><td>2.4／5 GHz</td><td>也是 2.4／5 GHz，所以會互相干擾</td></tr><tr><td>波形</td><td>OFDM（a/g 以後）</td><td>也是 OFDM，參數較像 LTE</td></tr><tr><td>子載波間隔</td><td>312.5 kHz；802.11ax 為 78.125 kHz</td><td>15 kHz（DroneID 實測，O4+ 未確認）</td></tr><tr><td>使用頻道</td><td>先聽再送，和別人輪流</td><td>上行跳頻；下行用固定寬度的頻道</td></tr><tr><td>重傳</td><td>沒收到確認就重送，延遲會跳動</td><td>未公開</td></tr></tbody></table></div><p>Avata 360 上真正用到 802.11 的是 QuickTransfer，也就是把素材快速傳到手機。Goggles 3 也用 Wi-Fi 把眼鏡畫面分享到手機。更早期的 DJI 機型用過改良版 Wi-Fi，後來才換成 OcuSync。</p><p>Goggles 3 的規格另外列了一組 2.4 GHz 的 GFSK 無線電，和圖傳、Wi-Fi、藍牙分開。穿越搖桿可能就是用它連到眼鏡，但官方沒有明說。</p>
 </section>
 <section id="s3">
-<h2><span class="n">3</span>調變：發射端怎麼把資料放上電波</h2>
-<p><strong>調變</strong>是讓電波跟著資料改變，<strong>解調</strong>是從電波把資料讀回來，兩者互為反向。電波能改的有三樣：<strong>強弱（振幅）、相位、頻率</strong>。</p>
-<h3>第一步：位元變成星座點</h3><p>把振幅和相位畫成平面，每個約定好的位置代表一組位元，這張圖就叫<strong>星座圖</strong>。離中心多遠是振幅，角度是相位。下面用 QPSK 示範，每 2 個位元決定一個相位。按位元可以切換 0 和 1：</p>
-<figure><div id="bits" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px" role="group" aria-label="要傳送的 8 個位元"></div>
-<svg id="wav" viewBox="0 0 900 250" role="img" aria-label="左邊是 QPSK 星座圖，右邊是四個符號對應的電波波形"></svg>
-<figcaption>左邊圈內的數字，是第幾個符號落在這個點。右邊每一格是一個符號，形狀相同，只有起始相位不同；相鄰兩格相位不同時，交界處會轉折。每格畫 2 個週期，只是示意，實際上一個符號包含的週期多很多。</figcaption></figure>
-<p>相鄰的點只差 1 個位元，這種排法叫 <strong>Gray 編碼</strong>。雜訊把點推到隔壁格時，只會錯 1 個位元，比較好修正。</p>
-<h3>一次帶更多位元</h3><div class="scroll"><table><thead><tr><th>調變</th><th class="num">星座點數</th><th class="num">每符號位元</th><th class="num">600 個子載波的原始速率</th><th>特性</th></tr></thead><tbody><tr><td>QPSK</td><td class="num">4</td><td class="num">2</td><td class="num">16.8 Mbps</td><td>點離得遠，最耐雜訊</td></tr><tr><td>16QAM</td><td class="num">16</td><td class="num">4</td><td class="num">33.6 Mbps</td><td>折衷</td></tr><tr><td>64QAM</td><td class="num">64</td><td class="num">6</td><td class="num">50.5 Mbps</td><td>點很密，需要很乾淨的訊號</td></tr></tbody></table></div><p class="cap">速率以第 4 節的 DroneID 參數試算：600 個子載波、每個符號約 71.4 µs（含 CP），假設連續發送，未扣糾錯碼。DroneID 本身只用 QPSK，而且是間歇發送；16QAM、64QAM 兩列只是示範倍數關係，不是 O4+ 的規格。</p>
-<p>系統會隨訊號品質換檔：訊號好用密的，訊號差退回 QPSK。這叫<strong>適應性調變</strong>，Wi-Fi 和手機網路都這樣做。各檔能撐多遠，可以在<a href="#s5">第 5 節</a>試。</p>
-<h3>第二步：很多子載波一起送（OFDM）</h3><p>OFDM 把一條寬頻道切成許多窄的<strong>子載波</strong>，每個子載波各放一個星座點，再用 <strong>IFFT</strong> 一次合成一段波形送出。</p><ul><li><strong>抗反射：</strong>每個符號拉得比較長，再加上 CP 保護段，反射波不容易蓋到下一個符號。</li><li><strong>抗局部干擾：</strong>壞掉幾個子載波，還能靠糾錯碼補回來。</li><li><strong>代價是峰值高：</strong>許多子載波剛好同相時，瞬間功率會衝得很高。功率放大器要預留餘裕，否則波形失真，星座點會變散，還會干擾鄰近頻道。<a href="#papr">下面有詳細說明</a>。</li></ul>
-<h3 id="papr">深入：峰值為什麼是問題</h3><p>一句話：<strong>平均功率不高，但偶爾冒出很高的尖峰。放大器得為尖峰留空間，平常只能用到一小部分能力。</strong></p>
-<p><strong>峰值從哪來。</strong>每個子載波都是一個正弦波，相位由資料決定，等同隨機。多數時候互相抵消一部分，偶爾很多個同時到頂，就疊出尖峰。峰值和平均的比值叫 <strong>PAPR</strong>。</p><div class="scroll"><table><thead><tr><th>600 個子載波的情況</th><th class="num">峰值比平均高</th></tr></thead><tbody><tr><td>全部同相（理論極限，幾乎不會發生）</td><td class="num">27.8 dB</td></tr><tr><td>一般符號（九成落在這裡）</td><td class="num">約 8–10 dB</td></tr><tr><td>每 1,000 個符號約出現 1 次</td><td class="num">約 11–12 dB</td></tr></tbody></table></div><p>尖峰很短：瞬間功率超過平均 8 dB 的時間只有約 0.2%。為了這 0.2%，要準備大好幾倍的放大器。</p>
-<p><strong>放大器為什麼怕尖峰。</strong>PA 接近飽和時，輸出跟不上輸入，尖峰會被壓扁。所以平均功率要壓低一段，叫做<strong>回退</strong>。拉動下面的滑桿，看回退不夠時會怎樣：</p>
-<figure><div class="lab"><div class="ctl"><label><span>回退（飽和功率比平均高） <b id="vb"></b></span><input id="bo" type="range" min="0" max="13" step="0.5" value="4"></label>
-<div><button type="button" id="nx">換一個符號</button></div>
-<table class="out"><tbody><tr><td>這個符號的 PAPR</td><td id="q1"></td></tr><tr><td>被削掉的時間</td><td id="q2"></td></tr><tr><td>EVM（星座點偏離程度）</td><td id="q3"></td></tr><tr><td>平均送 27 dBm 時，PA 飽和功率要有</td><td id="q4"></td></tr><tr><td>理想 Class B 效率</td><td id="q5"></td></tr></tbody></table></div>
-<svg id="cn" viewBox="0 0 400 400" role="img" aria-label="放大器削峰後的 64QAM 星座圖"></svg></div>
-<svg id="env" viewBox="0 0 900 230" role="img" aria-label="一個 OFDM 符號的瞬間功率，與放大器的飽和線" style="margin-top:14px"></svg>
-<figcaption>下圖是一個 OFDM 符號的瞬間功率，橘線是飽和功率，紅色是被削掉的部分；右上是削峰後的 64QAM 星座圖。以 600 個子載波即時計算，放大器簡化成「到頂就削平」，不含雜訊。真實 PA 在到頂之前就開始失真，EVM 會更差。</figcaption></figure>
-<p><strong>預留不夠的後果。</strong>壓扁波形會讓子載波兩兩混出新頻率，例如 <code>2f1 - f2</code>，這叫<strong>互調</strong>。子載波等間隔排列，所以產物會落在兩個地方：</p><ul><li><strong>自己的頻道內：</strong>星座點變散。它和訊號重疊，濾波器濾不掉。</li><li><strong>頻道外：</strong>頻譜兩側長出「肩膀」，干擾鄰近頻道，也可能過不了法規。</li></ul><p>互調怎麼產生，見<a href="../../Microwave_Theory/harmonics-and-intermodulation.html">主波諧波與互調</a>。</p>
-<p><strong>點越密，越不能容忍失真。</strong>以 LTE 基地台的 EVM 上限為例：QPSK 17.5%、16QAM 12.5%、64QAM 8%。所以 64QAM 要回退更多、送得更小聲。<strong>高速模式飛不遠有兩個原因：</strong>接收端需要更乾淨的訊號，發射端又常得降功率。</p>
-<p><strong>工程上的解法：</strong></p><ul><li><strong>削峰（CFR）：</strong>先在數位端削掉尖峰再濾波，用一點 EVM 換較小的回退。</li><li><strong>數位預失真（DPD）：</strong>預先反向扭曲訊號，抵消 PA 的失真。救不了超過飽和點的尖峰。</li><li><strong>Doherty、包絡追蹤：</strong>讓 PA 在回退時仍有較好的效率。</li><li><strong>換波形：</strong>4G 手機上行改用峰值較低的 SC-FDMA，就是為了省電。</li></ul><p class="cap">O4+ 用了哪幾種，沒有公開資料。</p>
-<h3>發射端的完整流程</h3><figure><svg viewBox="0 0 900 220" role="img" aria-label="調變與發射的八個步驟流程圖"><rect class="part" x="10" y="20" width="190" height="60" rx="6"/><text class="b" x="105.0" y="46" text-anchor="middle">1. 加上 CRC</text><text class="t2" x="105.0" y="66" text-anchor="middle">讓對方能驗證</text><path class="acc" d="M200 50H225"/><path class="fa" d="M235 50l-12 -7v14z"/><rect class="part" x="235" y="20" width="190" height="60" rx="6"/><text class="b" x="330.0" y="46" text-anchor="middle">2. 糾錯編碼＋擾碼</text><text class="t2" x="330.0" y="66" text-anchor="middle">多送備援、打散位元</text><path class="acc" d="M425 50H450"/><path class="fa" d="M460 50l-12 -7v14z"/><rect class="cov" x="460" y="20" width="190" height="60" rx="6"/><text class="b" x="555.0" y="46" text-anchor="middle">3. 對應星座點</text><text class="t2" x="555.0" y="66" text-anchor="middle">位元變成點</text><path class="acc" d="M650 50H675"/><path class="fa" d="M685 50l-12 -7v14z"/><rect class="part" x="685" y="20" width="190" height="60" rx="6"/><text class="b" x="780.0" y="46" text-anchor="middle">4. 排上子載波</text><text class="t2" x="780.0" y="66" text-anchor="middle">插入已知序列</text><rect class="cov" x="10" y="130" width="190" height="60" rx="6"/><text class="b" x="105.0" y="156" text-anchor="middle">5. IFFT</text><text class="t2" x="105.0" y="176" text-anchor="middle">合成一段波形</text><path class="acc" d="M200 160H225"/><path class="fa" d="M235 160l-12 -7v14z"/><rect class="part" x="235" y="130" width="190" height="60" rx="6"/><text class="b" x="330.0" y="156" text-anchor="middle">6. 加上 CP</text><text class="t2" x="330.0" y="176" text-anchor="middle">複製尾巴當保護段</text><path class="acc" d="M425 160H450"/><path class="fa" d="M460 160l-12 -7v14z"/><rect class="part" x="460" y="130" width="190" height="60" rx="6"/><text class="b" x="555.0" y="156" text-anchor="middle">7. 升頻</text><text class="t2" x="555.0" y="176" text-anchor="middle">搬到 2.4／5.8 GHz</text><path class="acc" d="M650 160H675"/><path class="fa" d="M685 160l-12 -7v14z"/><rect class="part" x="685" y="130" width="190" height="60" rx="6"/><text class="b" x="780.0" y="156" text-anchor="middle">8. 放大、發射</text><text class="t2" x="780.0" y="176" text-anchor="middle">經功率放大器到天線</text><path class="lead" d="M780 80V105H105V122"/><path d="M105 130l-6 -10h12z" style="fill:var(--muted)"/></svg><figcaption>發射端的一般順序。嚴格說「調變」是步驟 3–7，前兩步是為了讓接收端能修錯和驗證。</figcaption></figure><h3>發射與接收一一對應</h3><div class="scroll"><table><thead><tr><th>發射端做的事</th><th>接收端的反向動作（第 4 節）</th></tr></thead><tbody><tr><td>1. 加上 CRC</td><td>8. CRC 檢查</td></tr><tr><td>2. 糾錯編碼＋擾碼</td><td>7. 解擾＋解碼</td></tr><tr><td>3. 對應星座點</td><td>6. 判讀星座點</td></tr><tr><td>4. 插入已知序列</td><td>1. 找起點、5. 等化，都靠它</td></tr><tr><td>5. IFFT</td><td>4. FFT</td></tr><tr><td>6. 加上 CP</td><td>3. 去掉 CP</td></tr><tr><td>7. 升頻</td><td>降回基頻，再做 2. 校正頻率</td></tr><tr><td>8. 放大、發射</td><td>天線接收、低雜訊放大</td></tr></tbody></table></div><p>解調比調變難：發射端知道自己送什麼，接收端得先猜出<strong>什麼時候開始、頻率偏了多少、通道把波形變成什麼樣</strong>，才能開始讀資料。</p>
-<h3>其他調變方式</h3><div class="scroll"><table><thead><tr><th>方式</th><th>改變什麼</th><th>用在哪裡</th><th>特性</th></tr></thead><tbody><tr><td>FM（類比調頻）</td><td>頻率隨畫面訊號連續變化</td><td>類比圖傳</td><td>沒有位元，直接還原畫面；變差時出現雪花</td></tr><tr><td>FSK／GFSK</td><td>用不同頻率代表 0 和 1；GFSK 讓轉換更平滑</td><td>藍牙基本速率、Goggles 3 的 GFSK 無線電</td><td>電路簡單省電，速度不高</td></tr><tr><td>LoRa</td><td>頻率持續掃動，用掃動的起點代表資料</td><td>ELRS 等遙控</td><td>很慢，但訊號低於雜訊也可能解出來</td></tr><tr><td>OFDM＋QPSK／QAM</td><td>許多子載波的振幅與相位</td><td>DroneID、Wi-Fi、4G／5G</td><td>速度快，收發端都較複雜</td></tr></tbody></table></div><div class="note-box">DJI 沒有公開 O4+ 圖傳用哪幾種星座圖，也沒有公開何時換檔。這一節是通用原理，Wi-Fi 和手機網路也用同樣的方法。</div>
+<h2><span class="n">3</span>調變與解調：和飛行有關的重點</h2>
+<p><strong>調變</strong>是把 0 和 1 放上電波，<strong>解調</strong>是從電波讀回來。上行和下行都要經過這兩步。和飛行有關的重點只有三個：</p><ul><li><strong>訊號越弱，越容易讀錯。</strong>錯太多、糾錯碼補不回來，畫面就卡住或破圖。</li><li><strong>訊號變差時，無線系統通常會換成比較慢、比較耐雜訊的方式。</strong>所以畫質常會先下降，才輪到斷線。</li><li><strong>高速模式飛不遠。</strong>接收端需要更乾淨的訊號，發射端也常得降低功率，避免放大器失真。</li></ul><div class="note-box"><strong>想看原理：</strong><a href="../../Microwave_Theory/modulation-demodulation-ofdm.html">通訊基礎：調變、解調與 OFDM</a>，有星座圖、收發步驟，以及三張可以動手調的互動圖。</div><h3>DJI 這邊知道多少</h3><p>O4+ 圖傳的調變方式沒有公開。研究者完整解開的是 DJI 另外廣播的識別訊號 <strong>DroneID</strong>：用 OFDM 加 QPSK，參數接近 4G LTE。實際數字見<a href="../../Microwave_Theory/modulation-demodulation-ofdm.html#s6">解調步驟對照表</a>。</p><div class="note-box"><strong>解調不等於解密。</strong>論文引述 DJI 的說法：上行與下行都以 AES-256 加密。所以旁人就算解調出位元，沒有金鑰也看不到畫面。論文測試的 DroneID 則沒有加密，內容包含飛機與操作者的位置。</div>
 </section>
 <section id="s4">
-<h2><span class="n">4</span>解調：接收端怎麼還原</h2>
-<figure><svg viewBox="0 0 900 220" role="img" aria-label="解調八步驟流程圖"><rect class="part" x="10" y="20" width="190" height="60" rx="6"/><text class="b" x="105.0" y="46" text-anchor="middle">1. 找起點</text><text class="t2" x="105.0" y="66" text-anchor="middle">比對已知序列</text><path class="acc" d="M200 50H225"/><path class="fa" d="M235 50l-12 -7v14z"/><rect class="part" x="235" y="20" width="190" height="60" rx="6"/><text class="b" x="330.0" y="46" text-anchor="middle">2. 校正頻率</text><text class="t2" x="330.0" y="66" text-anchor="middle">消除兩端頻差</text><path class="acc" d="M425 50H450"/><path class="fa" d="M460 50l-12 -7v14z"/><rect class="part" x="460" y="20" width="190" height="60" rx="6"/><text class="b" x="555.0" y="46" text-anchor="middle">3. 去掉 CP</text><text class="t2" x="555.0" y="66" text-anchor="middle">丟掉保護段</text><path class="acc" d="M650 50H675"/><path class="fa" d="M685 50l-12 -7v14z"/><rect class="cov" x="685" y="20" width="190" height="60" rx="6"/><text class="b" x="780.0" y="46" text-anchor="middle">4. FFT</text><text class="t2" x="780.0" y="66" text-anchor="middle">拆成子載波</text><rect class="part" x="10" y="130" width="190" height="60" rx="6"/><text class="b" x="105.0" y="156" text-anchor="middle">5. 等化</text><text class="t2" x="105.0" y="176" text-anchor="middle">補償通道變形</text><path class="acc" d="M200 160H225"/><path class="fa" d="M235 160l-12 -7v14z"/><rect class="cov" x="235" y="130" width="190" height="60" rx="6"/><text class="b" x="330.0" y="156" text-anchor="middle">6. 判讀星座點</text><text class="t2" x="330.0" y="176" text-anchor="middle">點變成位元</text><path class="acc" d="M425 160H450"/><path class="fa" d="M460 160l-12 -7v14z"/><rect class="part" x="460" y="130" width="190" height="60" rx="6"/><text class="b" x="555.0" y="156" text-anchor="middle">7. 解擾＋解碼</text><text class="t2" x="555.0" y="176" text-anchor="middle">修正錯誤位元</text><path class="acc" d="M650 160H675"/><path class="fa" d="M685 160l-12 -7v14z"/><rect class="part" x="685" y="130" width="190" height="60" rx="6"/><text class="b" x="780.0" y="156" text-anchor="middle">8. CRC 檢查</text><text class="t2" x="780.0" y="176" text-anchor="middle">確認內容正確</text><path class="lead" d="M780 80V105H105V122"/><path d="M105 130l-6 -10h12z" style="fill:var(--muted)"/></svg><figcaption>接收端的一般順序。步驟 1–5 在把波形對齊、整理乾淨，步驟 6 才真正讀出資料，7–8 負責修錯與驗證。</figcaption></figure><h3>用真實訊號對照：DroneID</h3><p>O4+ 圖傳的內部格式沒有公開。不過 DJI 機型會另外廣播一種識別訊號 <strong>DroneID</strong>，研究者已完整解開，它同樣是 OFDM，正好拿來看每一步的實際數字。</p><div class="scroll"><table><thead><tr><th>步驟</th><th>在做什麼</th><th>DroneID 的實際數字</th></tr></thead><tbody><tr><td>1. 找起點</td><td>拿已知的 ZC 序列去比對，對上的位置就是封包起點</td><td>9 個符號裡有 2 個是 ZC</td></tr><tr><td>2. 校正頻率</td><td>兩端的振盪器有誤差，不修正的話子載波會互相干擾</td><td>子載波間隔 15 kHz</td></tr><tr><td>3. 去掉 CP</td><td>CP 是把符號尾巴複製到前面的保護段，用來吸收反射波</td><td>72 個取樣點，約 4.7 µs；第 1、9 個符號為 80 點</td></tr><tr><td>4. FFT</td><td>把時間上的波形拆成一個個子載波</td><td>1024 點；其中 600 個載資料</td></tr><tr><td>5. 等化</td><td>用已知序列推算通道造成的衰減與相位偏轉，再反向補償</td><td>以 ZC 符號估計</td></tr><tr><td>6. 判讀星座點</td><td>看每個點落在哪一格</td><td>QPSK，每個符號 600 × 2 = 1,200 位元</td></tr><tr><td>7. 解擾＋解碼</td><td>還原打散過的位元，並修正錯誤</td><td>Gold 序列、Turbo 碼</td></tr><tr><td>8. CRC 檢查</td><td>核對檢查碼，不符就丟棄</td><td>通過才算有效封包</td></tr></tbody></table></div><p class="cap">4.7 µs 由 72 ÷ 15.36 MHz 換算，相當於反射路徑比直達路徑多約 1.4 km 以內都能吸收。步驟順序依論文與開源專案整理，細節因實作而異。</p><div class="note-box"><strong>解調不等於解密。</strong>論文引述 DJI 的說法：上行與下行都以 AES-256 加密。所以旁人就算解調出位元，沒有金鑰也看不到畫面。論文測試的 DroneID 則沒有加密，內容包含飛機與操作者的位置。</div>
-</section>
-<section id="s5">
-<h2><span class="n">5</span>動手試：距離怎麼弄壞訊號</h2>
-<p>先把距離慢慢拉遠，看點散開。再切換調變，比較誰先撐不住。</p><figure><div class="lab"><div class="ctl">
-<label><span>距離 <b id="vd"></b></span><input id="d" type="range" min="-1" max="1.301" step="0.01" value="0"></label>
-<label><span>遮擋造成的額外損耗 <b id="vl"></b></span><input id="l" type="range" min="0" max="40" step="1" value="0"></label>
-<div class="seg" data-k="p"><em>發射功率</em><button type="button" data-v="33">33 dBm（FCC）</button><button type="button" data-v="20">20 dBm（CE）</button></div>
-<div class="seg" data-k="w"><em>頻寬</em><button type="button" data-v="10">10 MHz</button><button type="button" data-v="20">20 MHz</button><button type="button" data-v="40">40 MHz</button></div>
-<div class="seg" data-k="m"><em>調變</em><button type="button" data-v="4">QPSK</button><button type="button" data-v="16">16QAM</button><button type="button" data-v="64">64QAM</button></div>
-<table class="out"><tbody><tr><td>接收功率</td><td id="o1"></td></tr><tr><td>雜訊底</td><td id="o2"></td></tr><tr><td>SNR</td><td id="o3"></td></tr><tr><td>符號錯誤率（解碼修正前）</td><td id="o4"></td></tr></tbody></table>
-</div><svg id="iq" viewBox="0 0 400 400" role="img" aria-label="星座圖：接收到的符號分布"></svg></div>
-<p id="say" aria-live="polite"></p>
-<figcaption>空心圈是理想位置，藍點是判對的符號，紅點是落到別格而判錯的。簡化模型：2.44 GHz 自由空間損耗、接收天線 0 dBi、雜訊指數 6 dB，不含干擾、多路徑與多天線增益。用來看趨勢，不能拿來估實際飛行距離。</figcaption></figure><ul><li><strong>距離加倍，訊號少 6 dB。</strong>遮擋 20 dB，等於在空曠處飛遠 10 倍。</li><li><strong>頻寬加倍，雜訊多 3 dB。</strong>所以頻寬越大畫質越好，但也越不耐遠。</li><li><strong>訊號變差時換慢一點的調變，</strong>就能用速度換連線。圖傳畫質自動下降，背後就是這類取捨。</li></ul>
-</section>
-<section id="s6">
-<h2><span class="n">6</span>圖傳：從鏡頭到眼鏡</h2>
+<h2><span class="n">4</span>圖傳：從鏡頭到眼鏡</h2>
 <ol class="steps"><li><strong>壓縮：</strong>1080p/60fps 的原始畫面約 1.5 Gbps，要塞進 60 Mbps，至少得壓到約 1/25。</li><li><strong>加上糾錯碼並調變，</strong>經天線送出。Avata 360 是 2 發 4 收。</li><li><strong>眼鏡端解調、解碼，</strong>再顯示出來。</li></ol><p class="cap">1.5 Gbps 以 8-bit、4:2:0 取樣計算：1920 × 1080 × 12 位元 × 60 張。</p><h3>延遲</h3><div class="scroll"><table><thead><tr><th>組合</th><th>畫質</th><th class="num">最低延遲</th></tr></thead><tbody><tr><td>Goggles 3＋Avata 2</td><td>1080p/100fps</td><td class="num">24 ms</td></tr><tr><td>Goggles 3＋Avata 2</td><td>1080p/60fps</td><td class="num">40 ms</td></tr><tr><td>RC 2／RC-N2／RC-N3＋Avata 360</td><td>1080p/60fps</td><td class="num">約 130 ms</td></tr></tbody></table></div><p>以 10 m/s 飛行，24 ms 是 0.24 m，130 ms 是 1.3 m：你看到畫面時，飛機已經又往前這麼遠。這也是穿越飛行用眼鏡的原因之一。</p><p class="cap">都是官方在空曠無干擾環境的數字。Goggles 3 搭 Avata 360 的延遲，官方規格頁沒有列。</p><h3>圖傳不是錄影檔</h3><p>圖傳畫面是另外壓縮的即時預覽。飛行中畫面糊掉或卡住，不會弄壞記憶卡裡的原始影片。</p>
 </section>
-<section id="s7">
-<h2><span class="n">7</span>Avata 360 的規格與實際距離</h2>
+<section id="s5">
+<h2><span class="n">5</span>Avata 360 的規格與實際距離</h2>
 <div class="scroll"><table><thead><tr><th>頻段</th><th class="num">FCC</th><th class="num">CE</th><th class="num">SRRC</th></tr></thead><tbody><tr><td>2.4 GHz</td><td class="num">< 33 dBm</td><td class="num">< 20 dBm</td><td class="num">< 20 dBm</td></tr><tr><td>5.17–5.25 GHz</td><td class="num">未列</td><td class="num">< 23 dBm</td><td class="num">未列</td></tr><tr><td>5.8 GHz</td><td class="num">< 33 dBm</td><td class="num">< 14 dBm</td><td class="num">< 30 dBm</td></tr><tr><td>最遠距離（無遮擋、無干擾、單程）</td><td class="num">20 km</td><td class="num">10 km</td><td class="num">10 km</td></tr></tbody></table></div><div class="scroll"><table><thead><tr><th>環境（FCC）</th><th class="num">約略距離</th></tr></thead><tbody><tr><td>市中心，強干擾，無遮擋</td><td class="num">1.5–4 km</td></tr><tr><td>郊區，中度干擾，無遮擋</td><td class="num">4–10 km</td></tr><tr><td>遠郊或海邊，輕度干擾，無遮擋</td><td class="num">10–20 km</td></tr><tr><td>輕度干擾，樹木遮擋</td><td class="num">0.7–4.5 km</td></tr><tr><td>輕度干擾，建築物遮擋</td><td class="num">0–0.7 km</td></tr></tbody></table></div><div class="warn"><strong>這些不是可以飛的距離。</strong>台灣要求在目視範圍內操作，見<a href="avata-360-beginner-guide.html#s9">新手操作：台灣法規</a>。台灣版機器採用哪一種功率上限，還沒查到。</div><h3>2.4 GHz 和 5.8 GHz 怎麼選</h3><ul><li><strong>2.4 GHz：</strong>遇到遮擋稍微有利，但 Wi-Fi、藍牙也擠在這裡。</li><li><strong>5.8 GHz：</strong>通常比較乾淨，但更怕遮擋。</li><li><strong>平常選自動就好。</strong>Goggles 3 手冊也建議自動，讓系統挑訊號最好的頻道。多人同場飛行時，才改成手動固定頻寬和頻道。</li></ul>
 </section>
-<section id="s8">
-<h2><span class="n">8</span>訊號變差時怎麼辦</h2>
+<section id="s6">
+<h2><span class="n">6</span>訊號變差時怎麼辦</h2>
 <div class="scroll"><table><thead><tr><th>眼鏡上的訊號圖示</th><th>意思</th><th>該做的事</th></tr></thead><tbody><tr><td>白色</td><td>良好</td><td>繼續飛</td></tr><tr><td>橘色</td><td>弱</td><td>停止前進，往回飛</td></tr><tr><td>紅色</td><td>極弱</td><td>煞停，升高避開遮擋或啟動返航</td></tr><tr><td>灰色</td><td>中斷</td><td>依下面兩種情況處理</td></tr></tbody></table></div><h3>只有畫面斷了</h3><ol class="steps"><li>按一下鎖定鍵煞停。</li><li>切到實景或摘下眼鏡，用眼睛找飛機。</li><li>轉身面向飛機，移開中間的遮擋。畫面沒回來就啟動返航。</li></ol><h3>控制也斷了</h3><p>Avata 360 手冊：遙控訊號<strong>中斷超過 6 秒</strong>，飛機會執行「失聯行為」，可設為返航、懸停或降落。設為返航時，就算訊號恢復，飛機仍會繼續返航，要自己取消才能接手。</p><div class="bad-box"><strong>起飛前確認：</strong>失聯行為設為返航、返航點已更新、返航高度高於周圍障礙物。</div><h3>飛行時的習慣</h3><ul><li>別讓飛機繞到建築、樹林或山坡後面。</li><li>人站在開闊處，眼鏡天線要展開，別用手遮住。</li><li>搖桿和眼鏡保持 3 m 內，中間不要有障礙物。</li><li>避開基地台、高壓線和大型金屬物。</li></ul>
 </section>
-<section id="s9">
-<h2><span class="n">9</span>非 DJI 無人機用什麼協議</h2>
+<section id="s7">
+<h2><span class="n">7</span>非 DJI 無人機用什麼協議</h2>
 <p>沒有統一協議。DJI 把控制和圖傳整合成一套，自組穿越機則通常<strong>分成兩套</strong>，各用各的天線和頻段：</p><p><code>遙控器 → ELRS → 飛機 → 5.8 GHz 圖傳 → 眼鏡</code></p><p>分開的好處是，圖傳斷了控制通常還在，頻段也能錯開。</p><h3>控制訊號</h3><div class="scroll"><table><thead><tr><th>系統</th><th>頻段</th><th>技術</th><th>常見用途</th></tr></thead><tbody><tr><td><strong>ELRS</strong></td><td>2.4 GHz、868／915 MHz</td><td>以 LoRa 為主；2.4 GHz 的 F500／F1000 高速模式用 FLRC，延遲低但距離較短</td><td>自組穿越機主流，開源</td></tr><tr><td>TBS Crossfire *</td><td>868／915 MHz</td><td>LoRa／FSK，跳頻</td><td>遠距離</td></tr><tr><td>TBS Tracer *</td><td>2.4 GHz</td><td>專有，跳頻</td><td>競速、一般飛行</td></tr><tr><td>FrSky、FlySky、Futaba、Spektrum *</td><td>多為 2.4 GHz</td><td>各家專有，多為跳頻</td><td>傳統遙控</td></tr></tbody></table></div><p>控制的資料量小，才能用 LoRa 這種慢但很耐雜訊的方式。CRSF、SBUS 則是<strong>飛機內部</strong>接收機到飛控的有線協議，不是空中的無線協議。</p><h3>圖傳訊號</h3><div class="scroll"><table><thead><tr><th>系統</th><th>技術</th><th>是 802.11 嗎</th><th>訊號變差時</th></tr></thead><tbody><tr><td><strong>類比圖傳</strong></td><td>5.8 GHz 調頻（FM），傳 NTSC／PAL 畫面</td><td>否</td><td>雪花漸增，但還看得到</td></tr><tr><td>HDZero</td><td>專有數位，固定碼率，延遲穩定</td><td>否</td><td>雜點漸增</td></tr><tr><td>Walksnail Avatar</td><td>專有數位，H.265 壓縮</td><td>否</td><td>畫質下降，延遲增加</td></tr><tr><td><strong>OpenIPC＋WFB-ng</strong></td><td>Wi-Fi 網卡單向廣播，加糾錯碼；預設每 12 個封包可救回 4 個</td><td><strong>用它的硬體與波形</strong>，但不連線、不等確認</td><td>超過糾錯能力就破圖</td></tr><tr><td>玩具機、部分平價空拍機 *</td><td>一般 Wi-Fi 連手機</td><td><strong>是</strong></td><td>延遲跳動、斷線</td></tr></tbody></table></div><h3>其他類型</h3><ul><li><strong>Parrot ANAFI Ai：</strong>802.11a/b/g/n 加 4G。Wi-Fi 變差時自動切到 4G，官方說 4G 影像延遲約 300 ms。</li><li><strong>Autel *：</strong>自家的 SkyLink，控制與圖傳整合，和 DJI 做法類似。</li><li><strong>工業與長距離 *：</strong>專用數據鏈或 4G／5G。指令常用 MAVLink，它是訊息格式，底下可以跑在不同的無線電上。</li><li><strong>光纖無人機 *：</strong>控制和影像都走光纖，不受無線電干擾。</li></ul><p class="cap">標 * 的項目是一般知識整理，這次沒有逐項查到官方文件。</p><div class="warn"><strong>在台灣使用前：</strong>868／915 MHz 和大功率圖傳是否合規還沒查清楚，先問國家通訊傳播委員會（NCC）。組裝方法見<a href="fpv-diy-build-guide.html">自組 FPV 穿越機入門</a>。</div>
 </section>
-<section id="s10">
-<h2><span class="n">10</span>大家為什麼說 DJI 好用</h2>
+<section id="s8">
+<h2><span class="n">8</span>大家為什麼說 DJI 好用</h2>
 <p><strong>差最多的是「整合」，其中最有感的是圖傳和飛控。</strong>DJI 不一定每項都是第一，但相機、雲台、圖傳、飛控、避障和 App 都由自家整合調校，所以拿起來就能飛，也比較少出狀況。</p><div class="scroll"><table><thead><tr><th>影響</th><th>部分</th><th>為什麼有感</th></tr></thead><tbody><tr><td>1</td><td><strong>圖傳與控制鏈路</strong></td><td>畫面穩、距離遠、少斷線。平價機常用一般 Wi-Fi，稍遠或有干擾就容易卡頓</td></tr><tr><td>2</td><td><strong>飛控與定位</strong></td><td>放開搖桿就穩穩停住，靠衛星、視覺和慣性感測器一起運作。便宜機常會飄</td></tr><tr><td>3</td><td>雲台與影像處理</td><td>增穩加上調好的色彩，直出就能用</td></tr><tr><td>4</td><td>避障與自動返航</td><td>降低新手摔機、弄丟飛機的機會</td></tr><tr><td>5</td><td>App、配件、維修</td><td>操作一致，電池、槳葉和維修管道好找</td></tr></tbody></table></div><p>背後的原因是<strong>規模</strong>：銷量大，才攤得起自家晶片和演算法的研發成本，也能從大量使用中修正問題。對手通常只能在一兩項接近。</p><h3>DJI 不占優勢的地方</h3><ul><li><strong>手動花式與競速：</strong>自組穿越機更靈活，可以自由改裝。</li><li><strong>維修自由度：</strong>系統封閉，摔壞多半要送修。</li><li><strong>延遲穩定度：</strong>競速玩家常選類比圖傳或 HDZero。</li><li><strong>政策與資安：</strong>有些政府單位限制使用中國製無人機。</li></ul><p>比較時要看同級產品。和幾千元的玩具機比，差距當然大；和同價位的品牌機比，差距會小很多。</p><p class="cap">排序是依一般產品知識的個人判斷，沒有實測或統計數據。</p>
 </section>
-<section id="s11">
-<h2><span class="n">11</span>軍用和民用的航程為什麼差那麼多</h2>
+<section id="s9">
+<h2><span class="n">9</span>軍用和民用的航程為什麼差那麼多</h2>
 <p><strong>主因不是軍用或民用，而是「固定翼燒油」對「多旋翼用電池」。</strong>軍方用的小型四軸 Skydio X10D，官方最長也只飛 40 分鐘，和民用空拍機差不多。</p><div class="scroll"><table><thead><tr><th>機型</th><th>類型</th><th>起飛重量</th><th>續航</th><th>航程</th></tr></thead><tbody><tr><td>Avata 360</td><td>電動多旋翼</td><td>約 455 g</td><td>約 23 分</td><td>約 14–17 km（以 10–12 m/s 估算）</td></tr><tr><td>Skydio X10D（軍用）</td><td>電動多旋翼</td><td>小型</td><td>最長 40 分</td><td>未查</td></tr><tr><td>Bayraktar TB2</td><td>燃油固定翼</td><td>650–700 kg</td><td>約 27 小時</td><td>地面鏈路約 150–300 km</td></tr><tr><td>MQ-9（標準型）</td><td>燃油固定翼</td><td>4,760 kg</td><td>約一天</td><td>約 1,850 km</td></tr></tbody></table></div><h3>三個主因，效果相乘</h3><ol class="steps"><li><strong>能量來源，約差 15–20 倍。</strong>鋰電池約 0.2 kWh/kg，燃油約 12 kWh/kg，帳面差 60 倍；引擎效率約 25–30%，電動約 80%，折算後剩 15–20 倍。燃油還會越燒越輕，電池用完還是一樣重。</li><li><strong>飛行方式，約差 5 倍以上。</strong>多旋翼靠螺旋槳撐住全部重量，懸停也一直耗電。固定翼由機翼產生升力，引擎只要克服阻力；升阻比 15–20 時，推力只需要重量的 1/15–1/20。</li><li><strong>尺寸。</strong>大飛機的機翼效率較高，也裝得下大量燃油。MQ-9 的燃油約占最大起飛重量的 38%。</li></ol><p>前兩項相乘約 100 倍，和 Avata 360 對 MQ-9 的航程差距（約 110–130 倍）量級相符。</p><h3>飛得遠，還要連得到</h3><p>無線電受地球曲率限制，飛機高度 5,000 m 時，視距也只有約 290 km，低飛或有山擋住就更短。再遠要靠<strong>衛星鏈路</strong>，或預先設定航線自主飛行。</p><p>所以「航程」有兩種：<strong>油能飛多遠，和訊號能管多遠。</strong>TB2 能飛一整天，作業半徑卻受地面鏈路限制，就是這個原因。</p><h3>民用機為什麼不做成那樣</h3><ul><li><strong>用途：</strong>空拍要能懸停、垂直起降、放進背包，固定翼做不到。</li><li><strong>法規：</strong>一般要求在目視範圍內飛行，航程再長也用不到。</li><li><strong>成本與安全：</strong>大型燃油機要跑道或彈射器，墜落的風險也大得多。</li></ul><p>測繪和巡線常用折衷的<strong>垂直起降固定翼</strong>：起降用旋翼，巡航用機翼。</p><p>飛 Avata 360 時，最先碰到的上限是目視範圍，接著是電池，最後才是官方寫的 20 km 圖傳距離。</p><p class="cap">能量密度、效率、升阻比是一般工程估計值。TB2 各來源的重量與鏈路距離不一致，所以寫成範圍。視距以 4.12 × √高度（公尺）估算，地面天線高度忽略不計。</p>
 </section>
-<section id="s12">
-<h2><span class="n">12</span>哪些確定，哪些不確定</h2>
+<section id="s10">
+<h2><span class="n">10</span>哪些確定，哪些不確定</h2>
 <div class="scroll"><table><thead><tr><th>內容</th><th>依據</th></tr></thead><tbody><tr><td>頻段、功率、距離、60 Mbps、2 發 4 收、40 MHz</td><td>DJI 官方規格</td></tr><tr><td>6 秒失聯、圖示顏色、3 m、頻道設定</td><td>DJI 官方手冊</td></tr><tr><td>DroneID 的 OFDM 參數與解調步驟</td><td>NDSS 2023 論文、開源專案實測</td></tr><tr><td>上行跳頻、下行 20 MHz、AES-256</td><td>論文描述當時的機型與 DJI 說法；O4+ 未確認</td></tr><tr><td>O4+ 圖傳的調變方式、子載波間隔、糾錯碼</td><td><strong>未公開，沒有可靠來源</strong></td></tr><tr><td>控制比圖傳撐得久</td><td>一般通訊原理，沒有實測</td></tr></tbody></table></div>
 </section>
-<section id="s13">
-<h2><span class="n">13</span>資料來源</h2>
+<section id="s11">
+<h2><span class="n">11</span>資料來源</h2>
 <ul><li><a href="https://www.dji.com/avata-360/specs">DJI Avata 360 規格</a>、<a href="https://dl.djicdn.com/downloads/DJI_Avata_360/DJI_Avata_360_User_Manual_en.pdf">使用手冊</a>（失聯處理、天線方向、3 m）</li><li><a href="https://www.dji.com/goggles-3/specs">DJI Goggles 3 規格</a>、<a href="https://dl.djicdn.com/downloads/DJI_Goggles_3/20240528/DJI_Goggles_3_User_Manual_CHT.pdf">使用手冊</a>（延遲、訊號圖示、頻道設定）</li><li><a href="https://www.ndss-symposium.org/wp-content/uploads/2023-217-paper.pdf">NDSS 2023 論文：DJI 無人機安全與 DroneID</a>（OFDM 參數、加密）</li><li><a href="https://github.com/proto17/dji_droneid">proto17/dji_droneid</a>（DroneID 解調實作）</li><li>ExpressLRS：<a href="https://www.expresslrs.org/quick-start/transmitters/lua-howto/">封包速率與 LoRa／FLRC 模式</a>、<a href="https://github.com/ExpressLRS/ExpressLRS">專案頁</a></li><li><a href="https://github.com/svpcom/wfb-ng">WFB-ng</a>、<a href="https://docs.px4.io/main/en/companion_computer/video_streaming_wfb_ng_wifi.html">PX4 的 WFB-ng 說明</a></li><li><a href="https://www.parrot.com/en/drones/anafi-ai/technical-documentation/connectivity">Parrot ANAFI Ai 連線說明</a></li><li><a href="https://www.unmannedtechshop.co.uk/blogs/knowledge-base/digital-fpv-system-comparison-walksnail-vs-openipc-vs-hdzero">Unmanned Tech：數位圖傳比較</a>（店家整理，非原廠規格）</li><li>航程比較：<a href="https://www.holloman.af.mil/About/Fact-Sheets/Display/Article/3730530/mq-9-reaper/">美國空軍 MQ-9 資料</a>、<a href="https://bayraktartech.az/en/page/bayraktar-tb2/">Bayraktar TB2 續航</a>、<a href="https://www.globalmilitary.net/aircraft/bayraktar-tb2">TB2 規格整理</a>（非原廠）、<a href="https://www.skydio.com/x10d/technical-specs">Skydio X10D 規格</a></li></ul><p class="cap">整理日期 2026-12-26。</p>
 </section>
 </main>
 </div>
-<script>
-(function(){
- var $=function(i){return document.getElementById(i)},st={p:33,w:20,m:16},N=600,r=[],seed=7;
- function u(){seed=(seed*16807)%2147483647;return seed/2147483647}
- for(var i=0;i<N;i++){var a=Math.sqrt(-2*Math.log(u())),b=2*Math.PI*u();r.push([u(),u(),a*Math.cos(b),a*Math.sin(b)])}
- function erfc(x){var t=1/(1+.3275911*x);return t*(.254829592+t*(-.284496736+t*(1.421413741+t*(-1.453152027+t*1.061405429))))*Math.exp(-x*x)}
- function draw(){
-  var d=Math.pow(10,+$('d').value),l=+$('l').value,rx=st.p-(20*Math.log10(d)+20*Math.log10(2440)+32.44)-l,nf=-174+10*Math.log10(st.w*1e6)+6,snr=rx-nf,s=Math.pow(10,snr/10),n=Math.sqrt(st.m);
-  var q=.5*erfc(Math.sqrt(3*s/(st.m-1))/Math.SQRT2),pp=2*(1-1/n)*q,ser=1-(1-pp)*(1-pp);
-  $('vd').textContent=d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km';$('vl').textContent=l+' dB';
-  $('o1').textContent=rx.toFixed(0)+' dBm';$('o2').textContent=nf.toFixed(0)+' dBm';$('o3').textContent=snr.toFixed(0)+' dB';
-  $('o4').textContent=ser<1e-4?'< 0.01%':(ser*100).toFixed(ser<.01?2:ser<.1?1:0)+'%';
-  var k=Math.sqrt(3/(2*(st.m-1))),sg=Math.sqrt(1/(2*s)),R=1.7,X=function(v){return 200+v/R*200},h='<path class="ax" d="M200 0V400M0 200H400"/>',c,e;
-  for(var i=1;i<n;i++){var g=X((2*i-n)*k);h+='<path class="th" d="M'+g+' 0V400M0 '+g+'H400"/>'}
-  var good='',bad='';
-  r.forEach(function(z){var a=Math.floor(z[0]*n),b=Math.floor(z[1]*n),x=(2*a-n+1)*k+z[2]*sg,y=(2*b-n+1)*k+z[3]*sg,
-   f=function(v){return Math.max(0,Math.min(n-1,Math.round((v/k+n-1)/2)))},ok=f(x)===a&&f(y)===b;
-   if(Math.abs(x)>R||Math.abs(y)>R)return;c='<circle class="'+(ok?'g':'e')+'" cx="'+X(x).toFixed(1)+'" cy="'+X(-y).toFixed(1)+'" r="2.6"/>';ok?good+=c:bad+=c});
-  h+=good+bad;for(var a=0;a<n;a++)for(var b=0;b<n;b++)h+='<circle class="id" cx="'+X((2*a-n+1)*k)+'" cy="'+X((2*b-n+1)*k)+'" r="6"/>';
-  $('iq').innerHTML=h;
-  $('say').textContent=ser<.001?'點很集中，幾乎不會判錯。這時可以用更快的調變。':ser<.1?'開始有點跨到隔壁格，糾錯碼通常還補得回來。':ser<.35?'錯誤很多，要換較慢的調變或縮小頻寬才穩。':'點已經糊成一片，這個設定很難維持連線。';
-  document.querySelectorAll('.seg').forEach(function(g){g.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.v===st[g.dataset.k])})});
- }
- document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){st[b.parentNode.dataset.k]=+b.dataset.v;draw()})});
- $('d').addEventListener('input',draw);$('l').addEventListener('input',draw);draw();
-})();
-</script>
-<script>
-(function(){
- var b=[0,0,0,1,1,1,1,0],B=document.getElementById('bits'),W=document.getElementById('wav');
- function draw(){
-  var h='<path d="M20 125H230M125 20V230" stroke="var(--rule)"/><circle cx="125" cy="125" r="85" fill="none" stroke="var(--rule)"/>',at={};
-  for(var s=0;s<4;s++){var k=''+b[2*s]+b[2*s+1];(at[k]=at[k]||[]).push(s+1)}
-  ['00','01','10','11'].forEach(function(k){var x=125+(k[0]==='0'?60:-60),y=125-(k[1]==='0'?60:-60),n=at[k];
-   h+='<circle cx="'+x+'" cy="'+y+'" r="'+(n?17:6)+'" class="'+(n?'cov':'part')+'"/>'+(n?'<text class="b" x="'+x+'" y="'+(y+5)+'" text-anchor="middle" style="font-size:'+(n.length>2?9:12)+'px">'+n.join(',')+'</text>':'')+'<text class="t2" x="'+x+'" y="'+(y+(k[1]==='0'?-24:34))+'" text-anchor="middle">'+k+'</text>'});
-  var d='';
-  for(var s=0;s<4;s++){var x0=280+s*150,I=b[2*s]?-1:1,Q=b[2*s+1]?-1:1,p=Math.atan2(Q,I),g=Math.round((p*180/Math.PI+360)%360);
-   h+='<path d="M'+x0+' 50V215" stroke="var(--rule)" stroke-dasharray="4 4"/><text class="b" x="'+(x0+75)+'" y="30" text-anchor="middle">第 '+(s+1)+' 個：'+b[2*s]+b[2*s+1]+'</text><text class="t2" x="'+(x0+75)+'" y="238" text-anchor="middle">相位 '+g+'°</text>';
-   for(var i=0;i<=75;i++)d+=(d?'L':'M')+(x0+i*2)+' '+(132-62*Math.cos(4*Math.PI*i/75+p)).toFixed(1)}
-  W.innerHTML=h+'<path d="M880 50V215" stroke="var(--rule)" stroke-dasharray="4 4"/><path d="M280 132H880" stroke="var(--rule)"/><path class="acc" style="stroke-width:2.5" d="'+d+'"/>';
- }
- b.forEach(function(v,i){var e=document.createElement('button');e.type='button';e.style.fontFamily='var(--mono)';if(i&&i%2===0)e.style.marginLeft='14px';
-  function t(){e.textContent=b[i];e.setAttribute('aria-label','第 '+(i+1)+' 個位元：'+b[i])}
-  e.addEventListener('click',function(){b[i]^=1;t();draw()});t();B.appendChild(e)});
- draw();
-})();
-</script>
-<script>
-(function(){
- var $=function(i){return document.getElementById(i)},M=2048,K=600,C=new Float64Array(M),Sn=new Float64Array(M),seed=11,D,re,im,avg;
- for(var i=0;i<M;i++){C[i]=Math.cos(2*Math.PI*i/M);Sn[i]=Math.sin(2*Math.PI*i/M)}
- function u(){seed=(seed*16807)%2147483647;return seed/2147483647}
- function bin(k){return k<300?k+1:M-600+k}
- function make(){D=[];re=new Float64Array(M);im=new Float64Array(M);avg=0;
-  for(var k=0;k<K;k++){var a=2*Math.floor(u()*8)-7,b=2*Math.floor(u()*8)-7,f=bin(k);D.push([a,b]);
-   for(var n=0,j=0;n<M;n++,j=(j+f)%M){re[n]+=a*C[j]-b*Sn[j];im[n]+=a*Sn[j]+b*C[j]}}
-  for(var n=0;n<M;n++)avg+=(re[n]*re[n]+im[n]*im[n])/M}
- function draw(){
-  var bo=+$('bo').value,lim=avg*Math.pow(10,bo/10),x=new Float64Array(M),y=new Float64Array(M),cut=0,pk=0,p=[];
-  for(var n=0;n<M;n++){var q=re[n]*re[n]+im[n]*im[n],g=q>lim?Math.sqrt(lim/q):1;if(q>lim)cut++;pk=Math.max(pk,q);p.push(q/avg);x[n]=re[n]*g;y[n]=im[n]*g}
-  var R=[],num=0,den=0,k,n,j;
-  for(k=0;k<K;k++){var a=0,b=0,f=bin(k);for(n=0,j=0;n<M;n++,j=(j+f)%M){a+=x[n]*C[j]+y[n]*Sn[j];b+=y[n]*C[j]-x[n]*Sn[j]}a/=M;b/=M;R.push([a,b]);num+=a*D[k][0]+b*D[k][1];den+=D[k][0]*D[k][0]+D[k][1]*D[k][1]}
-  var G=num/den,e=0;R.forEach(function(z,k){z[0]/=G;z[1]/=G;e+=Math.pow(z[0]-D[k][0],2)+Math.pow(z[1]-D[k][1],2)});
-  var evm=100*Math.sqrt(e/den),W=27+bo;
-  $('vb').textContent=bo.toFixed(1)+' dB';$('q1').textContent=(10*Math.log10(pk/avg)).toFixed(1)+' dB';$('q2').textContent=(100*cut/M).toFixed(1)+'%';$('q3').textContent=evm.toFixed(1)+'%';
-  $('q4').textContent=W.toFixed(1)+' dBm（'+(Math.pow(10,W/10)/1000).toFixed(1)+' W）';$('q5').textContent=(78.5*Math.pow(10,-bo/20)).toFixed(0)+'%';
-  var X=function(v){return 200+v*21},h='<path class="ax" d="M200 0V400M0 200H400"/>';
-  R.forEach(function(z){h+='<circle class="g" cx="'+X(z[0]).toFixed(1)+'" cy="'+X(-z[1]).toFixed(1)+'" r="2.4"/>'});
-  for(var a=-7;a<8;a+=2)for(var b=-7;b<8;b+=2)h+='<circle class="id" cx="'+X(a)+'" cy="'+X(b)+'" r="5"/>';$('cn').innerHTML=h;
-  var top=Math.max(12,pk/avg*1.08),Y=function(v){return 205-v/top*185},XX=function(n){return 60+n/M*820},l=Math.pow(10,bo/10),d='M60 205',c='';
-  p.forEach(function(v,n){d+='L'+XX(n).toFixed(1)+' '+Y(v).toFixed(1);if(v>l)c+='M'+XX(n).toFixed(1)+' '+Y(l).toFixed(1)+'V'+Y(v).toFixed(1)});
-  h='<path d="'+d+'L880 205Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><path d="'+c+'" stroke="var(--bad)" stroke-width="1.6"/><path d="M60 205H880" stroke="var(--muted)"/><path d="M60 '+Y(1)+'H880" stroke="var(--ink)" stroke-dasharray="4 4"/><text class="t2" x="52" y="'+(Y(1)+4)+'" text-anchor="end">平均</text>';
-  if(l<top)h+='<path d="M60 '+Y(l)+'H880" stroke="var(--warn)" stroke-width="2"/><text class="t2" x="52" y="'+Math.min(Y(l)+4,Y(1)-10)+'" text-anchor="end">飽和</text>';
-  $('env').innerHTML=h+'<text class="t2" x="470" y="224" text-anchor="middle">時間（一個符號）</text>';
- }
- $('bo').addEventListener('input',draw);$('nx').addEventListener('click',function(){make();draw()});make();draw();
-})();
-</script>
 </body>
 </html>

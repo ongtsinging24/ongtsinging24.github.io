@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通訊基礎：調變、解調與 OFDM</title>
+<meta name="description" content="0 和 1 怎麼放上電波，接收端又怎麼讀回來：星座圖與 QPSK／QAM、OFDM 子載波、峰均功率比與放大器回退、收發兩端的八個步驟，以及距離和雜訊的影響。附三張可以動手調的互動圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFCFD; --ink:#1B2830; --muted:#566873; --rule:#D5DFE4;
+  --code-bg:#EAF0F3; --accent:#1F6F8B; --accent-soft:#DFEEF4;
+  --warn:#9A5418; --warn-soft:#F7EADD;
+  --bad:#A6374B; --bad-soft:#F6E1E5;
+  --ok:#1F6B4A; --ok-soft:#DDF0E5;
+  --bar:#4E7A3A; --bar-track:#E3E9E4;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10171B; --ink:#E0E9ED; --muted:#98A9B2; --rule:#2A373E;
+    --code-bg:#1A242A; --accent:#7CC3DC; --accent-soft:#17303A;
+    --warn:#E0A56A; --warn-soft:#3A2A1A;
+    --bad:#E58B9B; --bad-soft:#3A1E25;
+    --ok:#7FCFA5; --ok-soft:#1B3328;
+    --bar:#9CC686; --bar-track:#26302A;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10171B; --ink:#E0E9ED; --muted:#98A9B2; --rule:#2A373E;
+  --code-bg:#1A242A; --accent:#7CC3DC; --accent-soft:#17303A;
+  --warn:#E0A56A; --warn-soft:#3A2A1A;
+  --bad:#E58B9B; --bad-soft:#3A1E25;
+  --ok:#7FCFA5; --ok-soft:#1B3328;
+  --bar:#9CC686; --bar-track:#26302A;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.75}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;row-gap:16px;max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+.crumb{grid-column:1/-1;font-size:13.5px;color:var(--muted)}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.crumb .sep{margin:0 6px}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:14px;line-height:1.6}
+nav.toc p{margin:0 0 8px;color:var(--muted);font-weight:500}
+nav.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule)}
+nav.toc a{display:block;padding:4px 0 4px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--ink);border-left-color:var(--accent)}
+main{max-width:78ch;min-width:0}
+h1{font-size:2rem;line-height:1.3;margin:0 0 .4em;font-weight:700}
+.lede{color:var(--muted);margin:0 0 2.2em}
+h2{font-size:1.35rem;margin:2.6em 0 .7em;padding-top:.6em;border-top:1px solid var(--rule);font-weight:700}
+h2 .n{color:var(--accent);font-family:var(--mono);font-weight:600;margin-right:.5em}
+h3{font-size:1.05rem;margin:1.8em 0 .5em;font-weight:700}
+p,li{margin:.6em 0}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:3px}
+.scroll{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;font-size:15px;margin:1em 0}
+dl.abbr dt{font-family:var(--mono);font-weight:600}
+dl.abbr dd{margin:0;color:var(--muted)}
+.warn,.ok,.note-box,.bad-box{padding:12px 16px;border-radius:0 6px 6px 0;margin:1.2em 0}
+.warn{background:var(--warn-soft);border-left:3px solid var(--warn)}
+.warn strong{color:var(--warn)}
+.bad-box{background:var(--bad-soft);border-left:3px solid var(--bad)}
+.bad-box strong{color:var(--bad)}
+.ok{background:var(--ok-soft);border-left:3px solid var(--ok)}
+.ok strong{color:var(--ok)}
+.note-box{background:var(--accent-soft);border-left:3px solid var(--accent)}
+.yes{color:var(--ok);font-weight:600} .no{color:var(--bad);font-weight:600} .mid{color:var(--warn);font-weight:600}
+.stars{font-family:var(--mono);letter-spacing:1px;white-space:nowrap}
+.cap{font-size:13.5px;color:var(--muted);margin:.4em 0 1.4em}
+
+main{max-width:86ch}
+ol.steps{padding-left:1.4em}
+figure{margin:1.4em 0;border:1px solid var(--rule);border-radius:8px;padding:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:10px}
+svg text{font-family:var(--sans);fill:var(--ink);font-size:14px}
+svg .t2{fill:var(--muted);font-size:12.5px}
+svg .b{font-weight:700}
+svg .body{fill:var(--code-bg);stroke:var(--muted);stroke-width:1.5}
+svg .part{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+svg .lead{stroke:var(--muted);stroke-width:1;fill:none}
+svg .cov{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .blind{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.2;stroke-dasharray:5 4}
+svg .acc{stroke:var(--accent);stroke-width:3;fill:none}
+svg .fing{fill:#F07A1A;fill-opacity:.85;stroke:#A84E06;stroke-width:1.5}
+svg .lock{fill:#F07A1A;stroke:#A84E06;stroke-width:1.5}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin:1.4em 0;border-top:2px solid var(--ink)}
+.facts div{padding:10px 0;border-bottom:1px solid var(--rule)}
+.facts b{display:block;font-size:1.25rem;line-height:1.4}
+.facts span{font-size:13.5px;color:var(--muted)}
+ul.chk{list-style:none;padding:0;margin:1em 0}
+ul.chk li{margin:0;border-bottom:1px solid var(--rule)}
+ul.chk label{display:grid;grid-template-columns:20px 1fr;gap:12px;padding:9px 4px;cursor:pointer}
+ul.chk input{width:18px;height:18px;margin:5px 0 0;accent-color:var(--accent)}
+ul.chk input:checked+span{color:var(--muted);text-decoration:line-through}
+.chkbar{display:flex;gap:16px;align-items:center;font-size:14px;color:var(--muted)}
+button{font:inherit;font-size:14px;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:6px;padding:4px 12px;cursor:pointer}
+button:hover{background:var(--accent-soft)} button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr;gap:16px;padding:24px 16px 60px}
+  nav.toc{position:static;border-bottom:1px solid var(--rule);padding-bottom:16px}
+  h1{font-size:1.6rem}
+  .facts{grid-template-columns:1fr 1fr}
+}
+
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.lab .ctl{display:grid;gap:14px;font-size:14.5px}
+.lab .ctl label{display:grid;gap:2px}
+.lab .ctl label span{display:flex;justify-content:space-between}
+.lab .ctl b{font-family:var(--mono)}
+.lab input[type=range]{width:100%;accent-color:var(--accent)}
+.lab .seg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lab .seg em{font-style:normal;min-width:4.5em}
+.lab button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.lab .out{width:100%;margin-top:4px}
+.lab .out td:last-child{text-align:right;font-family:var(--mono);white-space:nowrap}
+#iq .g,#cn .g{fill:var(--accent);fill-opacity:.6} #iq .e{fill:var(--bad)} #iq .ax,#cn .ax{stroke:var(--rule)} #iq .th{stroke:var(--muted);stroke-dasharray:4 4}
+#iq .id,#cn .id{fill:none;stroke:var(--ink);stroke-width:1.5}
+#say{margin:14px 0 0;font-weight:500;min-height:3.5em}
+svg .up{stroke:var(--warn);stroke-width:3;fill:none} svg .fu{fill:var(--warn)} svg .fa{fill:var(--accent)}
+@media (max-width:860px){.lab{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="crumb" aria-label="麵包屑"><a href="../">筆記與教學</a><span class="sep">/</span><a href="./">射頻與通訊原理</a><span class="sep">/</span>調變、解調與 OFDM</nav>
+<nav class="toc" aria-label="目錄"><p>目錄</p><ol><li><a href="#abbr">縮寫說明</a></li><li><a href="#s1">1. 先看結論</a></li><li><a href="#s2">2. 調變：位元怎麼變成電波</a></li><li><a href="#s3">3. OFDM：很多子載波一起送</a></li><li><a href="#s4">4. 峰值為什麼是問題</a></li><li><a href="#s5">5. 發射端的完整流程</a></li><li><a href="#s6">6. 解調：接收端怎麼還原</a></li><li><a href="#s7">7. 動手試：距離怎麼弄壞訊號</a></li><li><a href="#s8">8. 其他調變方式</a></li><li><a href="#s9">9. 資料來源</a></li></ol></nav>
+<main>
+<h1>通訊基礎：調變、解調與 OFDM</h1>
+<p class="lede">Wi-Fi、4G／5G 和無人機圖傳都用同一套方法傳資料。這篇從一個位元講到完整的收發流程。</p>
+<section id="abbr">
+<h2><span class="n">0</span>縮寫說明</h2>
+<dl class="abbr"><dt>QPSK／QAM</dt><dd>Quadrature Phase Shift Keying／Quadrature Amplitude Modulation，用相位或振幅代表位元的調變方式</dd><dt>OFDM</dt><dd>Orthogonal Frequency-Division Multiplexing，正交分頻多工</dd><dt>CP</dt><dd>Cyclic Prefix，循環前綴，符號前面的保護段</dd><dt>FFT</dt><dd>Fast Fourier Transform，快速傅立葉轉換，把波形拆成各個頻率</dd><dt>IFFT</dt><dd>Inverse Fast Fourier Transform，反向快速傅立葉轉換，把各頻率合成波形</dd><dt>ZC</dt><dd>Zadoff-Chu 序列，收發兩端都知道的同步訊號</dd><dt>CRC</dt><dd>Cyclic Redundancy Check，循環冗餘檢查碼</dd><dt>SNR</dt><dd>Signal-to-Noise Ratio，訊號雜訊比</dd><dt>PA</dt><dd>Power Amplifier，功率放大器</dd><dt>PAPR</dt><dd>Peak-to-Average Power Ratio，峰均功率比</dd><dt>EVM</dt><dd>Error Vector Magnitude，誤差向量幅度，星座點偏離理想位置的程度</dd><dt>FM／FSK</dt><dd>Frequency Modulation／Frequency-Shift Keying，調頻／頻移鍵控，用頻率變化帶訊號</dd><dt>GFSK</dt><dd>Gaussian Frequency-Shift Keying，高斯頻移鍵控</dd><dt>LoRa</dt><dd>Long Range，速度慢、距離遠的展頻調變</dd><dt>EIRP</dt><dd>Equivalent Isotropically Radiated Power，等效全向輻射功率</dd><dt>dBm</dt><dd>功率單位；每多 3 dB，功率約加倍</dd><dt>FCC／CE</dt><dd>美國／歐盟的無線電規範</dd></dl>
+</section>
+<section id="s1">
+<h2><span class="n">1</span>先看結論</h2>
+<ul><li><strong>調變把 0 和 1 放上電波，解調再把它讀回來。</strong>兩端的步驟一一對應，順序相反。</li><li><strong>點越密，速度越快，也越怕雜訊。</strong>訊號好用 64QAM，訊號差退回 QPSK。</li><li><strong>OFDM 把資料分給許多子載波同時送。</strong>抗反射、抗局部干擾，代價是峰值高，放大器要留餘裕。</li><li><strong>接收端比較難做。</strong>要先找到起點、校正頻率、補償通道，才能開始讀資料。</li></ul><p>三張圖可以動手試：<a href="#s2">位元與波形</a>、<a href="#s4">放大器削峰</a>、<a href="#s7">距離與雜訊</a>。</p>
+</section>
+<section id="s2">
+<h2><span class="n">2</span>調變：位元怎麼變成電波</h2>
+<p><strong>調變</strong>是讓電波跟著資料改變，<strong>解調</strong>是從電波把資料讀回來，兩者互為反向。電波能改的有三樣：<strong>強弱（振幅）、相位、頻率</strong>。</p>
+<h3>位元變成星座點</h3><p>把振幅和相位畫成平面，每個約定好的位置代表一組位元，這張圖就叫<strong>星座圖</strong>。離中心多遠是振幅，角度是相位。下面用 QPSK 示範，每 2 個位元決定一個相位。按位元可以切換 0 和 1：</p>
+<figure><div id="bits" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px" role="group" aria-label="要傳送的 8 個位元"></div>
+<svg id="wav" viewBox="0 0 900 250" role="img" aria-label="左邊是 QPSK 星座圖，右邊是四個符號對應的電波波形"></svg>
+<figcaption>左邊圈內的數字，是第幾個符號落在這個點。右邊每一格是一個符號，形狀相同，只有起始相位不同；相鄰兩格相位不同時，交界處會轉折。每格畫 2 個週期，只是示意，實際上一個符號包含的週期多很多。</figcaption></figure>
+<p>相鄰的點只差 1 個位元，這種排法叫 <strong>Gray 編碼</strong>。雜訊把點推到隔壁格時，只會錯 1 個位元，比較好修正。</p>
+<h3>一次帶更多位元</h3><div class="scroll"><table><thead><tr><th>調變</th><th class="num">星座點數</th><th class="num">每符號位元</th><th class="num">600 個子載波的原始速率</th><th>特性</th></tr></thead><tbody><tr><td>QPSK</td><td class="num">4</td><td class="num">2</td><td class="num">16.8 Mbps</td><td>點離得遠，最耐雜訊</td></tr><tr><td>16QAM</td><td class="num">16</td><td class="num">4</td><td class="num">33.6 Mbps</td><td>折衷</td></tr><tr><td>64QAM</td><td class="num">64</td><td class="num">6</td><td class="num">50.5 Mbps</td><td>點很密，需要很乾淨的訊號</td></tr></tbody></table></div><p class="cap">速率以<a href="#s6">第 6 節</a>的 DroneID 參數試算：600 個子載波、每個符號約 71.4 µs（含 CP），假設連續發送，未扣糾錯碼。DroneID 本身只用 QPSK，而且是間歇發送；16QAM、64QAM 兩列只是示範倍數關係。</p>
+<p>系統會隨訊號品質換檔：訊號好用密的，訊號差退回 QPSK。這叫<strong>適應性調變</strong>，Wi-Fi 和手機網路都這樣做。各檔能撐多遠，可以在<a href="#s7">第 7 節</a>試。</p>
+
+</section>
+<section id="s3">
+<h2><span class="n">3</span>OFDM：很多子載波一起送</h2>
+<p>OFDM 把一條寬頻道切成許多窄的<strong>子載波</strong>，每個子載波各放一個星座點，再用 <strong>IFFT</strong> 一次合成一段波形送出。</p><ul><li><strong>抗反射：</strong>每個符號拉得比較長，再加上 CP 保護段，反射波不容易蓋到下一個符號。</li><li><strong>抗局部干擾：</strong>壞掉幾個子載波，還能靠糾錯碼補回來。</li><li><strong>代價是峰值高：</strong>許多子載波剛好同相時，瞬間功率會衝得很高。功率放大器要預留餘裕，否則波形失真，星座點會變散，還會干擾鄰近頻道。下一節詳細說明。</li></ul>
+
+</section>
+<section id="s4">
+<h2><span class="n">4</span>峰值為什麼是問題</h2>
+<p>一句話：<strong>平均功率不高，但偶爾冒出很高的尖峰。放大器得為尖峰留空間，平常只能用到一小部分能力。</strong></p>
+<p><strong>峰值從哪來。</strong>每個子載波都是一個正弦波，相位由資料決定，等同隨機。多數時候互相抵消一部分，偶爾很多個同時到頂，就疊出尖峰。峰值和平均的比值叫 <strong>PAPR</strong>。</p><div class="scroll"><table><thead><tr><th>600 個子載波的情況</th><th class="num">峰值比平均高</th></tr></thead><tbody><tr><td>全部同相（理論極限，幾乎不會發生）</td><td class="num">27.8 dB</td></tr><tr><td>一般符號（九成落在這裡）</td><td class="num">約 8–10 dB</td></tr><tr><td>每 1,000 個符號約出現 1 次</td><td class="num">約 11–12 dB</td></tr></tbody></table></div><p>尖峰很短：瞬間功率超過平均 8 dB 的時間只有約 0.2%。為了這 0.2%，要準備大好幾倍的放大器。</p>
+<p><strong>放大器為什麼怕尖峰。</strong>PA 接近飽和時，輸出跟不上輸入，尖峰會被壓扁。所以平均功率要壓低一段，叫做<strong>回退</strong>。拉動下面的滑桿，看回退不夠時會怎樣：</p>
+<figure><div class="lab"><div class="ctl"><label><span>回退（飽和功率比平均高） <b id="vb"></b></span><input id="bo" type="range" min="0" max="13" step="0.5" value="4"></label>
+<div><button type="button" id="nx">換一個符號</button></div>
+<table class="out"><tbody><tr><td>這個符號的 PAPR</td><td id="q1"></td></tr><tr><td>被削掉的時間</td><td id="q2"></td></tr><tr><td>EVM（星座點偏離程度）</td><td id="q3"></td></tr><tr><td>平均送 27 dBm 時，PA 飽和功率要有</td><td id="q4"></td></tr><tr><td>理想 Class B 效率</td><td id="q5"></td></tr></tbody></table></div>
+<svg id="cn" viewBox="0 0 400 400" role="img" aria-label="放大器削峰後的 64QAM 星座圖"></svg></div>
+<svg id="env" viewBox="0 0 900 230" role="img" aria-label="一個 OFDM 符號的瞬間功率，與放大器的飽和線" style="margin-top:14px"></svg>
+<figcaption>下圖是一個 OFDM 符號的瞬間功率，橘線是飽和功率，紅色是被削掉的部分；右上是削峰後的 64QAM 星座圖。以 600 個子載波即時計算，放大器簡化成「到頂就削平」，不含雜訊。真實 PA 在到頂之前就開始失真，EVM 會更差。</figcaption></figure>
+<p><strong>預留不夠的後果。</strong>壓扁波形會讓子載波兩兩混出新頻率，例如 <code>2f1 - f2</code>，這叫<strong>互調</strong>。子載波等間隔排列，所以產物會落在兩個地方：</p><ul><li><strong>自己的頻道內：</strong>星座點變散。它和訊號重疊，濾波器濾不掉。</li><li><strong>頻道外：</strong>頻譜兩側長出「肩膀」，干擾鄰近頻道，也可能過不了法規。這叫<a href="tx-noise-floor-and-spurs.html">頻譜再生</a>。</li></ul><p>互調怎麼產生，見<a href="harmonics-and-intermodulation.html">主波諧波與互調</a>。</p>
+<p><strong>點越密，越不能容忍失真。</strong>以 LTE 基地台的 EVM 上限為例：QPSK 17.5%、16QAM 12.5%、64QAM 8%。所以 64QAM 要回退更多、送得更小聲。<strong>高速模式飛不遠有兩個原因：</strong>接收端需要更乾淨的訊號，發射端又常得降功率。</p>
+<p><strong>工程上的解法：</strong></p><ul><li><strong>削峰（CFR）：</strong>先在數位端削掉尖峰再濾波，用一點 EVM 換較小的回退。</li><li><strong>數位預失真（DPD）：</strong>預先反向扭曲訊號，抵消 PA 的失真。救不了超過飽和點的尖峰。</li><li><strong>Doherty、包絡追蹤：</strong>讓 PA 在回退時仍有較好的效率。</li><li><strong>換波形：</strong>4G 手機上行改用峰值較低的 SC-FDMA，就是為了省電。</li></ul>
+
+</section>
+<section id="s5">
+<h2><span class="n">5</span>發射端的完整流程</h2>
+<figure><svg viewBox="0 0 900 220" role="img" aria-label="調變與發射的八個步驟流程圖"><rect class="part" x="10" y="20" width="190" height="60" rx="6"/><text class="b" x="105.0" y="46" text-anchor="middle">1. 加上 CRC</text><text class="t2" x="105.0" y="66" text-anchor="middle">讓對方能驗證</text><path class="acc" d="M200 50H225"/><path class="fa" d="M235 50l-12 -7v14z"/><rect class="part" x="235" y="20" width="190" height="60" rx="6"/><text class="b" x="330.0" y="46" text-anchor="middle">2. 糾錯編碼＋擾碼</text><text class="t2" x="330.0" y="66" text-anchor="middle">多送備援、打散位元</text><path class="acc" d="M425 50H450"/><path class="fa" d="M460 50l-12 -7v14z"/><rect class="cov" x="460" y="20" width="190" height="60" rx="6"/><text class="b" x="555.0" y="46" text-anchor="middle">3. 對應星座點</text><text class="t2" x="555.0" y="66" text-anchor="middle">位元變成點</text><path class="acc" d="M650 50H675"/><path class="fa" d="M685 50l-12 -7v14z"/><rect class="part" x="685" y="20" width="190" height="60" rx="6"/><text class="b" x="780.0" y="46" text-anchor="middle">4. 排上子載波</text><text class="t2" x="780.0" y="66" text-anchor="middle">插入已知序列</text><rect class="cov" x="10" y="130" width="190" height="60" rx="6"/><text class="b" x="105.0" y="156" text-anchor="middle">5. IFFT</text><text class="t2" x="105.0" y="176" text-anchor="middle">合成一段波形</text><path class="acc" d="M200 160H225"/><path class="fa" d="M235 160l-12 -7v14z"/><rect class="part" x="235" y="130" width="190" height="60" rx="6"/><text class="b" x="330.0" y="156" text-anchor="middle">6. 加上 CP</text><text class="t2" x="330.0" y="176" text-anchor="middle">複製尾巴當保護段</text><path class="acc" d="M425 160H450"/><path class="fa" d="M460 160l-12 -7v14z"/><rect class="part" x="460" y="130" width="190" height="60" rx="6"/><text class="b" x="555.0" y="156" text-anchor="middle">7. 升頻</text><text class="t2" x="555.0" y="176" text-anchor="middle">搬到 2.4／5.8 GHz</text><path class="acc" d="M650 160H675"/><path class="fa" d="M685 160l-12 -7v14z"/><rect class="part" x="685" y="130" width="190" height="60" rx="6"/><text class="b" x="780.0" y="156" text-anchor="middle">8. 放大、發射</text><text class="t2" x="780.0" y="176" text-anchor="middle">經功率放大器到天線</text><path class="lead" d="M780 80V105H105V122"/><path d="M105 130l-6 -10h12z" style="fill:var(--muted)"/></svg><figcaption>發射端的一般順序。嚴格說「調變」是步驟 3–7，前兩步是為了讓接收端能修錯和驗證。</figcaption></figure><h3>發射與接收一一對應</h3><div class="scroll"><table><thead><tr><th>發射端做的事</th><th>接收端的反向動作（第 6 節）</th></tr></thead><tbody><tr><td>1. 加上 CRC</td><td>8. CRC 檢查</td></tr><tr><td>2. 糾錯編碼＋擾碼</td><td>7. 解擾＋解碼</td></tr><tr><td>3. 對應星座點</td><td>6. 判讀星座點</td></tr><tr><td>4. 插入已知序列</td><td>1. 找起點、5. 等化，都靠它</td></tr><tr><td>5. IFFT</td><td>4. FFT</td></tr><tr><td>6. 加上 CP</td><td>3. 去掉 CP</td></tr><tr><td>7. 升頻</td><td>降回基頻，再做 2. 校正頻率</td></tr><tr><td>8. 放大、發射</td><td>天線接收、低雜訊放大</td></tr></tbody></table></div><p>解調比調變難：發射端知道自己送什麼，接收端得先猜出<strong>什麼時候開始、頻率偏了多少、通道把波形變成什麼樣</strong>，才能開始讀資料。</p>
+
+</section>
+<section id="s6">
+<h2><span class="n">6</span>解調：接收端怎麼還原</h2>
+<figure><svg viewBox="0 0 900 220" role="img" aria-label="解調八步驟流程圖"><rect class="part" x="10" y="20" width="190" height="60" rx="6"/><text class="b" x="105.0" y="46" text-anchor="middle">1. 找起點</text><text class="t2" x="105.0" y="66" text-anchor="middle">比對已知序列</text><path class="acc" d="M200 50H225"/><path class="fa" d="M235 50l-12 -7v14z"/><rect class="part" x="235" y="20" width="190" height="60" rx="6"/><text class="b" x="330.0" y="46" text-anchor="middle">2. 校正頻率</text><text class="t2" x="330.0" y="66" text-anchor="middle">消除兩端頻差</text><path class="acc" d="M425 50H450"/><path class="fa" d="M460 50l-12 -7v14z"/><rect class="part" x="460" y="20" width="190" height="60" rx="6"/><text class="b" x="555.0" y="46" text-anchor="middle">3. 去掉 CP</text><text class="t2" x="555.0" y="66" text-anchor="middle">丟掉保護段</text><path class="acc" d="M650 50H675"/><path class="fa" d="M685 50l-12 -7v14z"/><rect class="cov" x="685" y="20" width="190" height="60" rx="6"/><text class="b" x="780.0" y="46" text-anchor="middle">4. FFT</text><text class="t2" x="780.0" y="66" text-anchor="middle">拆成子載波</text><rect class="part" x="10" y="130" width="190" height="60" rx="6"/><text class="b" x="105.0" y="156" text-anchor="middle">5. 等化</text><text class="t2" x="105.0" y="176" text-anchor="middle">補償通道變形</text><path class="acc" d="M200 160H225"/><path class="fa" d="M235 160l-12 -7v14z"/><rect class="cov" x="235" y="130" width="190" height="60" rx="6"/><text class="b" x="330.0" y="156" text-anchor="middle">6. 判讀星座點</text><text class="t2" x="330.0" y="176" text-anchor="middle">點變成位元</text><path class="acc" d="M425 160H450"/><path class="fa" d="M460 160l-12 -7v14z"/><rect class="part" x="460" y="130" width="190" height="60" rx="6"/><text class="b" x="555.0" y="156" text-anchor="middle">7. 解擾＋解碼</text><text class="t2" x="555.0" y="176" text-anchor="middle">修正錯誤位元</text><path class="acc" d="M650 160H675"/><path class="fa" d="M685 160l-12 -7v14z"/><rect class="part" x="685" y="130" width="190" height="60" rx="6"/><text class="b" x="780.0" y="156" text-anchor="middle">8. CRC 檢查</text><text class="t2" x="780.0" y="176" text-anchor="middle">確認內容正確</text><path class="lead" d="M780 80V105H105V122"/><path d="M105 130l-6 -10h12z" style="fill:var(--muted)"/></svg><figcaption>接收端的一般順序。步驟 1–5 在把波形對齊、整理乾淨，步驟 6 才真正讀出資料，7–8 負責修錯與驗證。</figcaption></figure><h3>用真實訊號對照：DroneID</h3><p>DJI 無人機會廣播一種識別訊號 <strong>DroneID</strong>。它用 OFDM，參數接近 4G LTE，研究者已完整解開，正好拿來看每一步的實際數字。</p><div class="scroll"><table><thead><tr><th>步驟</th><th>在做什麼</th><th>DroneID 的實際數字</th></tr></thead><tbody><tr><td>1. 找起點</td><td>拿已知的 ZC 序列去比對，對上的位置就是封包起點</td><td>9 個符號裡有 2 個是 ZC</td></tr><tr><td>2. 校正頻率</td><td>兩端的振盪器有誤差，不修正的話子載波會互相干擾</td><td>子載波間隔 15 kHz</td></tr><tr><td>3. 去掉 CP</td><td>CP 是把符號尾巴複製到前面的保護段，用來吸收反射波</td><td>72 個取樣點，約 4.7 µs；第 1、9 個符號為 80 點</td></tr><tr><td>4. FFT</td><td>把時間上的波形拆成一個個子載波</td><td>1024 點；其中 600 個載資料</td></tr><tr><td>5. 等化</td><td>用已知序列推算通道造成的衰減與相位偏轉，再反向補償</td><td>以 ZC 符號估計</td></tr><tr><td>6. 判讀星座點</td><td>看每個點落在哪一格</td><td>QPSK，每個符號 600 × 2 = 1,200 位元</td></tr><tr><td>7. 解擾＋解碼</td><td>還原打散過的位元，並修正錯誤</td><td>Gold 序列、Turbo 碼</td></tr><tr><td>8. CRC 檢查</td><td>核對檢查碼，不符就丟棄</td><td>通過才算有效封包</td></tr></tbody></table></div><p class="cap">4.7 µs 由 72 ÷ 15.36 MHz 換算，相當於反射路徑比直達路徑多約 1.4 km 以內都能吸收。步驟順序依論文與開源專案整理，細節因實作而異。</p><div class="note-box"><strong>解調不等於解密。</strong>解調只是把電波還原成位元。內容如果加密過，沒有金鑰還是看不懂。</div>
+</section>
+<section id="s7">
+<h2><span class="n">7</span>動手試：距離怎麼弄壞訊號</h2>
+<p>先把距離慢慢拉遠，看點散開。再切換調變，比較誰先撐不住。</p><figure><div class="lab"><div class="ctl">
+<label><span>距離 <b id="vd"></b></span><input id="d" type="range" min="-1" max="1.301" step="0.01" value="0"></label>
+<label><span>遮擋造成的額外損耗 <b id="vl"></b></span><input id="l" type="range" min="0" max="40" step="1" value="0"></label>
+<div class="seg" data-k="p"><em>發射功率</em><button type="button" data-v="33">33 dBm（FCC）</button><button type="button" data-v="20">20 dBm（CE）</button></div>
+<div class="seg" data-k="w"><em>頻寬</em><button type="button" data-v="10">10 MHz</button><button type="button" data-v="20">20 MHz</button><button type="button" data-v="40">40 MHz</button></div>
+<div class="seg" data-k="m"><em>調變</em><button type="button" data-v="4">QPSK</button><button type="button" data-v="16">16QAM</button><button type="button" data-v="64">64QAM</button></div>
+<table class="out"><tbody><tr><td>接收功率</td><td id="o1"></td></tr><tr><td>雜訊底</td><td id="o2"></td></tr><tr><td>SNR</td><td id="o3"></td></tr><tr><td>符號錯誤率（解碼修正前）</td><td id="o4"></td></tr></tbody></table>
+</div><svg id="iq" viewBox="0 0 400 400" role="img" aria-label="星座圖：接收到的符號分布"></svg></div>
+<p id="say" aria-live="polite"></p>
+<figcaption>空心圈是理想位置，藍點是判對的符號，紅點是落到別格而判錯的。簡化模型：2.44 GHz 自由空間損耗、接收天線 0 dBi、雜訊指數 6 dB，不含干擾、多路徑與多天線增益。用來看趨勢，不能拿來估實際通訊距離。</figcaption></figure><ul><li><strong>距離加倍，訊號少 6 dB。</strong>遮擋 20 dB，等於在空曠處飛遠 10 倍。</li><li><strong>頻寬加倍，雜訊多 3 dB。</strong>所以頻寬越大畫質越好，但也越不耐遠。</li><li><strong>訊號變差時換慢一點的調變，</strong>就能用速度換連線。Wi-Fi 離路由器越遠速度越低，背後就是這類取捨。</li></ul>
+</section>
+<section id="s8">
+<h2><span class="n">8</span>其他調變方式</h2>
+<div class="scroll"><table><thead><tr><th>方式</th><th>改變什麼</th><th>用在哪裡</th><th>特性</th></tr></thead><tbody><tr><td>FM（類比調頻）</td><td>頻率隨畫面訊號連續變化</td><td>類比圖傳</td><td>沒有位元，直接還原畫面；變差時出現雪花</td></tr><tr><td>FSK／GFSK</td><td>用不同頻率代表 0 和 1；GFSK 讓轉換更平滑</td><td>藍牙基本速率、部分遙控器</td><td>電路簡單省電，速度不高</td></tr><tr><td>LoRa</td><td>頻率持續掃動，用掃動的起點代表資料</td><td>ELRS 等遙控</td><td>很慢，但訊號低於雜訊也可能解出來</td></tr><tr><td>OFDM＋QPSK／QAM</td><td>許多子載波的振幅與相位</td><td>DroneID、Wi-Fi、4G／5G</td><td>速度快，收發端都較複雜</td></tr></tbody></table></div>
+</section>
+<section id="s9">
+<h2><span class="n">9</span>資料來源</h2>
+<ul><li><a href="https://www.ndss-symposium.org/wp-content/uploads/2023-217-paper.pdf">NDSS 2023 論文：DJI 無人機安全與 DroneID</a>（OFDM 參數）</li><li><a href="https://github.com/proto17/dji_droneid">proto17/dji_droneid</a>（解調實作）</li><li>EVM 上限取自 3GPP TS 36.104（LTE 基地台規範），憑既有知識引用，這次沒有重新查閱原文。</li><li>其餘是通用的通訊原理。PAPR 的統計值以 4 萬個隨機 QPSK 符號模擬得到（600 個子載波、4096 點）。</li></ul><p class="cap">整理日期 2026-12-26。原本是<a href="../outdoor/drone/drone-signal-demod-video-link.html">無人機訊號篇</a>的一部分，因為內容通用而獨立成篇。</p>
+</section>
+</main>
+</div>
+<script>
+(function(){
+ var $=function(i){return document.getElementById(i)},st={p:33,w:20,m:16},N=600,r=[],seed=7;
+ function u(){seed=(seed*16807)%2147483647;return seed/2147483647}
+ for(var i=0;i<N;i++){var a=Math.sqrt(-2*Math.log(u())),b=2*Math.PI*u();r.push([u(),u(),a*Math.cos(b),a*Math.sin(b)])}
+ function erfc(x){var t=1/(1+.3275911*x);return t*(.254829592+t*(-.284496736+t*(1.421413741+t*(-1.453152027+t*1.061405429))))*Math.exp(-x*x)}
+ function draw(){
+  var d=Math.pow(10,+$('d').value),l=+$('l').value,rx=st.p-(20*Math.log10(d)+20*Math.log10(2440)+32.44)-l,nf=-174+10*Math.log10(st.w*1e6)+6,snr=rx-nf,s=Math.pow(10,snr/10),n=Math.sqrt(st.m);
+  var q=.5*erfc(Math.sqrt(3*s/(st.m-1))/Math.SQRT2),pp=2*(1-1/n)*q,ser=1-(1-pp)*(1-pp);
+  $('vd').textContent=d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km';$('vl').textContent=l+' dB';
+  $('o1').textContent=rx.toFixed(0)+' dBm';$('o2').textContent=nf.toFixed(0)+' dBm';$('o3').textContent=snr.toFixed(0)+' dB';
+  $('o4').textContent=ser<1e-4?'< 0.01%':(ser*100).toFixed(ser<.01?2:ser<.1?1:0)+'%';
+  var k=Math.sqrt(3/(2*(st.m-1))),sg=Math.sqrt(1/(2*s)),R=1.7,X=function(v){return 200+v/R*200},h='<path class="ax" d="M200 0V400M0 200H400"/>',c,e;
+  for(var i=1;i<n;i++){var g=X((2*i-n)*k);h+='<path class="th" d="M'+g+' 0V400M0 '+g+'H400"/>'}
+  var good='',bad='';
+  r.forEach(function(z){var a=Math.floor(z[0]*n),b=Math.floor(z[1]*n),x=(2*a-n+1)*k+z[2]*sg,y=(2*b-n+1)*k+z[3]*sg,
+   f=function(v){return Math.max(0,Math.min(n-1,Math.round((v/k+n-1)/2)))},ok=f(x)===a&&f(y)===b;
+   if(Math.abs(x)>R||Math.abs(y)>R)return;c='<circle class="'+(ok?'g':'e')+'" cx="'+X(x).toFixed(1)+'" cy="'+X(-y).toFixed(1)+'" r="2.6"/>';ok?good+=c:bad+=c});
+  h+=good+bad;for(var a=0;a<n;a++)for(var b=0;b<n;b++)h+='<circle class="id" cx="'+X((2*a-n+1)*k)+'" cy="'+X((2*b-n+1)*k)+'" r="6"/>';
+  $('iq').innerHTML=h;
+  $('say').textContent=ser<.001?'點很集中，幾乎不會判錯。這時可以用更快的調變。':ser<.1?'開始有點跨到隔壁格，糾錯碼通常還補得回來。':ser<.35?'錯誤很多，要換較慢的調變或縮小頻寬才穩。':'點已經糊成一片，這個設定很難維持連線。';
+  document.querySelectorAll('.seg').forEach(function(g){g.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.v===st[g.dataset.k])})});
+ }
+ document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){st[b.parentNode.dataset.k]=+b.dataset.v;draw()})});
+ $('d').addEventListener('input',draw);$('l').addEventListener('input',draw);draw();
+})();
+</script>
+<script>
+(function(){
+ var b=[0,0,0,1,1,1,1,0],B=document.getElementById('bits'),W=document.getElementById('wav');
+ function draw(){
+  var h='<path d="M20 125H230M125 20V230" stroke="var(--rule)"/><circle cx="125" cy="125" r="85" fill="none" stroke="var(--rule)"/>',at={};
+  for(var s=0;s<4;s++){var k=''+b[2*s]+b[2*s+1];(at[k]=at[k]||[]).push(s+1)}
+  ['00','01','10','11'].forEach(function(k){var x=125+(k[0]==='0'?60:-60),y=125-(k[1]==='0'?60:-60),n=at[k];
+   h+='<circle cx="'+x+'" cy="'+y+'" r="'+(n?17:6)+'" class="'+(n?'cov':'part')+'"/>'+(n?'<text class="b" x="'+x+'" y="'+(y+5)+'" text-anchor="middle" style="font-size:'+(n.length>2?9:12)+'px">'+n.join(',')+'</text>':'')+'<text class="t2" x="'+x+'" y="'+(y+(k[1]==='0'?-24:34))+'" text-anchor="middle">'+k+'</text>'});
+  var d='';
+  for(var s=0;s<4;s++){var x0=280+s*150,I=b[2*s]?-1:1,Q=b[2*s+1]?-1:1,p=Math.atan2(Q,I),g=Math.round((p*180/Math.PI+360)%360);
+   h+='<path d="M'+x0+' 50V215" stroke="var(--rule)" stroke-dasharray="4 4"/><text class="b" x="'+(x0+75)+'" y="30" text-anchor="middle">第 '+(s+1)+' 個：'+b[2*s]+b[2*s+1]+'</text><text class="t2" x="'+(x0+75)+'" y="238" text-anchor="middle">相位 '+g+'°</text>';
+   for(var i=0;i<=75;i++)d+=(d?'L':'M')+(x0+i*2)+' '+(132-62*Math.cos(4*Math.PI*i/75+p)).toFixed(1)}
+  W.innerHTML=h+'<path d="M880 50V215" stroke="var(--rule)" stroke-dasharray="4 4"/><path d="M280 132H880" stroke="var(--rule)"/><path class="acc" style="stroke-width:2.5" d="'+d+'"/>';
+ }
+ b.forEach(function(v,i){var e=document.createElement('button');e.type='button';e.style.fontFamily='var(--mono)';if(i&&i%2===0)e.style.marginLeft='14px';
+  function t(){e.textContent=b[i];e.setAttribute('aria-label','第 '+(i+1)+' 個位元：'+b[i])}
+  e.addEventListener('click',function(){b[i]^=1;t();draw()});t();B.appendChild(e)});
+ draw();
+})();
+</script>
+<script>
+(function(){
+ var $=function(i){return document.getElementById(i)},M=2048,K=600,C=new Float64Array(M),Sn=new Float64Array(M),seed=11,D,re,im,avg;
+ for(var i=0;i<M;i++){C[i]=Math.cos(2*Math.PI*i/M);Sn[i]=Math.sin(2*Math.PI*i/M)}
+ function u(){seed=(seed*16807)%2147483647;return seed/2147483647}
+ function bin(k){return k<300?k+1:M-600+k}
+ function make(){D=[];re=new Float64Array(M);im=new Float64Array(M);avg=0;
+  for(var k=0;k<K;k++){var a=2*Math.floor(u()*8)-7,b=2*Math.floor(u()*8)-7,f=bin(k);D.push([a,b]);
+   for(var n=0,j=0;n<M;n++,j=(j+f)%M){re[n]+=a*C[j]-b*Sn[j];im[n]+=a*Sn[j]+b*C[j]}}
+  for(var n=0;n<M;n++)avg+=(re[n]*re[n]+im[n]*im[n])/M}
+ function draw(){
+  var bo=+$('bo').value,lim=avg*Math.pow(10,bo/10),x=new Float64Array(M),y=new Float64Array(M),cut=0,pk=0,p=[];
+  for(var n=0;n<M;n++){var q=re[n]*re[n]+im[n]*im[n],g=q>lim?Math.sqrt(lim/q):1;if(q>lim)cut++;pk=Math.max(pk,q);p.push(q/avg);x[n]=re[n]*g;y[n]=im[n]*g}
+  var R=[],num=0,den=0,k,n,j;
+  for(k=0;k<K;k++){var a=0,b=0,f=bin(k);for(n=0,j=0;n<M;n++,j=(j+f)%M){a+=x[n]*C[j]+y[n]*Sn[j];b+=y[n]*C[j]-x[n]*Sn[j]}a/=M;b/=M;R.push([a,b]);num+=a*D[k][0]+b*D[k][1];den+=D[k][0]*D[k][0]+D[k][1]*D[k][1]}
+  var G=num/den,e=0;R.forEach(function(z,k){z[0]/=G;z[1]/=G;e+=Math.pow(z[0]-D[k][0],2)+Math.pow(z[1]-D[k][1],2)});
+  var evm=100*Math.sqrt(e/den),W=27+bo;
+  $('vb').textContent=bo.toFixed(1)+' dB';$('q1').textContent=(10*Math.log10(pk/avg)).toFixed(1)+' dB';$('q2').textContent=(100*cut/M).toFixed(1)+'%';$('q3').textContent=evm.toFixed(1)+'%';
+  $('q4').textContent=W.toFixed(1)+' dBm（'+(Math.pow(10,W/10)/1000).toFixed(1)+' W）';$('q5').textContent=(78.5*Math.pow(10,-bo/20)).toFixed(0)+'%';
+  var X=function(v){return 200+v*21},h='<path class="ax" d="M200 0V400M0 200H400"/>';
+  R.forEach(function(z){h+='<circle class="g" cx="'+X(z[0]).toFixed(1)+'" cy="'+X(-z[1]).toFixed(1)+'" r="2.4"/>'});
+  for(var a=-7;a<8;a+=2)for(var b=-7;b<8;b+=2)h+='<circle class="id" cx="'+X(a)+'" cy="'+X(b)+'" r="5"/>';$('cn').innerHTML=h;
+  var top=Math.max(12,pk/avg*1.08),Y=function(v){return 205-v/top*185},XX=function(n){return 60+n/M*820},l=Math.pow(10,bo/10),d='M60 205',c='';
+  p.forEach(function(v,n){d+='L'+XX(n).toFixed(1)+' '+Y(v).toFixed(1);if(v>l)c+='M'+XX(n).toFixed(1)+' '+Y(l).toFixed(1)+'V'+Y(v).toFixed(1)});
+  h='<path d="'+d+'L880 205Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><path d="'+c+'" stroke="var(--bad)" stroke-width="1.6"/><path d="M60 205H880" stroke="var(--muted)"/><path d="M60 '+Y(1)+'H880" stroke="var(--ink)" stroke-dasharray="4 4"/><text class="t2" x="52" y="'+(Y(1)+4)+'" text-anchor="end">平均</text>';
+  if(l<top)h+='<path d="M60 '+Y(l)+'H880" stroke="var(--warn)" stroke-width="2"/><text class="t2" x="52" y="'+Math.min(Y(l)+4,Y(1)-10)+'" text-anchor="end">飽和</text>';
+  $('env').innerHTML=h+'<text class="t2" x="470" y="224" text-anchor="middle">時間（一個符號）</text>';
+ }
+ $('bo').addEventListener('input',draw);$('nx').addEventListener('click',function(){make();draw()});make();draw();
+})();
+</script>
+</body>
+</html>
