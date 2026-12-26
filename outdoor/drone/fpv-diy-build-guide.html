@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自組 FPV 穿越機入門</title>
+<meta name="description" content="給飛過 Avata、想自己組 FPV 穿越機的人：和 DJI 成品機的差別、零件與接線圖、從模擬器到 3.5 吋的四步路線與預算、組裝順序、通電前檢查表，以及台灣的登錄與註冊規定。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFCFD; --ink:#1B2830; --muted:#566873; --rule:#D5DFE4;
+  --code-bg:#EAF0F3; --accent:#1F6F8B; --accent-soft:#DFEEF4;
+  --warn:#9A5418; --warn-soft:#F7EADD;
+  --bad:#A6374B; --bad-soft:#F6E1E5;
+  --ok:#1F6B4A; --ok-soft:#DDF0E5;
+  --bar:#4E7A3A; --bar-track:#E3E9E4;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10171B; --ink:#E0E9ED; --muted:#98A9B2; --rule:#2A373E;
+    --code-bg:#1A242A; --accent:#7CC3DC; --accent-soft:#17303A;
+    --warn:#E0A56A; --warn-soft:#3A2A1A;
+    --bad:#E58B9B; --bad-soft:#3A1E25;
+    --ok:#7FCFA5; --ok-soft:#1B3328;
+    --bar:#9CC686; --bar-track:#26302A;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10171B; --ink:#E0E9ED; --muted:#98A9B2; --rule:#2A373E;
+  --code-bg:#1A242A; --accent:#7CC3DC; --accent-soft:#17303A;
+  --warn:#E0A56A; --warn-soft:#3A2A1A;
+  --bad:#E58B9B; --bad-soft:#3A1E25;
+  --ok:#7FCFA5; --ok-soft:#1B3328;
+  --bar:#9CC686; --bar-track:#26302A;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.75}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;row-gap:16px;max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+.crumb{grid-column:1/-1;font-size:13.5px;color:var(--muted)}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.crumb .sep{margin:0 6px}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:14px;line-height:1.6}
+nav.toc p{margin:0 0 8px;color:var(--muted);font-weight:500}
+nav.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule)}
+nav.toc a{display:block;padding:4px 0 4px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--ink);border-left-color:var(--accent)}
+main{max-width:78ch;min-width:0}
+h1{font-size:2rem;line-height:1.3;margin:0 0 .4em;font-weight:700}
+.lede{color:var(--muted);margin:0 0 2.2em}
+h2{font-size:1.35rem;margin:2.6em 0 .7em;padding-top:.6em;border-top:1px solid var(--rule);font-weight:700}
+h2 .n{color:var(--accent);font-family:var(--mono);font-weight:600;margin-right:.5em}
+h3{font-size:1.05rem;margin:1.8em 0 .5em;font-weight:700}
+p,li{margin:.6em 0}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:3px}
+.scroll{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;font-size:15px;margin:1em 0}
+dl.abbr dt{font-family:var(--mono);font-weight:600}
+dl.abbr dd{margin:0;color:var(--muted)}
+.warn,.ok,.note-box,.bad-box{padding:12px 16px;border-radius:0 6px 6px 0;margin:1.2em 0}
+.warn{background:var(--warn-soft);border-left:3px solid var(--warn)}
+.warn strong{color:var(--warn)}
+.bad-box{background:var(--bad-soft);border-left:3px solid var(--bad)}
+.bad-box strong{color:var(--bad)}
+.ok{background:var(--ok-soft);border-left:3px solid var(--ok)}
+.ok strong{color:var(--ok)}
+.note-box{background:var(--accent-soft);border-left:3px solid var(--accent)}
+.yes{color:var(--ok);font-weight:600} .no{color:var(--bad);font-weight:600} .mid{color:var(--warn);font-weight:600}
+.stars{font-family:var(--mono);letter-spacing:1px;white-space:nowrap}
+.cap{font-size:13.5px;color:var(--muted);margin:.4em 0 1.4em}
+
+main{max-width:86ch}
+ol.steps{padding-left:1.4em}
+figure{margin:1.4em 0;border:1px solid var(--rule);border-radius:8px;padding:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:10px}
+svg text{font-family:var(--sans);fill:var(--ink);font-size:14px}
+svg .t2{fill:var(--muted);font-size:12.5px}
+svg .b{font-weight:700}
+svg .body{fill:var(--code-bg);stroke:var(--muted);stroke-width:1.5}
+svg .part{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+svg .lead{stroke:var(--muted);stroke-width:1;fill:none}
+svg .cov{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .blind{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.2;stroke-dasharray:5 4}
+svg .acc{stroke:var(--accent);stroke-width:3;fill:none}
+svg .fing{fill:#F07A1A;fill-opacity:.85;stroke:#A84E06;stroke-width:1.5}
+svg .lock{fill:#F07A1A;stroke:#A84E06;stroke-width:1.5}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin:1.4em 0;border-top:2px solid var(--ink)}
+.facts div{padding:10px 0;border-bottom:1px solid var(--rule)}
+.facts b{display:block;font-size:1.25rem;line-height:1.4}
+.facts span{font-size:13.5px;color:var(--muted)}
+ul.chk{list-style:none;padding:0;margin:1em 0}
+ul.chk li{margin:0;border-bottom:1px solid var(--rule)}
+ul.chk label{display:grid;grid-template-columns:20px 1fr;gap:12px;padding:9px 4px;cursor:pointer}
+ul.chk input{width:18px;height:18px;margin:5px 0 0;accent-color:var(--accent)}
+ul.chk input:checked+span{color:var(--muted);text-decoration:line-through}
+.chkbar{display:flex;gap:16px;align-items:center;font-size:14px;color:var(--muted)}
+button{font:inherit;font-size:14px;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:6px;padding:4px 12px;cursor:pointer}
+button:hover{background:var(--accent-soft)} button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr;gap:16px;padding:24px 16px 60px}
+  nav.toc{position:static;border-bottom:1px solid var(--rule);padding-bottom:16px}
+  h1{font-size:1.6rem}
+  .facts{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="crumb" aria-label="麵包屑"><a href="../../">筆記與教學</a><span class="sep">/</span><a href="../">戶外</a><span class="sep">/</span>自組 FPV 穿越機</nav>
+<nav class="toc" aria-label="目錄"><p>目錄</p><ol><li><a href="#abbr">縮寫說明</a></li><li><a href="#s1">1. 先看結論</a></li><li><a href="#s2">2. 和 Avata 差在哪</a></li><li><a href="#s3">3. 零件與接線</a></li><li><a href="#s4">4. 建議路線與預算</a></li><li><a href="#s5">5. 組裝順序</a></li><li><a href="#s6">6. 檢查表</a></li><li><a href="#s7">7. 台灣法規</a></li><li><a href="#s8">8. 想用國產零件</a></li><li><a href="#s9">9. 資料來源</a></li></ol></nav>
+<main>
+<h1>自組 FPV 穿越機入門</h1>
+<p class="lede">給飛過 Avata、想自己組一台的人。不想自己組，可以看 <a href="dji-buying-guide-2026-12.html">DJI 空拍機購買篇</a>。</p>
+<section id="abbr">
+<h2><span class="n">0</span>縮寫說明</h2>
+<dl class="abbr"><dt>FPV</dt><dd>First Person View，第一人稱視角，戴眼鏡看即時畫面飛</dd><dt>ESC</dt><dd>Electronic Speed Controller，電子變速器，控制馬達轉速</dd><dt>ELRS</dt><dd>ExpressLRS，開源的遙控訊號系統</dd><dt>KV 值</dt><dd>馬達空轉時，每增加 1 V 電壓多出的每分鐘轉速</dd><dt>S 數</dt><dd>電池串聯的電芯數，越多電壓越高</dd><dt>圖傳</dt><dd>影像傳輸，把鏡頭畫面送到眼鏡</dd></dl>
+</section>
+<section id="s1">
+<h2><span class="n">1</span>先看結論</h2>
+<ul><li><strong>先不要買零件。</strong>先買遙控器練模擬器，再玩室內小機，最後才自己組。</li><li><strong>自組學的是兩件事：</strong>修飛機，還有手動飛行。會飛 Avata 不代表會飛這個。</li><li><strong>第一台自組選 3–3.5 吋。</strong>5 吋力道大，不適合當第一台。</li></ul><div class="warn"><strong>飛之前先確認：</strong>戴眼鏡飛行在台灣法規上有疑慮，見<a href="#s7">台灣法規</a>。</div>
+</section>
+<section id="s2">
+<h2><span class="n">2</span>和 Avata 差在哪</h2>
+<div class="scroll"><table><thead><tr><th>項目</th><th>Avata 這類成品機</th><th>自組穿越機</th></tr></thead><tbody><tr><td>放開搖桿</td><td>煞停、懸停</td><td>手動模式不會停，會照原本的姿態繼續飛</td></tr><tr><td>避障</td><td>有，範圍看機型與模式</td><td>沒有</td></tr><tr><td>自動返航</td><td>有</td><td>要另外加裝 GPS 並設定</td></tr><tr><td>控制器</td><td>可用穿越搖桿</td><td>雙搖桿遙控器，要重新練</td></tr><tr><td>摔機之後</td><td>多半送修</td><td>壞哪裡換哪裡，自己動手</td></tr><tr><td>上手時間</td><td>當天能飛</td><td>先練模擬器</td></tr></tbody></table></div>
+</section>
+<section id="s3">
+<h2><span class="n">3</span>零件與接線</h2>
+<figure><svg viewBox="0 0 900 350" role="img" aria-label="FPV 穿越機接線示意：電池供電給電子變速器，變速器驅動四顆馬達並連到飛控，飛控再連接收機與圖傳；遙控器與眼鏡以無線方式連到飛機"><rect class="body" x="8" y="8" width="742" height="330" rx="10"/><text class="b" x="24" y="34">飛機上</text><text class="b" x="772" y="34">你手上</text><circle class="part" cx="226" cy="78" r="17"/><path class="lead" d="M226 95V150"/><circle class="part" cx="268" cy="78" r="17"/><path class="lead" d="M268 95V150"/><circle class="part" cx="310" cy="78" r="17"/><path class="lead" d="M310 95V150"/><circle class="part" cx="352" cy="78" r="17"/><path class="lead" d="M352 95V150"/><text class="t2" x="289" y="48" text-anchor="middle">馬達 ×4</text><rect class="part" x="30" y="150" width="120" height="60" rx="6"/><text class="b" x="90.0" y="177.0" text-anchor="middle">電池</text><text class="t2" x="90.0" y="196.0" text-anchor="middle">供電</text><rect class="part" x="209" y="150" width="160" height="60" rx="6"/><text class="b" x="289.0" y="177.0" text-anchor="middle">ESC</text><text class="t2" x="289.0" y="196.0" text-anchor="middle">控制馬達轉速</text><rect class="cov" x="430" y="150" width="150" height="60" rx="6"/><text class="b" x="505.0" y="177.0" text-anchor="middle">飛控</text><text class="t2" x="505.0" y="196.0" text-anchor="middle">計算姿態</text><rect class="part" x="430" y="244" width="150" height="60" rx="6"/><text class="b" x="505.0" y="279.0" text-anchor="middle">鏡頭</text><rect class="part" x="630" y="64" width="108" height="60" rx="6"/><text class="b" x="684.0" y="91.0" text-anchor="middle">接收機</text><text class="t2" x="684.0" y="110.0" text-anchor="middle">收遙控訊號</text><rect class="part" x="630" y="244" width="108" height="60" rx="6"/><text class="b" x="684.0" y="271.0" text-anchor="middle">圖傳</text><text class="t2" x="684.0" y="290.0" text-anchor="middle">送出畫面</text><rect class="part" x="776" y="64" width="112" height="60" rx="6"/><text class="b" x="832.0" y="91.0" text-anchor="middle">遙控器</text><text class="t2" x="832.0" y="110.0" text-anchor="middle">雙搖桿</text><rect class="part" x="776" y="244" width="112" height="60" rx="6"/><text class="b" x="832.0" y="271.0" text-anchor="middle">眼鏡</text><text class="t2" x="832.0" y="290.0" text-anchor="middle">看畫面</text><path class="acc" d="M150 180H209"/><path class="lead" d="M369 180H430M580 168H605V94H630M580 192H605V262H630M580 286H630"/><path class="acc" stroke-dasharray="6 5" d="M776 94H738M738 274H776"/></svg><figcaption>示意圖，實線是接線，虛線是無線連線。實際焊點與電壓以你買的飛控說明書為準。</figcaption></figure><div class="scroll"><table><thead><tr><th>零件</th><th>做什麼</th><th>選購重點</th></tr></thead><tbody><tr><td>機架</td><td>固定所有零件</td><td>吋數指槳的直徑；手臂最好能單獨更換</td></tr><tr><td>馬達 ×4、槳</td><td>產生推力</td><td>尺寸和 KV 值要配合槳與電池電壓；槳是消耗品，多買幾組</td></tr><tr><td>飛控＋ESC</td><td>計算姿態、驅動馬達</td><td>新手買做成一片的，焊點少</td></tr><tr><td>接收機</td><td>接收遙控訊號</td><td>協定要和遙控器相同，例如都用 ELRS</td></tr><tr><td>圖傳＋鏡頭</td><td>把畫面送到眼鏡</td><td>先決定眼鏡，再選能搭配的圖傳</td></tr><tr><td>電池</td><td>供電</td><td>電壓（S 數）要在飛控和馬達的支援範圍內</td></tr></tbody></table></div><p>地面上另外要有遙控器、眼鏡、平衡充電器、烙鐵、三用電表和限流保護器。</p><h3>已經有 Goggles 3 的話</h3><p>可以搭 DJI O4 Air Unit。官方規格列出的組合是 Goggles 3 配 <strong>FPV 遙控器 3</strong>，<strong>沒有列穿越搖桿 3</strong>。飛控韌體要 Betaflight 4.3.0 以上。也可以用 ELRS 遙控器控制，O4 只負責畫面。</p>
+</section>
+<section id="s4">
+<h2><span class="n">4</span>建議路線與預算</h2>
+<div class="scroll"><table><thead><tr><th>步驟</th><th>做什麼</th><th class="num">粗估（元）</th></tr></thead><tbody><tr><td>1. 模擬器</td><td>買支援 ELRS、能接電腦的遙控器，練 10–20 小時</td><td class="num">3,000–5,000</td></tr><tr><td>2. 室內小機</td><td>65 mm 上下、有護圈的小機，眼鏡另計</td><td class="num">3,000–6,000</td></tr><tr><td>3. 自組 3–3.5 吋</td><td>第一次自己焊、自己調</td><td class="num">10,000–20,000</td></tr><tr><td>4. 5 吋</td><td>前三步都熟了再考慮</td><td class="num">看配置</td></tr></tbody></table></div><p>不喜歡就停在步驟 1，損失最小。遙控器後面每一步都用得到。</p><h3>查到的單品價格</h3><ul><li>DJI O4 Air Unit：建議售價 3,390 元；Pro 版 6,850 元。</li><li>Happymodel Mobula 6（65 mm 室內機）：約 3,000–3,550 元。</li><li>RadioMaster Pocket 遙控器：約 2,200–3,200 元，買之前確認是 ELRS 版。</li></ul><p class="cap">2026-12-26 由搜尋結果整理，下單前請再確認。表格的預算是個人粗估，不含眼鏡。</p>
+</section>
+<section id="s5">
+<h2><span class="n">5</span>組裝順序</h2>
+<ol class="steps"><li><strong>先試擺：</strong>不焊任何東西，確認孔位、線長和槳的間距。</li><li><strong>鎖馬達：</strong>螺絲不能太長，碰到線圈會短路。</li><li><strong>焊馬達線和電源線：</strong>電源線旁加上飛控附的電容，正負極看兩次。</li><li><strong>接上接收機和圖傳：</strong>電壓照說明書接。圖傳天線<strong>通電前一定要裝好</strong>，否則可能燒毀。</li><li><strong>量短路：</strong>用三用電表量電源正負極，持續嗶聲就是短路，不要通電。</li><li><strong>第一次通電：</strong>不裝槳，串接限流保護器。</li><li><strong>設定 Betaflight：</strong>確認飛控方向、遙控通道、馬達位置與轉向，設好解鎖開關和失控保護。</li><li><strong>測失控保護：</strong>不裝槳，關掉遙控器，馬達必須停。</li><li><strong>最後才裝槳：</strong>到空曠處，不戴眼鏡，先目視低空懸停。</li></ol>
+</section>
+<section id="s6">
+<h2><span class="n">6</span>檢查表</h2>
+<div class="chkbar"><span id="cnt"></span><button type="button" id="rst">全部清除</button></div><h3>桌上通電前</h3><ul class="chk"><li><label><input type="checkbox"><span>四支槳都拆掉了</span></label></li><li><label><input type="checkbox"><span>電源正負極沒有短路</span></label></li><li><label><input type="checkbox"><span>正負極方向正確，焊點沒有相碰</span></label></li><li><label><input type="checkbox"><span>圖傳天線和接收機天線都裝好</span></label></li><li><label><input type="checkbox"><span>電池電壓在飛控、ESC 和圖傳的支援範圍內</span></label></li><li><label><input type="checkbox"><span>限流保護器已串接</span></label></li></ul><h3>第一次起飛前</h3><ul class="chk"><li><label><input type="checkbox"><span>馬達轉向正確，槳的方向和正反面正確</span></label></li><li><label><input type="checkbox"><span>關掉遙控器後馬達會停</span></label></li><li><label><input type="checkbox"><span>解鎖開關好按，也知道怎麼立刻上鎖</span></label></li><li><label><input type="checkbox"><span>電池綁緊，線材碰不到槳</span></label></li><li><label><input type="checkbox"><span>已秤重；250 g 以上已註冊並標示號碼</span></label></li><li><label><input type="checkbox"><span>已查民航局空域地圖，周圍沒有人</span></label></li></ul><div class="bad-box"><strong>鋰電池：</strong>充電時人不要離開，放在防火袋或防火容器裡。鼓起、破皮或摔凹的電池不要再用。</div>
+</section>
+<section id="s7">
+<h2><span class="n">7</span>台灣法規</h2>
+<ul><li><strong>自製也要登錄：</strong>自行製造、使用的無人機，要在民航局系統登錄所有人姓名、廠牌型式、型號與規格。（遙控無人機管理規則第 17 條）</li><li><strong>250 g 以上要註冊，</strong>並把號碼標在機身上。最大起飛重量包含電池和鏡頭等負載。3–3.5 吋很可能超過，組好要秤。（管理規則第 2、6 條）</li><li><strong>戴眼鏡：</strong>民用航空法第 99-14 條要求在目視範圍內操作，「不得以除矯正鏡片外之任何工具延伸飛航作業距離」。照字面看，自然人戴眼鏡看畫面飛不符合這一條。先打民航局無人機客服 0809-086-507 確認。</li><li><strong>場地、高度、時間</strong>等規定和成品機相同，整理在 <a href="avata-360-beginner-guide.html#s9">Avata 360 新手操作：台灣法規</a>。</li></ul><div class="warn"><strong>還沒查清楚：</strong>自組機要不要裝射頻識別，還沒找到民航局公告的重量門檻。圖傳的頻道、功率和個人自組的規定也還沒確認，買之前先問國家通訊傳播委員會（NCC），並優先選有 NCC 認證的產品。</div>
+</section>
+<section id="s8">
+<h2><span class="n">8</span>想用國產零件</h2>
+<p>很難全部用國產。台灣廠商在馬達和電池比較有機會，但馬達磁鐵用的稀土多半仍來自中國。飛控和圖傳，目前沒找到賣給一般玩家的國產品。</p><p>「台灣組裝」不等於沒有中國零件。在意產地的話，要逐項問零件來源。</p>
+</section>
+<section id="s9">
+<h2><span class="n">9</span>資料來源</h2>
+<ul><li>全國法規資料庫：<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0090001">民用航空法</a>、<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0090083">遙控無人機管理規則</a></li><li><a href="https://www.dji.com/o4-air-unit/specs">DJI O4 Air Unit 系列規格</a>（支援的眼鏡、遙控器與韌體）</li><li><a href="https://post.smzdm.com/p/aomxmwxr/">什麼值得買：FPV 入坑成本</a>（模擬器練習時數）</li><li><a href="https://www.storm.mg/article/11162771">風傳媒：無人機電池、馬達與中國稀土</a></li></ul><p class="cap">整理日期 2026-12-26。路線、預算和組裝順序是一般做法的整理，還沒有實際組過一台驗證。</p>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  var K='fpv-diy-check-v2',b=[].slice.call(document.querySelectorAll('ul.chk input')),s=[];
+  try{s=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+  function show(){document.getElementById('cnt').textContent='已完成 '+b.filter(function(x){return x.checked}).length+' / '+b.length}
+  function save(){try{localStorage.setItem(K,JSON.stringify(b.map(function(x){return x.checked})))}catch(e){}show()}
+  b.forEach(function(x,i){x.checked=!!s[i];x.addEventListener('change',save)});
+  document.getElementById('rst').addEventListener('click',function(){b.forEach(function(x){x.checked=false});save()});
+  show();
+})();
+</script>
+</body>
+</html>
