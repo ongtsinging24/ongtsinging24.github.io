@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTL 編寫｜寫成可合成的程式碼</title>
+<meta name="description" content="晶片前段第 2 步：怎麼把微架構規格寫成可合成的 RTL。從 TPU 的乘加單元寫起，看 = 與 &lt;= 的差別、鎖存器怎麼長出來、切管線、狀態機、valid／ready 握手、跨時脈。範例都實際合成量過閘數，附可操作的握手互動表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6; --c1:#1C76B0; --c2:#B7791F;
+    --night:#6B5B95;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei";
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+      --night:#9C8CCB;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+    --night:#9C8CCB;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+  .verdict div{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--sheet);padding:14px 16px}
+  .verdict b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  .verdict span{font-size:15px;color:var(--muted)}
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.t{font-family:var(--mono);font-size:14px;white-space:nowrap}
+  td.num{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+  th.num{text-align:right}
+  td.up{color:var(--bull);font-weight:500}
+  td.dn{color:var(--bear);font-weight:500}
+  .mut{color:var(--muted)}
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  ul.pts,ol.pts{max-width:44em;padding-left:1.3em}
+  ul.pts li,ol.pts li{margin:6px 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;width:100%;height:auto}
+  .fig svg.wide{min-width:720px}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--sans);font-size:12px}
+  .fig svg text.hd{font-size:15px;font-weight:700}
+  .fig svg text.sub{fill:var(--muted);font-size:11px}
+  .fig svg text.mono{font-family:var(--mono);font-size:11px}
+  .fig svg text.ok{fill:var(--bull);font-weight:700}
+  .fig svg text.no{fill:var(--bear);font-weight:700}
+  .fig svg text.half{fill:var(--warn);font-weight:700}
+  .fig svg .box{fill:var(--sheet);stroke:var(--rule);stroke-width:1.2}
+  .fig svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+  .fig svg .arrh{fill:var(--muted)}
+  .fig svg .fe{fill:var(--accent)}
+  .fig svg .be{fill:var(--warn)}
+  .fig svg .back{stroke:var(--bear);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+  .fig svg .backh{fill:var(--bear)}
+  .fig svg text.bk{fill:var(--bear)}
+
+  ul.src{max-width:none;padding-left:1.3em;font-size:15px}
+  ul.src li{margin:4px 0;overflow-wrap:anywhere}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .verdict{grid-template-columns:1fr}
+    body{font-size:16px}
+  }
+
+  .verdict div:nth-child(2){border-top-color:var(--warn)}
+  .verdict div:nth-child(3){border-top-color:var(--night)}
+  section > p.formula{font-family:var(--mono);background:var(--soft);padding:10px 16px;border-left:4px solid var(--accent)}
+  section > p.cap{font-size:13px;color:var(--muted);max-width:none}
+  .fig svg .chip{fill:none;stroke:var(--muted);stroke-width:1.5}
+  .fig svg .off{fill:var(--sheet);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+  .fig svg .c1{fill:var(--c1)} .fig svg .c2{fill:var(--c2)} .fig svg .cn{fill:var(--muted)}
+  .plot{position:relative}
+  nav.toc ol{max-width:1280px;justify-content:center}
+  .fig svg text.tick{fill:var(--muted);font-size:12px} .fig svg text.lbl{font-size:13px}
+  .fig svg .grid,.fig svg .base{stroke:var(--rule);stroke-width:1}
+  .fig svg .roof{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .fig svg .ref{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+  .fig svg .pt{stroke:var(--paper);stroke-width:2}
+  .fig svg .p1,.fig svg .b1{fill:var(--c1)} .fig svg .p2{fill:var(--c2)}
+  .fig svg .hit{fill:transparent}
+  .tip{position:absolute;pointer-events:none;background:var(--sheet);border:1px solid var(--rule);padding:6px 10px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:2}
+  .ctl{display:grid;grid-template-columns:120px 1fr 190px;gap:14px;align-items:center;font-size:15px;margin:6px 0}
+  .ctl input{width:100%;accent-color:var(--accent)} .ctl output{font-family:var(--mono);font-size:14px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .presets button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .presets button[aria-pressed="true"]{background:var(--accent);color:var(--sheet);border-color:var(--accent)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:3px}
+  .legend .k1{background:var(--c1);border-radius:50%} .legend .k2{background:var(--c2);border-radius:50%}
+  .legend .kl{height:0;width:20px;border-top:2px solid var(--accent);vertical-align:4px;border-radius:0} .legend .kd{height:0;width:20px;border-top:2px dashed var(--muted);vertical-align:4px;border-radius:0}
+  .seg5{display:flex;gap:2px;height:28px} .seg5 div{border-radius:4px;color:#fff;font-size:13px;line-height:28px;padding-left:8px}
+  .seg5 div.s4{padding:0}
+  .s1{background:var(--c1)} .s2{background:var(--c2)} .s3{background:#6B5B95} .s4{background:#B23A3A} .s5{background:#6B7883}
+  .tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .tiles4 div{background:var(--sheet);border:1px solid var(--rule);padding:10px 14px} .tiles4 span{display:block;font-size:13px;color:var(--muted)} .tiles4 b{font-size:24px;line-height:1.3}
+  .tag{display:inline-block;font-size:13px;border:1px solid;padding:0 7px;margin-right:4px} .tag.ok{color:var(--bull)} .tag.bad{color:var(--bear)} .tag.mid{color:var(--warn)}
+  pre.sv{font-family:var(--mono);font-size:14px;line-height:1.6;background:var(--paper);border:1px solid var(--rule);padding:14px 16px;margin:14px 0;overflow-x:auto;tab-size:2}
+  pre.sv .k{color:var(--accent);font-weight:500} pre.sv .c{color:var(--muted)} pre.sv .n{color:var(--night)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} .two pre.sv{margin:0;font-size:13px}
+  .ph{margin:0 0 6px;font-weight:700;font-size:15px} .ph.bad{color:var(--bear)} .ph.ok{color:var(--bull)}
+  .pair > p{max-width:44em} .pair[hidden]{display:none} .pair h3{margin-top:14px}
+  td.bar{width:24%;min-width:120px;vertical-align:middle} td.bar i{display:block;height:14px;background:var(--c1);border-radius:0 4px 4px 0}
+  table.wave{font-size:14px} table.wave th{white-space:nowrap;font-weight:500} table.wave thead th,table.wave td{text-align:center} table.wave thead th:first-child{text-align:left}
+  table.wave td,table.wave th{vertical-align:middle} table.wave td{font-family:var(--mono);padding:5px 4px;border:1px solid var(--rule);color:var(--muted)} table.wave td.on{background:var(--soft);color:var(--ink);font-weight:500}
+  table.wave td.go{background:var(--bull);color:var(--sheet)} table.wave td.lost{background:var(--bear);color:var(--sheet)}
+  table.wave button{font:inherit;color:inherit;width:100%;min-width:34px;border:1px solid var(--accent);background:transparent;cursor:pointer;padding:2px 0} table.wave button:disabled{border-style:dashed;border-color:var(--muted);cursor:not-allowed}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#what">在做什麼</a></li>
+    <li><a href="#mac">第一個模組</a></li>
+    <li><a href="#synth">可合成</a></li>
+    <li><a href="#pair">寫法對照</a></li>
+    <li><a href="#pipe">切管線</a></li>
+    <li><a href="#fsm">控制器</a></li>
+    <li><a href="#hs">握手</a></li>
+    <li><a href="#clk">重置與跨時脈</a></li>
+    <li><a href="#sim">模擬騙人</a></li>
+    <li><a href="#check">交件檢查</a></li>
+    <li><a href="#src">資料說明</a></li>
+  </ol>
+</nav>
+<div class="wrap">
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">半導體設計</a> / RTL 編寫</div>
+  <header>
+    <p class="eyebrow">Semiconductor · Front End 02</p>
+    <h1>RTL 編寫：寫成可合成的程式碼</h1>
+    <p class="lede">RTL 看起來像程式，其實是在描述電路。本頁從 TPU 的乘加單元寫起，看每種寫法會變成什麼硬體。頁上每段電路都用開源工具實際合成過，閘數是量出來的。</p>
+    <div class="verdict">
+      <div><b>先畫電路，再寫碼</b><span>說不出這一行會變成什麼硬體，就還不能寫</span></div>
+      <div><b>少一個字，電路就不同</b><span>把 <code>&lt;=</code> 寫成 <code>=</code>，三個暫存器只剩一個，工具不報錯</span></div>
+      <div><b>模擬通過不等於正確</b><span>模擬器跑的是程式碼，晶片跑的是合成後的電路，兩者可能不一樣</span></div>
+    </div>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>RTL</dt><dd>Register-Transfer Level，暫存器傳輸層級：描述每個時脈，資料從哪個暫存器、經過什麼運算、存進哪個暫存器</dd>
+      <dt>SystemVerilog</dt><dd>目前主流的硬體描述語言，Verilog 的擴充版；副檔名 .sv</dd>
+      <dt>合成</dt><dd>synthesis，工具把 RTL 轉成邏輯閘，是前段的第 4 步</dd>
+      <dt>組合邏輯</dt><dd>combinational logic，輸出只看當下輸入，沒有記憶，例如加法器、多工器</dd>
+      <dt>暫存器</dt><dd>flip-flop，只在時脈邊緣更新的 1 位元記憶</dd>
+      <dt>鎖存器</dt><dd>latch，控制訊號開著時資料一直穿透；通常是寫錯才出現</dd>
+      <dt>MAC</dt><dd>Multiply-Accumulate，乘加運算</dd>
+      <dt>FSM</dt><dd>Finite State Machine，有限狀態機，控制電路的標準寫法</dd>
+      <dt>CDC</dt><dd>Clock Domain Crossing，訊號從一個時脈跨到另一個時脈</dd>
+      <dt>lint</dt><dd>不跑模擬，直接掃描程式碼找可疑寫法的檢查</dd>
+      <dt>X</dt><dd>模擬器裡的「未知值」；真實電路沒有 X，只有 0 或 1</dd>
+      <dt>邏輯深度</dt><dd>訊號在兩個暫存器之間最多要穿過幾個邏輯閘，越深時脈越慢</dd>
+    </dl>
+  </section>
+
+  <section id="what">
+    <h2><span class="sid">S_1</span>這一步在做什麼</h2>
+    <p>輸入是上一步的<a href="spec_and_architecture.html">微架構規格</a>，輸出是工具能轉成邏輯閘的程式碼。不管多大的數位晶片，拆開來都是同一個結構：<strong>暫存器記住狀態，組合邏輯算出下一個狀態</strong>。</p>
+    <div class="fig">
+      <svg class="wide" viewBox="0 0 1000 220" role="img" aria-label="RTL 的基本結構：來源暫存器經過組合邏輯到目的暫存器，兩者共用時脈">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+        <rect class="box" x="120" y="40" width="150" height="90"/><rect class="c1" x="120" y="40" width="150" height="4"/>
+        <text class="hd" x="195" y="80" text-anchor="middle">暫存器</text><text class="sub" x="195" y="104" text-anchor="middle">現在的值</text>
+        <rect class="box" x="380" y="40" width="240" height="90"/><rect class="c2" x="380" y="40" width="240" height="4"/>
+        <text class="hd" x="500" y="80" text-anchor="middle">組合邏輯</text><text class="sub" x="500" y="104" text-anchor="middle">加、乘、選擇、比較</text>
+        <rect class="box" x="730" y="40" width="150" height="90"/><rect class="c1" x="730" y="40" width="150" height="4"/>
+        <text class="hd" x="805" y="80" text-anchor="middle">暫存器</text><text class="sub" x="805" y="104" text-anchor="middle">下一拍的值</text>
+        <path class="arr" d="M30,85 H119" marker-end="url(#ah)"/><path class="arr" d="M270,85 H379" marker-end="url(#ah)"/>
+        <path class="arr" d="M620,85 H729" marker-end="url(#ah)"/><path class="arr" d="M880,85 H970" marker-end="url(#ah)"/>
+        <path class="arr" d="M30,180 H805 V131" marker-end="url(#ah)"/><path class="arr" d="M195,180 V131" marker-end="url(#ah)"/>
+        <text class="mono" x="34" y="172">clk</text>
+        <text class="sub" x="500" y="152" text-anchor="middle">這一段必須在一個時脈週期內算完</text>
+        <text class="mono" x="195" y="26" text-anchor="middle">always_ff</text><text class="mono" x="500" y="26" text-anchor="middle">always_comb</text><text class="mono" x="805" y="26" text-anchor="middle">always_ff</text>
+      </svg>
+      <p class="cap">上方是對應的 SystemVerilog 寫法。中間那段花的時間，決定晶片時脈能跑多快。</p>
+    </div>
+    <h3>它不是軟體</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>同樣的寫法</th><th>在軟體裡</th><th>在 RTL 裡</th></tr></thead>
+      <tbody>
+        <tr><td><strong>兩行敘述</strong></td><td>先做第一行，再做第二行</td><td>兩塊電路同時存在、同時在動</td></tr>
+        <tr><td><strong><code>if / else</code></strong></td><td>只執行其中一邊</td><td>兩邊的電路都做出來，再用多工器選一個</td></tr>
+        <tr><td><strong><code>for</code> 跑 8 次</strong></td><td>同一段碼花 8 倍時間</td><td>複製 8 份硬體，在同一拍算完</td></tr>
+        <tr><td><strong>呼叫模組</strong></td><td>共用一份程式碼</td><td>每寫一次就多一份實體電路</td></tr>
+        <tr><td><strong>變數寬度</strong></td><td>大多用 32 或 64 位元</td><td>每個位元都是面積，要自己算剛好夠用的寬度</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="mac">
+    <h2><span class="sid">S_2</span>第一個模組：從規格到程式碼</h2>
+    <p>拿 TPU v1 矩陣單元的基本運算當例子：8 位元相乘，結果累加進 32 位元累加器。原版有 65,536 個乘加單元，這裡只寫一個教學版。</p>
+    <h3>先把規格寫成能動手的句子</h3>
+    <ul class="pts">
+      <li>輸入 <code>a</code>、<code>b</code> 是 8 位元有號數，乘積 16 位元就放得下。</li>
+      <li><code>en</code> 為 1 的那一拍才累加；為 0 時結果保持不變。</li>
+      <li><code>clr</code> 為 1 代表新的一輪，丟掉舊的累加值，從這次的乘積開始。</li>
+      <li>累加 256 次最多再長 8 位元，24 位元就夠；用 32 位元是留餘裕，可以連續累加 65,536 次以上不溢位。</li>
+    </ul>
+    <h3>再寫成 RTL</h3>
+    <pre class="sv"><span class="k">module</span> mac (
+  <span class="k">input</span>  <span class="k">logic</span>               clk, rst_n,
+  <span class="k">input</span>  <span class="k">logic</span>               en,     <span class="c">// 這一拍的 a、b 有效</span>
+  <span class="k">input</span>  <span class="k">logic</span>               clr,    <span class="c">// 開始新的一輪累加</span>
+  <span class="k">input</span>  <span class="k">logic</span> <span class="k">signed</span> [7:0]  a, b,
+  <span class="k">output</span> <span class="k">logic</span> <span class="k">signed</span> [31:0] acc
+);
+  <span class="k">logic</span> <span class="k">signed</span> [15:0] prod;
+  <span class="k">logic</span> <span class="k">signed</span> [31:0] acc_next;
+
+  <span class="k">always_comb</span> <span class="k">begin</span>
+    prod     = a * b;
+    acc_next = clr ? 32'(prod) : acc + 32'(prod);
+  <span class="k">end</span>
+
+  <span class="k">always_ff</span> @(<span class="k">posedge</span> clk <span class="k">or</span> <span class="k">negedge</span> rst_n)
+    <span class="k">if</span> (!rst_n)  acc &lt;= <span class="n">'0</span>;
+    <span class="k">else</span> <span class="k">if</span> (en) acc &lt;= acc_next;
+<span class="k">endmodule</span></pre>
+    <ul class="pts">
+      <li><strong><code>always_comb</code> 是組合邏輯，用 <code>=</code>。</strong>這裡變成一個乘法器、一個加法器、一個多工器。</li>
+      <li><strong><code>always_ff</code> 是暫存器，用 <code>&lt;=</code>。</strong>這裡變成 32 個暫存器。</li>
+      <li><strong><code>signed</code> 不能漏。</strong>運算式裡只要混進一個無號數，整個就會當成無號數算，負數全錯。</li>
+      <li><strong><code>32'(prod)</code> 把寬度寫明。</strong>讓讀的人和 lint 都知道這裡是刻意擴充。</li>
+    </ul>
+    <div class="tiles4">
+      <div><span>總元件數</span><b>626</b></div><div><span>其中暫存器</span><b>32</b></div><div><span>邏輯深度</span><b>26 級</b></div><div><span>模擬 20,000 拍</span><b>0 錯</b></div>
+    </div>
+    <p class="cap">32 個暫存器正好是 acc 的寬度。寫之前先數好該有幾個暫存器，合成後對一下，是最快的檢查。</p>
+  </section>
+
+  <section id="synth">
+    <h2><span class="sid">S_3</span>可合成是什麼意思</h2>
+    <p>SystemVerilog 同時用來寫電路和寫測試，只有一部分語法能變成硬體。判斷方法很簡單：<strong>這一行對應得到實體的閘或線嗎？</strong></p>
+    <div class="tbl"><table>
+      <thead><tr><th>寫法</th><th>能合成嗎</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td><code>assign</code>、<code>always_comb</code>、<code>always_ff</code></td><td><span class="tag ok">可以</span></td><td>RTL 的主體</td></tr>
+        <tr><td><code>+ - * &amp; | ^ &lt;&lt; ?:</code></td><td><span class="tag ok">可以</span></td><td>但每個都有價格，見下表</td></tr>
+        <tr><td><code>for</code>，次數固定</td><td><span class="tag ok">可以</span></td><td>展開成多份硬體</td></tr>
+        <tr><td><code>for</code> / <code>while</code>，次數看資料決定</td><td><span class="tag bad">不行</span></td><td>硬體份數必須在製造前就確定；改用狀態機分多拍做</td></tr>
+        <tr><td><code>initial</code> 給初值</td><td><span class="tag mid">看平台</span></td><td>FPGA 多半可以；晶片上電後的值不確定，要靠重置訊號</td></tr>
+        <tr><td><code>#10</code> 延遲</td><td><span class="tag bad">不行</span></td><td>沒有「等 10 奈秒」這種閘，延遲由實體電路決定</td></tr>
+        <tr><td><code>$display</code>、<code>$random</code>、檔案讀寫</td><td><span class="tag bad">不行</span></td><td>只給測試程式用</td></tr>
+        <tr><td><code>class</code>、動態陣列、佇列</td><td><span class="tag bad">不行</span></td><td>晶片不能在執行時長出新的記憶體</td></tr>
+      </tbody>
+    </table></div>
+    <h3>能合成，不代表便宜</h3>
+    <p>四行碼長得幾乎一樣，做出來的電路差很多。以下都是 16 位元輸入、16 位元輸出：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>寫法</th><th class="num">邏輯閘</th><th></th><th class="num">邏輯深度</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td><code>a / 16'd16</code></td><td class="num">0</td><td class="bar"><i style="width:0"></i></td><td class="num">0</td><td>除以 2 的次方只是接線移位</td></tr>
+        <tr><td><code>a + b</code></td><td class="num">88</td><td class="bar"><i style="width:8%"></i></td><td class="num">8</td><td>便宜，但越寬越深</td></tr>
+        <tr><td><code>a * b</code></td><td class="num">660</td><td class="bar"><i style="width:60.1%"></i></td><td class="num">18</td><td>約加法的 7.5 倍</td></tr>
+        <tr><td><code>a / b</code></td><td class="num">1,098</td><td class="bar"><i style="width:100%"></i></td><td class="num">97</td><td>深度是加法的 12 倍，會拖垮整顆晶片的時脈；實務上分多拍做</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="pair">
+    <h2><span class="sid">S_4</span>寫法對照：差一點，電路差很多</h2>
+    <p>下面五組，左右兩邊看起來都合理。點選切換，看實際合成出什麼。</p>
+    <div class="presets" id="tabs">
+      <button type="button" data-p="p1" aria-pressed="true">= 與 &lt;=</button>
+      <button type="button" data-p="p2" aria-pressed="false">漏寫情況</button>
+      <button type="button" data-p="p3" aria-pressed="false">共用乘法器</button>
+      <button type="button" data-p="p4" aria-pressed="false">for 迴圈</button>
+      <button type="button" data-p="p5" aria-pressed="false">加法鏈與加法樹</button>
+    </div>
+    <div class="pair" id="p1">
+      <h3>想要延遲三拍，結果只延遲一拍</h3>
+      <div class="two"><div><p class="ph bad">用 =：1 個暫存器</p><pre class="sv"><span class="k">module</span> sh_bad(<span class="k">input</span> <span class="k">logic</span> clk, d, <span class="k">output</span> <span class="k">logic</span> q);
+  <span class="k">logic</span> s1, s2;
+  <span class="k">always</span> @(<span class="k">posedge</span> clk) <span class="k">begin</span>
+    s1 = d;
+    s2 = s1;
+    q  = s2;
+  <span class="k">end</span>
+<span class="k">endmodule</span></pre></div><div><p class="ph ok">用 &lt;=：3 個暫存器</p><pre class="sv"><span class="k">module</span> sh_good(<span class="k">input</span> <span class="k">logic</span> clk, d, <span class="k">output</span> <span class="k">logic</span> q);
+  <span class="k">logic</span> s1, s2;
+  <span class="k">always_ff</span> @(<span class="k">posedge</span> clk) <span class="k">begin</span>
+    s1 &lt;= d;
+    s2 &lt;= s1;
+    q  &lt;= s2;
+  <span class="k">end</span>
+<span class="k">endmodule</span></pre></div></div>
+      <p><code>=</code> 立刻生效，所以 <code>d</code> 在同一拍一路傳到 <code>q</code>，中間兩個暫存器被最佳化掉。<code>&lt;=</code> 是「先全部讀舊值，最後一起更新」，才是真實暫存器的行為。<strong>規則只有一條：<code>always_ff</code> 裡只用 <code>&lt;=</code>，<code>always_comb</code> 裡只用 <code>=</code>，不混用。</strong></p>
+    </div>
+    <div class="pair" id="p2" hidden>
+      <h3>少寫一種情況，長出 8 個鎖存器</h3>
+      <div class="two"><div><p class="ph bad">沒寫 sel = 3：45 個元件，含 8 個鎖存器</p><pre class="sv"><span class="k">module</span> lat_bad (
+  <span class="k">input</span> <span class="k">logic</span> [1:0] sel,
+  <span class="k">input</span> <span class="k">logic</span> [7:0] a, b, c,
+  <span class="k">output</span> <span class="k">logic</span> [7:0] y
+);
+  <span class="k">always</span> @* <span class="k">begin</span>
+    <span class="k">case</span> (sel)
+      <span class="n">2'd0</span>: y = a;
+      <span class="n">2'd1</span>: y = b;
+      <span class="n">2'd2</span>: y = c;
+    <span class="k">endcase</span>
+  <span class="k">end</span>
+<span class="k">endmodule</span></pre></div><div><p class="ph ok">先給預設值：54 個閘，沒有鎖存器</p><pre class="sv"><span class="k">module</span> lat_good (
+  <span class="k">input</span> <span class="k">logic</span> [1:0] sel,
+  <span class="k">input</span> <span class="k">logic</span> [7:0] a, b, c,
+  <span class="k">output</span> <span class="k">logic</span> [7:0] y
+);
+  <span class="k">always_comb</span> <span class="k">begin</span>
+    y = <span class="n">'0</span>;
+    <span class="k">case</span> (sel)
+      <span class="n">2'd0</span>: y = a;
+      <span class="n">2'd1</span>: y = b;
+      <span class="n">2'd2</span>: y = c;
+      <span class="k">default</span>: ;
+    <span class="k">endcase</span>
+  <span class="k">end</span>
+<span class="k">endmodule</span></pre></div></div>
+      <p><code>sel</code> 等於 3 時該輸出什麼？左邊沒說，語言規定是「保持原值」，要保持就得有記憶，工具於是做出鎖存器。它會讓時序分析變難，也常在模擬裡看不出來。解法是<strong>開頭先給預設值</strong>，並且用 <code>always_comb</code>：它表明這裡只該有組合邏輯，工具才有依據警告你。</p>
+    </div>
+    <div class="pair" id="p3" hidden>
+      <h3>先選再乘，省掉一個乘法器</h3>
+      <div class="two"><div><p class="ph bad">先乘再選：2,928 個閘</p><pre class="sv"><span class="k">module</span> mul_two (
+  <span class="k">input</span> <span class="k">logic</span> sel,
+  <span class="k">input</span> <span class="k">logic</span> [15:0] a, b, c, d,
+  <span class="k">output</span> <span class="k">logic</span> [31:0] y
+);
+  <span class="k">assign</span> y = sel ? a * b : c * d;
+<span class="k">endmodule</span></pre></div><div><p class="ph ok">先選再乘：1,478 個閘</p><pre class="sv"><span class="k">module</span> mul_one (
+  <span class="k">input</span> <span class="k">logic</span> sel,
+  <span class="k">input</span> <span class="k">logic</span> [15:0] a, b, c, d,
+  <span class="k">output</span> <span class="k">logic</span> [31:0] y
+);
+  <span class="k">logic</span> [15:0] m, n;
+  <span class="k">assign</span> m = sel ? a : c;
+  <span class="k">assign</span> n = sel ? b : d;
+  <span class="k">assign</span> y = m * n;
+<span class="k">endmodule</span></pre></div></div>
+      <p>功能完全相同，邏輯深度也都是 23 級，面積差一倍。左邊做了兩個乘法器，但每次只用得到一個。有些合成工具會自動合併，本例沒有。貴的運算元件，值得自己寫清楚要幾個。</p>
+    </div>
+    <div class="pair" id="p4" hidden>
+      <h3>用面積換時間，或用時間換面積</h3>
+      <div class="two"><div><p class="ph">一拍加完 8 個數：555 個閘</p><pre class="sv"><span class="k">module</span> sum_chain (
+  <span class="k">input</span> <span class="k">logic</span> [7:0][15:0] x,
+  <span class="k">output</span> <span class="k">logic</span> [18:0] s
+);
+  <span class="k">always_comb</span> <span class="k">begin</span>
+    s = <span class="n">'0</span>;
+    <span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; 8; i++)
+      s = s + 19'(x[i]);
+  <span class="k">end</span>
+<span class="k">endmodule</span></pre></div><div><p class="ph">一拍加一個，共 8 拍：149 個元件</p><pre class="sv"><span class="k">module</span> sum_seq (
+  <span class="k">input</span> <span class="k">logic</span> clk, start,
+  <span class="k">input</span> <span class="k">logic</span> [15:0] x,
+  <span class="k">output</span> <span class="k">logic</span> [18:0] s
+);
+  <span class="k">always_ff</span> @(<span class="k">posedge</span> clk)
+    s &lt;= (start ? <span class="n">19'd0</span> : s) + 19'(x);
+<span class="k">endmodule</span></pre></div></div>
+      <p>兩邊都對，差別在規格。每拍都有 8 個新數要處理，就用左邊；8 拍才來一批，右邊只要約四分之一的面積。<strong>RTL 的核心判斷就是這個：同一件事要用幾份硬體、花幾拍做完。</strong></p>
+    </div>
+    <div class="pair" id="p5" hidden>
+      <h3>手動排成樹狀，結果一模一樣</h3>
+      <div class="two"><div><p class="ph">迴圈依序相加：555 個閘、16 級</p><pre class="sv"><span class="k">module</span> sum_chain (
+  <span class="k">input</span> <span class="k">logic</span> [7:0][15:0] x,
+  <span class="k">output</span> <span class="k">logic</span> [18:0] s
+);
+  <span class="k">always_comb</span> <span class="k">begin</span>
+    s = <span class="n">'0</span>;
+    <span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; 8; i++)
+      s = s + 19'(x[i]);
+  <span class="k">end</span>
+<span class="k">endmodule</span></pre></div><div><p class="ph">手動兩兩相加：555 個閘、16 級</p><pre class="sv"><span class="k">module</span> sum_tree (
+  <span class="k">input</span> <span class="k">logic</span> [7:0][15:0] x,
+  <span class="k">output</span> <span class="k">logic</span> [18:0] s
+);
+  <span class="k">logic</span> [16:0] p0, p1, p2, p3;
+  <span class="k">logic</span> [17:0] q0, q1;
+  <span class="k">always_comb</span> <span class="k">begin</span>
+    p0 = x[0] + x[1];  p1 = x[2] + x[3];
+    p2 = x[4] + x[5];  p3 = x[6] + x[7];
+    q0 = p0 + p1;      q1 = p2 + p3;
+    s  = q0 + q1;
+  <span class="k">end</span>
+<span class="k">endmodule</span></pre></div></div>
+      <p>教科書常說要手動改成樹狀才會快。實測兩者相同，因為工具認得出連續加法，會自己重排。<strong>工具擅長局部重組，不會替你改架構。</strong>所以局部寫法以好讀為先，力氣留給工具不會做的事：切管線、決定共用幾份、安排資料流。</p>
+    </div>
+  </section>
+
+  <section id="pipe">
+    <h2><span class="sid">S_5</span>切管線：用延遲換時脈</h2>
+    <p>S_2 的 MAC 要在一拍內乘完又加完，總共 26 級。在中間插一排暫存器，乘和加分兩拍做，時脈就能拉高：</p>
+    <p class="formula">最短週期 ≈ 暫存器輸出延遲 ＋ 最深的那段邏輯 ＋ 暫存器建立時間</p>
+    <pre class="sv"><span class="k">module</span> mac_p2 (
+  <span class="k">input</span>  <span class="k">logic</span>               clk, rst_n,
+  <span class="k">input</span>  <span class="k">logic</span>               en, clr,
+  <span class="k">input</span>  <span class="k">logic</span> <span class="k">signed</span> [7:0]  a, b,
+  <span class="k">output</span> <span class="k">logic</span> <span class="k">signed</span> [31:0] acc
+);
+  <span class="k">logic</span> <span class="k">signed</span> [15:0] prod_q;
+  <span class="k">logic</span>               en_q, clr_q;
+
+  <span class="c">// 第 1 級：只做乘法</span>
+  <span class="k">always_ff</span> @(<span class="k">posedge</span> clk <span class="k">or</span> <span class="k">negedge</span> rst_n)
+    <span class="k">if</span> (!rst_n) en_q &lt;= <span class="n">1'b0</span>;
+    <span class="k">else</span>        en_q &lt;= en;
+
+  <span class="k">always_ff</span> @(<span class="k">posedge</span> clk)
+    <span class="k">if</span> (en) <span class="k">begin</span>
+      prod_q &lt;= a * b;
+      clr_q  &lt;= clr;
+    <span class="k">end</span>
+
+  <span class="c">// 第 2 級：只做累加</span>
+  <span class="k">always_ff</span> @(<span class="k">posedge</span> clk <span class="k">or</span> <span class="k">negedge</span> rst_n)
+    <span class="k">if</span> (!rst_n)    acc &lt;= <span class="n">'0</span>;
+    <span class="k">else</span> <span class="k">if</span> (en_q) acc &lt;= clr_q ? 32'(prod_q) : acc + 32'(prod_q);
+<span class="k">endmodule</span></pre>
+    <div class="tbl"><table>
+      <thead><tr><th>版本</th><th class="num">最深一段</th><th></th><th class="num">暫存器</th><th class="num">總元件</th><th class="num">結果晚幾拍</th></tr></thead>
+      <tbody>
+        <tr><td>不切（S_2）</td><td class="num">26 級</td><td class="bar"><i style="width:100%"></i></td><td class="num">32</td><td class="num">626</td><td class="num">1</td></tr>
+        <tr><td><strong>切成兩級</strong>：乘｜加</td><td class="num">16 級</td><td class="bar"><i style="width:61.5%"></i></td><td class="num">50</td><td class="num">654</td><td class="num">2</td></tr>
+        <tr><td>切成三級：輸入｜乘｜加</td><td class="num">17 級</td><td class="bar"><i style="width:65.4%"></i></td><td class="num">68</td><td class="num">680</td><td class="num">3</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>切成兩級很划算。</strong>元件只多 4%，深度少了 38%。每拍仍然能吃一筆新資料，吞吐量不減。</li>
+      <li><strong>切第三刀沒有用。</strong>輸入先存一拍，乘法本身還是 16 級，瓶頸沒動到；多出的 1 級是工具最佳化的誤差。要再快，得把乘法器從中間切開。</li>
+      <li><strong>控制訊號要一起延遲。</strong><code>prod_q</code> 晚一拍，<code>en</code> 和 <code>clr</code> 也要晚一拍，漏掉就會把資料加進錯的那一輪。這是切管線最常見的錯。</li>
+      <li><strong>有回授的地方切不開。</strong><code>acc</code> 的下一個值要用到現在的值，加法若切成兩拍，下一筆來時上一筆還沒算完。得改結構，例如分成兩組輪流累加，最後再相加。</li>
+    </ul>
+    <div class="callout"><p><strong>級數只能比較，不能換算成 GHz。</strong>各種閘的延遲不同，拉線的延遲也沒算進來。真正的時脈要等合成對上製程元件庫、再做完佈局繞線才知道。</p></div>
+  </section>
+
+  <section id="fsm">
+    <h2><span class="sid">S_6</span>控制器：誰來告訴 MAC 何時開始</h2>
+    <p>MAC 是資料路徑，只會算。什麼時候清零、算到第幾筆、何時算完，由控制器決定。標準寫法是狀態機：一段組合邏輯算「下一步」，一段暫存器記「現在」。</p>
+    <pre class="sv"><span class="k">module</span> dot_ctrl #(<span class="k">parameter</span> <span class="k">int</span> N = 256) (
+  <span class="k">input</span>  <span class="k">logic</span> clk, rst_n,
+  <span class="k">input</span>  <span class="k">logic</span> start,      <span class="c">// 開始算一筆內積</span>
+  <span class="k">input</span>  <span class="k">logic</span> in_valid,   <span class="c">// 這一拍有一對 a、b</span>
+  <span class="k">output</span> <span class="k">logic</span> en, clr,    <span class="c">// 接到 MAC</span>
+  <span class="k">output</span> <span class="k">logic</span> done        <span class="c">// 這一拍 acc 是完整結果</span>
+);
+  <span class="k">typedef</span> <span class="k">enum</span> <span class="k">logic</span> {IDLE, RUN} state_e;
+  state_e state_q, state_d;
+  <span class="k">logic</span> [$clog2(N)-1:0] cnt_q, cnt_d;
+  <span class="k">logic</span> last;
+
+  <span class="c">// 組合邏輯：決定輸出與下一個狀態</span>
+  <span class="k">always_comb</span> <span class="k">begin</span>
+    state_d = state_q;     <span class="c">// 先給預設值，就不會長出鎖存器</span>
+    cnt_d   = cnt_q;
+    en      = <span class="n">1'b0</span>;
+    last    = <span class="n">1'b0</span>;
+    <span class="k">case</span> (state_q)
+      IDLE: <span class="k">if</span> (start) <span class="k">begin</span>
+        state_d = RUN;
+        cnt_d   = <span class="n">'0</span>;
+      <span class="k">end</span>
+      RUN: <span class="k">if</span> (in_valid) <span class="k">begin</span>
+        en    = <span class="n">1'b1</span>;
+        last  = (cnt_q == N-1);
+        cnt_d = cnt_q + <span class="n">1'b1</span>;
+        <span class="k">if</span> (last) state_d = IDLE;
+      <span class="k">end</span>
+      <span class="k">default</span>: state_d = IDLE;
+    <span class="k">endcase</span>
+  <span class="k">end</span>
+  <span class="k">assign</span> clr = (cnt_q == <span class="n">'0</span>);
+
+  <span class="c">// 暫存器：只負責記住</span>
+  <span class="k">always_ff</span> @(<span class="k">posedge</span> clk <span class="k">or</span> <span class="k">negedge</span> rst_n)
+    <span class="k">if</span> (!rst_n) <span class="k">begin</span>
+      state_q &lt;= IDLE;  cnt_q &lt;= <span class="n">'0</span>;  done &lt;= <span class="n">1'b0</span>;
+    <span class="k">end</span> <span class="k">else</span> <span class="k">begin</span>
+      state_q &lt;= state_d;  cnt_q &lt;= cnt_d;  done &lt;= last;
+    <span class="k">end</span>
+<span class="k">endmodule</span></pre>
+    <ul class="pts">
+      <li><strong><code>_q</code> 是現在的值，<code>_d</code> 是下一拍的值。</strong>這種命名讓人一眼看出誰是暫存器。</li>
+      <li><strong>資料會斷斷續續。</strong><code>in_valid</code> 為 0 時整組停住，計數也不動。</li>
+      <li><strong><code>done</code> 刻意晚一拍。</strong>最後一筆要到下一個時脈邊緣才寫進 <code>acc</code>，所以 <code>done</code> 為 1 時結果剛好可讀。</li>
+      <li><strong>換成 S_5 的兩級版 MAC，這個控制器就錯了。</strong>結果又多晚一拍，<code>done</code> 也得跟著晚。延遲是介面的一部分，要寫進規格。</li>
+    </ul>
+    <p>實測：這個控制器用了 10 個暫存器（狀態 1、計數 8、done 1），共 63 個元件。接上 S_2 的 MAC，輸入隨機中斷，連跑 200 筆 256 元素的內積，結果全對。</p>
+  </section>
+
+  <section id="hs">
+    <h2><span class="sid">S_7</span>握手：對方還沒準備好怎麼辦</h2>
+    <p>模組之間最通用的約定是 valid／ready：送方舉 <code>valid</code> 表示「有資料」，收方舉 <code>ready</code> 表示「收得下」，<strong>同一拍兩個都是 1，才算交件</strong>。下面是最小的一級緩衝。</p>
+    <pre class="sv"><span class="k">module</span> pipe_reg #(<span class="k">parameter</span> <span class="k">int</span> W = 8) (
+  <span class="k">input</span>  <span class="k">logic</span>         clk, rst_n,
+  <span class="k">input</span>  <span class="k">logic</span>         in_valid,
+  <span class="k">output</span> <span class="k">logic</span>         in_ready,
+  <span class="k">input</span>  <span class="k">logic</span> [W-1:0] in_data,
+  <span class="k">output</span> <span class="k">logic</span>         out_valid,
+  <span class="k">input</span>  <span class="k">logic</span>         out_ready,
+  <span class="k">output</span> <span class="k">logic</span> [W-1:0] out_data
+);
+  <span class="c">// 空的，或這一拍正要被拿走，才收新資料</span>
+  <span class="k">assign</span> in_ready = !out_valid || out_ready;
+
+  <span class="k">always_ff</span> @(<span class="k">posedge</span> clk <span class="k">or</span> <span class="k">negedge</span> rst_n)
+    <span class="k">if</span> (!rst_n)        out_valid &lt;= <span class="n">1'b0</span>;
+    <span class="k">else</span> <span class="k">if</span> (in_ready) out_valid &lt;= in_valid;
+
+  <span class="k">always_ff</span> @(<span class="k">posedge</span> clk)
+    <span class="k">if</span> (in_ready &amp;&amp; in_valid) out_data &lt;= in_data;
+<span class="k">endmodule</span></pre>
+    <h3>自己操作看看</h3>
+    <p>點「上游有資料」和「下游可收」的格子切換 0／1，再換寫法比較。綠色格子是真正交件的那一拍。</p>
+    <div class="fig lab">
+      <div class="presets" id="hm">
+        <button type="button" data-m="1" aria-pressed="true">正確寫法</button>
+        <button type="button" data-m="2" aria-pressed="false">只在空的時候才收</button>
+        <button type="button" data-m="3" aria-pressed="false">不管下游，一直收</button>
+      </div>
+      <p class="mono" id="hc"></p>
+      <div class="tbl"><table class="wave" id="wv"></table></div>
+      <div class="tiles4"><div><span>收進</span><b id="h1"></b></div><div><span>送出</span><b id="h2"></b></div><div><span>還在緩衝裡</span><b id="h3"></b></div><div><span>遺失</span><b id="h4"></b></div></div>
+      <p class="cap" id="hn" aria-live="polite"></p>
+    </div>
+    <ul class="pts">
+      <li><strong>舉了 <code>valid</code> 就不能反悔。</strong>對方還沒收之前，<code>valid</code> 與資料都要保持不變。</li>
+      <li><strong>送方不能等 <code>ready</code> 才舉 <code>valid</code>。</strong>如果收方也在等 <code>valid</code>，兩邊就永遠互等。AXI 匯流排的規範明文禁止送方這樣做。</li>
+      <li><strong>這個寫法有代價。</strong><code>in_ready</code> 直接取決於 <code>out_ready</code>，串十級就是一條穿過十級的長路徑。解法是改用兩格深的緩衝（skid buffer），把 <code>ready</code> 也用暫存器切開。</li>
+    </ul>
+  </section>
+
+  <section id="clk">
+    <h2><span class="sid">S_8</span>重置與跨時脈</h2>
+    <h3>重置：哪些要、哪些不要</h3>
+    <ul class="pts">
+      <li><strong>控制訊號一定要重置。</strong>狀態機、計數器、<code>valid</code> 上電後必須是已知值。</li>
+      <li><strong>純資料通常可以不重置。</strong>S_7 的 <code>out_data</code> 就沒有，因為 <code>out_valid</code> 為 0 時沒人會看它。資料路徑很寬時能省不少面積與繞線。</li>
+      <li><strong>非同步重置要「同步放開」。</strong>進入重置可以隨時；離開時若各暫存器差一拍，狀態機可能走進不存在的狀態。</li>
+    </ul>
+    <h3>跨時脈：最難抓的一類錯</h3>
+    <p>兩個不相干的時脈之間，訊號可能剛好在取樣瞬間變化。暫存器會短暫停在不穩定的中間值，稱為亞穩態。單一位元的標準解法是串兩級暫存器，給它一整拍穩定下來：</p>
+    <pre class="sv"><span class="k">module</span> sync_2ff (
+  <span class="k">input</span>  <span class="k">logic</span> clk_dst, rst_dst_n,
+  <span class="k">input</span>  <span class="k">logic</span> d_async,    <span class="c">// 來自另一個時脈，且須由暫存器直接輸出</span>
+  <span class="k">output</span> <span class="k">logic</span> q
+);
+  <span class="k">logic</span> meta;
+  <span class="k">always_ff</span> @(<span class="k">posedge</span> clk_dst <span class="k">or</span> <span class="k">negedge</span> rst_dst_n)
+    <span class="k">if</span> (!rst_dst_n) {q, meta} &lt;= <span class="n">2'b00</span>;
+    <span class="k">else</span>            {q, meta} &lt;= {meta, d_async};
+<span class="k">endmodule</span></pre>
+    <div class="tbl"><table>
+      <thead><tr><th>要傳的東西</th><th>做法</th><th>常見錯誤</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1 位元，慢速變化</strong></td><td>兩級同步器</td><td>來源不是暫存器直接輸出，把組合邏輯的毛刺也取樣進去</td></tr>
+        <tr><td><strong>1 位元，短脈衝</strong></td><td>改成翻轉訊號再同步，或用握手拉長</td><td>脈衝比對方一個週期還短，直接漏掉</td></tr>
+        <tr><td><strong>一次一筆的多位元資料</strong></td><td>資料先擺穩，只同步「可以讀了」這個控制位元</td><td><span class="tag bad">高風險</span> 每個位元各接一個同步器：各位元可能差一拍到，讀到不存在的值</td></tr>
+        <tr><td><strong>連續資料流</strong></td><td>非同步 FIFO，讀寫指標用格雷碼（每次只變 1 位元）</td><td>指標用一般二進位，從 7 跳 8 時四個位元同時變</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><p><strong>一般模擬抓不到這類錯。</strong>模擬器裡的暫存器不會亞穩態，所以功能驗證全過，晶片回來才偶爾當掉。要靠專門的 CDC 檢查工具，在交件前從結構上掃一遍。</p></div>
+  </section>
+
+  <section id="sim">
+    <h2><span class="sid">S_9</span>模擬會騙人：兩個實測例子</h2>
+    <h3>漏寫敏感清單：模擬錯，合成後反而對</h3>
+    <pre class="sv"><span class="k">module</span> sens_bad(<span class="k">input</span> a, b, <span class="k">output</span> <span class="k">reg</span> y);
+  <span class="k">always</span> @(a) y = a &amp; b;
+<span class="k">endmodule</span></pre>
+    <p>舊式寫法要自己列出「哪些訊號變了要重算」。這裡漏了 <code>b</code>：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>動作</th><th class="num">RTL 模擬的 y</th><th class="num">合成後電路的 y</th></tr></thead>
+      <tbody>
+        <tr><td>a 變成 1，b = 0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>接著 b 變成 1</td><td class="num dn">0（沒重算）</td><td class="num up">1</td></tr>
+      </tbody>
+    </table></div>
+    <p>合成工具不理會敏感清單，直接做出一個 AND 閘。於是你驗證的東西和做出來的東西不是同一個。<strong>改用 <code>always_comb</code>，清單由工具自動推導，這類錯就消失。</strong></p>
+    <h3>未知值被 if 吃掉：模擬對，晶片可能錯</h3>
+    <p>假設 <code>sel</code> 忘了重置，在模擬器裡是 X（未知）。同樣的選擇，兩種寫法的模擬結果不同：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>寫法</th><th class="num">sel = X 時的結果</th><th>後果</th></tr></thead>
+      <tbody>
+        <tr><td><code>if (sel) y = 1; else y = 0;</code></td><td class="num dn">0</td><td>X 被當成「不成立」，問題被蓋住，模擬看起來一切正常</td></tr>
+        <tr><td><code>y = sel ? 1'b1 : 1'b0;</code></td><td class="num up">X</td><td>未知值繼續往後傳，測試會發現</td></tr>
+      </tbody>
+    </table></div>
+    <p>真實晶片上 <code>sel</code> 會是 0 或 1，每次開機還可能不同。所以重置要寫齊，並用斷言檢查控制訊號不是 X，不能只看波形漂不漂亮。</p>
+  </section>
+
+  <section id="check">
+    <h2><span class="sid">S_10</span>交件前檢查，與常見錯誤</h2>
+    <p>RTL 寫完不是「模擬會動」就算完成。交給驗證與合成之前，至少要過這幾關：</p>
+    <ol class="pts">
+      <li><strong>lint 清乾淨。</strong>寬度不符、鎖存器、沒接的腳、多重驅動；每一條保留的警告都要寫理由。</li>
+      <li><strong>先試合成一次。</strong>暫存器數量和自己數的一樣嗎？鎖存器是零嗎？面積在預算內嗎？</li>
+      <li><strong>看最深的路徑。</strong>離目標時脈還有多少餘裕？後段還會再吃掉一些。</li>
+      <li><strong>CDC 檢查。</strong>每一條跨時脈的線都有對應的處理方式嗎？</li>
+      <li><strong>基本測試跑過。</strong>重置後的狀態、最大最小值、連續塞車、連續滿載。</li>
+      <li><strong>斷言寫進去。</strong>你心裡的假設，例如「這兩個訊號不會同時為 1」，寫成機器會檢查的句子。</li>
+      <li><strong>介面文件更新。</strong>延遲幾拍、誰先舉 <code>valid</code>、重置後輸出是什麼。</li>
+    </ol>
+    <h3>常見錯誤</h3>
+    <ul class="pts">
+      <li><strong>當成軟體寫。</strong>先想演算法流程，再期待工具變出硬體。順序應該反過來：先畫暫存器和資料流。</li>
+      <li><strong>寬度沒算。</strong>兩個 16 位元相加需要 17 位元，存進 16 位元就默默丟掉進位。</li>
+      <li><strong>太早手動最佳化。</strong>S_4 的加法樹就是例子，白花力氣還更難讀。</li>
+      <li><strong>參數沒測邊界。</strong><code>dot_ctrl</code> 的 <code>N</code> 設成 1，計數器寬度的算式會變成 <code>[-1:0]</code>，不是你要的寬度。可調的參數要限制範圍，或把邊界值也測過。</li>
+    </ul>
+    <div class="callout"><p><strong>AI 寫 RTL 也適用同一套標準。</strong>語法正確、模擬會動的碼很容易產生；難的是確認它做出來的硬體是你要的。S_4 的錯誤寫法全都能編譯。</p></div>
+    <p>下一步是功能驗證，用模擬和斷言確認 RTL 符合規格。完整的 13 個步驟見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉，上一步見〈<a href="spec_and_architecture.html">規格與架構</a>〉。</p>
+  </section>
+
+  <section id="src">
+    <h2><span class="sid">S_11</span>資料說明</h2>
+    <ul class="pts">
+      <li>整理時點 2026-12-26。頁上的程式碼是為本頁寫的教學版，不是 TPU 的原始碼；只有「8 位元相乘、32 位元累加、65,536 個單元」取自 TPU 論文。</li>
+      <li><strong>閘數與深度</strong>用 Yosys 0.72 合成，對到通用邏輯閘（AND、OR、XOR、多工器等），採偏重速度的最佳化。元件數含暫存器，每種閘都算 1 個，沒有換算成面積。</li>
+      <li><strong>同一份碼換個設定，數字就會變。</strong>S_2 的 MAC 改用 Yosys 預設流程是 574 個元件、39 級。商用工具配真實製程又會不同。請看相對差距，不要引用絕對值。</li>
+      <li><strong>模擬</strong>用 Icarus Verilog 12.0。MAC 三個版本各跑 20,000 拍隨機輸入，握手緩衝 20,000 拍，S_4 的共用乘法器與加法各版本 5,000 組，均與參考值一致。這是抽樣測試，不是完整證明。</li>
+      <li>S_7 的互動表是用網頁程式重寫同樣的邏輯；「正確寫法」的預設情境已和 Icarus 的結果逐拍比對。</li>
+      <li>S_1、S_3、S_8、S_10 是業界通用做法的整理，沒有逐項附來源。</li>
+    </ul>
+    <h3>來源與延伸閱讀</h3>
+    <ul class="src">
+      <li><a href="https://github.com/lowRISC/style-guides/blob/master/VerilogCodingStyle.md">lowRISC Verilog Coding Style Guide（賦值規則、鎖存器、case 預設值、重置、命名）</a></li>
+      <li><a href="https://rfsoc.mit.edu/6S965/_static/F24/lectures/CummingsSNUG2000SJ_NBA.pdf">Cummings，Nonblocking Assignments in Verilog Synthesis, Coding Styles That Kill!，SNUG 2000（MIT 課程存檔）</a></li>
+      <li><a href="https://developer.arm.com/documentation/ihi0022/latest/">Arm：AMBA AXI Protocol Specification（IHI 0022）</a>；規則的討論見 <a href="https://community.arm.com/developer/ip-products/system/f/soc-design-forum/44304/axi-channel-handshake-process">Arm 論壇：AXI channel handshake process</a></li>
+      <li><a href="https://arxiv.org/abs/2406.06533">Pragmatic Formal Verification Methodology for Clock Domain Crossing，2024（亞穩態與跨時脈錯誤分類）</a></li>
+      <li><a href="https://zipcpu.com/blog/2017/08/14/strategies-for-pipelining.html">ZipCPU：Strategies for pipelining logic</a></li>
+      <li><a href="https://arxiv.org/abs/1704.04760">Jouppi 等人（Google），In-Datacenter Performance Analysis of a Tensor Processing Unit，ISCA 2017</a></li>
+      <li><a href="https://yosyshq.readthedocs.io/projects/yosys/en/latest/">Yosys 文件</a>、<a href="https://github.com/steveicarus/iverilog">Icarus Verilog</a>（兩者皆免費，可自己重做本頁的實驗）</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© <span id="y"></span> ongtsinging24</span>
+    <span><a href="./">回半導體設計分類</a> · <a href="../">回首頁</a></span>
+  </footer>
+</div>
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+const $ = id => document.getElementById(id);
+/* ---- 寫法對照切換 */
+$('tabs').onclick = e => { const t = e.target.closest('button'); if(!t) return;
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b===t));
+  document.querySelectorAll('.pair').forEach(p => p.hidden = p.id !== t.dataset.p); };
+/* ---- 握手模擬：mode 1 正確、2 只在空時收、3 一直收 */
+function hsim(mode, src, rdy){
+  let v=false, d=-1, n=0, hold=false; const rows=[]; let got=0, sent=0, lost=0;
+  for(let i=0;i<src.length;i++){
+    const iv = hold || !!src[i], or = !!rdy[i], ir = mode===1 ? (!v||or) : mode===2 ? !v : true;
+    const fi = iv&&ir, fo = v&&or, bad = mode===3 && v && !or;
+    rows.push({iv,ir,ov:v,or,di:iv?n:-1,dq:v?d:-1,fi,fo,bad,lock:hold});
+    if(fo) sent++; if(bad) lost++; if(fi) got++;
+    if(ir){ v=iv; if(fi) d=n; } else if(fo) v=false;
+    if(fi) n++; hold = iv && !ir;
+  }
+  return {rows,got,sent,lost,left:v?1:0};
+}
+const SRC=[1,1,1,1,1,1,1,1,1,1,1,1], RDY=[1,1,1,0,0,1,1,0,1,1,1,1]; let MODE=1;
+const CODE={1:'in_ready = !out_valid || out_ready;',2:'in_ready = !out_valid;',3:'in_ready = 1\'b1;'};
+const NOTE={1:'空著或正要被拿走就收。下游不停時，每拍都能交一筆；下游一停，上游也跟著停，資料不會掉。',
+  2:'功能正確，資料不會掉，但緩衝要先清空才肯收下一筆，最快也只能兩拍交一筆，吞吐量砍半。這種錯測試會全過，只有量效能才看得出來。',
+  3:'下游一停，緩衝裡的資料就被下一拍覆蓋（紅色格子）。下游從不停頓時完全正常，所以測試一定要故意讓下游塞車。'};
+function hdraw(){
+  const r=hsim(MODE,SRC,RDY), R=r.rows, name=x=>x<0?'-':'D'+x;
+  const row=(h,f)=>'<tr><th>'+h+'</th>'+R.map(f).join('')+'</tr>';
+  const btn=(k,i,on,lock)=>'<td class="'+(on?'on':'')+'"><button type="button" data-k="'+k+'" data-i="'+i+'" aria-pressed="'+on+'" aria-label="第 '+(i+1)+' 拍"'+(lock?' disabled title="已舉 valid 但對方未收，必須保持"':'')+'>'+(on?1:0)+'</button></td>';
+  const bit=b=>'<td class="'+(b?'on':'')+'">'+(b?1:0)+'</td>';
+  $('wv').innerHTML='<thead><tr><th>第幾拍</th>'+R.map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr></thead><tbody>'
+    +row('上游有資料 <code>in_valid</code>',(x,i)=>btn('s',i,x.iv,x.lock))
+    +row('收得下 <code>in_ready</code>',x=>bit(x.ir))
+    +row('送進來 <code>in_data</code>',x=>'<td class="'+(x.fi?'go':'')+'">'+name(x.di)+'</td>')
+    +row('緩衝有貨 <code>out_valid</code>',x=>bit(x.ov))
+    +row('下游可收 <code>out_ready</code>',(x,i)=>btn('r',i,x.or))
+    +row('送出去 <code>out_data</code>',x=>'<td class="'+(x.fo?'go':x.bad?'lost':'')+'">'+name(x.dq)+'</td>')+'</tbody>';
+  $('hc').textContent='assign '+CODE[MODE]; $('hn').textContent=NOTE[MODE];
+  $('h1').textContent=r.got+' 筆'; $('h2').textContent=r.sent+' 筆'; $('h3').textContent=r.left+' 筆'; $('h4').textContent=r.lost+' 筆';
+}
+$('wv').onclick=e=>{const b=e.target.closest('button'); if(!b||b.disabled)return; const k=b.dataset.k,i=+b.dataset.i,a=k==='s'?SRC:RDY; a[i]=a[i]?0:1; hdraw();
+  const n=$('wv').querySelector('button[data-k="'+k+'"][data-i="'+i+'"]'); if(n) n.focus();};
+$('hm').onclick=e=>{const b=e.target.closest('button'); if(!b)return; MODE=+b.dataset.m; document.querySelectorAll('#hm button').forEach(x=>x.setAttribute('aria-pressed',x===b)); hdraw();};
+hdraw();
+</script>
+</body>
+</html>

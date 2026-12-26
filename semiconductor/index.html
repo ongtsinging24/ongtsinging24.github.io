@@ -28,7 +28,7 @@
     <section class="group">
       <div class="group-head">
         <h2>全部文章</h2>
-        <span class="count">2</span>
+        <span class="count">4</span>
         <span class="rule"></span>
       </div>
 
@@ -47,6 +47,49 @@
           </ul>
           <div class="tags">
             <span>晶片設計</span><span>前段 / 後段</span><span>RTL</span><span>投片</span><span>設計服務</span>
+          </div>
+          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
+        </a>
+        <a class="card" href="spec_and_architecture.html">
+          <h3>規格與架構 · 晶片前段的第一步</h3>
+          <p>晶片設計第一步在決定什麼：規格怎麼寫成可驗收的數字、用 Roofline 找出算力或頻寬瓶頸、記憶體階層、切模組、面積與良率、效能模型。以 Google 第一代 TPU 論文為案例，看當年押對與押錯什麼，附可調的 Roofline 與良率互動圖。</p>
+          <ul class="toc">
+            <li><span class="n">00</span>縮寫</li>
+            <li><span class="n">01</span>這一步在決定什麼</li>
+            <li><span class="n">02</span>規格：把願望變成可檢查的數字</li>
+            <li><span class="n">03</span>算力還是頻寬：先找出瓶頸在哪</li>
+            <li><span class="n">04</span>記憶體階層：搬資料比計算貴</li>
+            <li><span class="n">05</span>切模組：畫出方塊圖，定好介面</li>
+            <li><span class="n">06</span>面積與良率：架構決定成本</li>
+            <li><span class="n">07</span>效能模型：沒有晶片，怎麼知道架構對不對</li>
+            <li><span class="n">08</span>事後檢討：TPU v1 押對什麼、押錯什麼</li>
+            <li><span class="n">09</span>交件前檢查，與常見錯誤</li>
+            <li><span class="n">10</span>資料說明</li>
+          </ul>
+          <div class="tags">
+            <span>規格</span><span>架構</span><span>Roofline</span><span>TPU v1</span><span>良率</span><span>互動圖</span>
+          </div>
+          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
+        </a>
+        <a class="card" href="rtl_coding.html">
+          <h3>RTL 編寫 · 寫成可合成的程式碼</h3>
+          <p>晶片前段第 2 步：怎麼把微架構規格寫成可合成的 RTL。從 TPU 的乘加單元寫起，看 = 與 &lt;= 的差別、鎖存器怎麼長出來、切管線、狀態機、valid／ready 握手、跨時脈。範例都實際合成量過閘數，附可操作的握手互動表。</p>
+          <ul class="toc">
+            <li><span class="n">00</span>縮寫</li>
+            <li><span class="n">01</span>這一步在做什麼</li>
+            <li><span class="n">02</span>第一個模組：從規格到程式碼</li>
+            <li><span class="n">03</span>可合成是什麼意思</li>
+            <li><span class="n">04</span>寫法對照：差一點，電路差很多</li>
+            <li><span class="n">05</span>切管線：用延遲換時脈</li>
+            <li><span class="n">06</span>控制器：誰來告訴 MAC 何時開始</li>
+            <li><span class="n">07</span>握手：對方還沒準備好怎麼辦</li>
+            <li><span class="n">08</span>重置與跨時脈</li>
+            <li><span class="n">09</span>模擬會騙人：兩個實測例子</li>
+            <li><span class="n">10</span>交件前檢查，與常見錯誤</li>
+            <li><span class="n">11</span>資料說明</li>
+          </ul>
+          <div class="tags">
+            <span>RTL</span><span>SystemVerilog</span><span>合成</span><span>管線</span><span>握手</span><span>互動圖</span>
           </div>
           <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
         </a>

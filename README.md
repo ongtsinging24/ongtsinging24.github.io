@@ -21,7 +21,7 @@ GitHub Pages 站台原始碼。線上位址：<https://ongtsinging24.github.io/>
 | `trading/` | 交易分類頁（財報季日曆、量價背離證偽講義、全球交易時段台北時間對照、藍黃梯子怎麼看買賣），見 [`trading/README.md`](trading/README.md) |
 | `802.11_802.3/` | 網路分類頁（A-MSDU 接收處理：802.11→802.3 收包路徑） |
 | `Microwave_Theory/` | 射頻與通訊原理分類頁（調變、解調與 OFDM、主波諧波與互調、WiFi 封包為何算進 noise、發射端寬頻底噪與雜散、ADC 取樣混疊） |
-| `semiconductor/` | 半導體設計分類頁（半導體設計概論：前段六步、後段七步、前後段對照；自研 AI 晶片的三種模式：五層光譜、七家公司速查、報價快照，資料在頁內 `CO`、`PX` 陣列） |
+| `semiconductor/` | 半導體設計分類頁（半導體設計概論：前段六步、後段七步、前後段對照；規格與架構：前段第 1 步深入，TPU v1 案例、Roofline 與良率互動圖；RTL 編寫：前段第 2 步深入，範例碼經 Yosys 合成與 Icarus 模擬，握手互動表；自研 AI 晶片的三種模式：五層光譜、七家公司速查、報價快照，資料在頁內 `CO`、`PX` 陣列） |
 | `semiconductor_supply_chain/` | 半導體供應鏈分類頁（台積電供應商地圖：五層 43 家一階＋1 家二階，資料在頁內 `CO`、`JP` 陣列） |
 | `IT/` | IT 分類頁（Microsoft Defender for Endpoint：EDR 與防毒差別、收集範圍、被動模式、關機 7043；公司電腦管控盤點：BeyondTrust PM、TrustView；CrowdStrike Falcon：RTR、隔離、Device Control、WSL 外掛） |
 | `outdoor/` | 戶外分類頁（急流泳渡與救援、日月潭泳渡分析、八仙山與虎山健行分析、日月潭馬拉松賽前備忘錄與賽後分析、登山腿力與心肺訓練、DJI Avata 360 新手操作與試飛軌跡、DJI 空拍機購買篇、自組 FPV 穿越機入門、無人機訊號篇） |

@@ -22,14 +22,14 @@
 
   <nav class="catnav" aria-label="分類">
     <div class="finder">
-      <input id="q" type="search" placeholder="搜尋 56 篇文章：標題、內容、標籤…" autocomplete="off" aria-label="搜尋文章">
+      <input id="q" type="search" placeholder="搜尋 58 篇文章：標題、內容、標籤…" autocomplete="off" aria-label="搜尋文章">
       <span id="qn" class="qn"></span>
     </div>
     <div class="super">
       <div class="super-head"><span class="eng">Markets</span><h2>交易與期權</h2><span class="sn">18 篇</span></div>
       <div class="tiles">
         <a class="tile g-option" href="#c-option">
-          <span class="tn">期權</span><span class="tc">13</span>
+          <span class="tn">期權</span><span class="tc">14</span>
           <span class="td">從定價直覺到希臘字母，以及做市商為何被迫對沖。</span>
         </a>
         <a class="tile g-trading" href="#c-trading">
@@ -64,10 +64,10 @@
       </div>
     </div>
     <div class="super">
-      <div class="super-head"><span class="eng">Semiconductor</span><h2>半導體</h2><span class="sn">3 篇</span></div>
+      <div class="super-head"><span class="eng">Semiconductor</span><h2>半導體</h2><span class="sn">5 篇</span></div>
       <div class="tiles">
         <a class="tile g-semi" href="#c-semi">
-          <span class="tn">半導體設計</span><span class="tc">2</span>
+          <span class="tn">半導體設計</span><span class="tc">4</span>
           <span class="td">晶片怎麼設計出來、由誰設計：前後段流程，以及大廠自研晶片的分工。</span>
         </a>
         <a class="tile g-supply" href="#c-supply">
@@ -101,14 +101,14 @@
   </nav>
 
   <div class="chips" aria-hidden="false">
-    <a class="chip g-option" href="#c-option">期權<span>13</span></a>
+    <a class="chip g-option" href="#c-option">期權<span>14</span></a>
     <a class="chip g-trading" href="#c-trading">交易<span>4</span></a>
     <a class="chip g-command" href="#c-command">命令列<span>6</span></a>
     <a class="chip g-network" href="#c-network">網路<span>1</span></a>
     <a class="chip g-microwave" href="#c-microwave">射頻與通訊原理<span>5</span></a>
     <a class="chip g-it" href="#c-it">IT<span>3</span></a>
     <a class="chip g-utility" href="#c-utility">工具<span>2</span></a>
-    <a class="chip g-semi" href="#c-semi">半導體設計<span>2</span></a>
+    <a class="chip g-semi" href="#c-semi">半導體設計<span>4</span></a>
     <a class="chip g-supply" href="#c-supply">半導體供應鏈<span>1</span></a>
     <a class="chip g-outdoor" href="#c-outdoor">戶外<span>16</span></a>
     <a class="chip g-health" href="#c-health">保健<span>1</span></a>
@@ -224,12 +224,14 @@
 
     <section class="cat g-semi" id="c-semi">
       <div class="cat-head">
-        <div class="ch-l"><span class="ch-super">半導體</span><h2>半導體設計</h2><span class="count">2</span></div>
+        <div class="ch-l"><span class="ch-super">半導體</span><h2>半導體設計</h2><span class="count">4</span></div>
         <p class="ch-d">晶片怎麼設計出來、由誰設計：前後段流程，以及大廠自研晶片的分工。</p>
         <a class="more" href="semiconductor/">分類頁 →</a>
       </div>
       <ul class="rows">
         <li data-s="半導體設計概論 · 晶片的前段與後段 一顆晶片從規格到投片的 13 個步驟：前段把規格寫成 rtl 並合成網表，後段把網表做成晶圓廠能製造的佈局。附流程圖、前後段對照（製程綁定、改錯成本），以及自研晶片三種模式各把哪一段外包。 晶片設計 前段 / 後段 rtl 投片 設計服務 講義 半導體設計 半導體"><a href="semiconductor/semiconductor_design_intro.html" title="一顆晶片從規格到投片的 13 個步驟：前段把規格寫成 RTL 並合成網表，後段把網表做成晶圓廠能製造的佈局。附流程圖、前後段對照（製程綁定、改錯成本），以及自研晶片三種模式各把哪一段外包。"><span class="rt">半導體設計概論 · 晶片的前段與後段</span><span class="rk">講義</span></a></li>
+        <li data-s="規格與架構 · 晶片前段的第一步 晶片設計第一步在決定什麼：規格怎麼寫成可驗收的數字、用 roofline 找出算力或頻寬瓶頸、記憶體階層、切模組、面積與良率、效能模型。以 google 第一代 tpu 論文為案例，看當年押對與押錯什麼，附可調的 roofline 與良率互動圖。 規格 架構 roofline tpu v1 良率 互動圖 講義 半導體設計 半導體"><a href="semiconductor/spec_and_architecture.html" title="晶片設計第一步在決定什麼：規格怎麼寫成可驗收的數字、用 Roofline 找出算力或頻寬瓶頸、記憶體階層、切模組、面積與良率、效能模型。以 Google 第一代 TPU 論文為案例，看當年押對與押錯什麼，附可調的 Roofline 與良率互動圖。"><span class="rt">規格與架構 · 晶片前段的第一步</span><span class="rk">講義</span></a></li>
+        <li data-s="rtl 編寫 · 寫成可合成的程式碼 晶片前段第 2 步：怎麼把微架構規格寫成可合成的 rtl。從 tpu 的乘加單元寫起，看 = 與 &lt;= 的差別、鎖存器怎麼長出來、切管線、狀態機、valid／ready 握手、跨時脈。範例都實際合成量過閘數，附可操作的握手互動表。 rtl systemverilog 合成 管線 握手 互動圖 講義 半導體設計 半導體"><a href="semiconductor/rtl_coding.html" title="晶片前段第 2 步：怎麼把微架構規格寫成可合成的 RTL。從 TPU 的乘加單元寫起，看 = 與 &lt;= 的差別、鎖存器怎麼長出來、切管線、狀態機、valid／ready 握手、跨時脈。範例都實際合成量過閘數，附可操作的握手互動表。"><span class="rt">RTL 編寫 · 寫成可合成的程式碼</span><span class="rk">講義</span></a></li>
         <li data-s="自研 ai 晶片的三種模式 · 誰自己做、誰找博通 google、amazon、microsoft、meta、openai、spacex 的自研 ai 晶片各走哪一種模式、協助者是誰（博通、邁威爾、聯發科、世芯、創意），並以 apple m 系列當全自研對照。附 ai 加速器五層光譜（通用 gpu 到固定功能 asic）、自主程度軸、可篩選的各家速查與 2026-12-22 收盤報價快照。 自研晶片 asic tpu 博通 設計服務 速查 半導體設計 半導體"><a href="semiconductor/ai_custom_chip_models.html" title="Google、Amazon、Microsoft、Meta、OpenAI、SpaceX 的自研 AI 晶片各走哪一種模式、協助者是誰（博通、邁威爾、聯發科、世芯、創意），並以 Apple M 系列當全自研對照。附 AI 加速器五層光譜（通用 GPU 到固定功能 ASIC）、自主程度軸、可篩選的各家速查與 2026-12-22 收盤報價快照。"><span class="rt">自研 AI 晶片的三種模式 · 誰自己做、誰找博通</span><span class="rk">速查</span></a></li>
       </ul>
     </section>

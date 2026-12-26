@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>規格與架構｜晶片前段的第一步</title>
+<meta name="description" content="晶片設計第一步在決定什麼：規格怎麼寫成可驗收的數字、用 Roofline 找出算力或頻寬瓶頸、記憶體階層、切模組、面積與良率、效能模型。以 Google 第一代 TPU 論文為案例，附可調的 Roofline 與良率互動圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6; --c1:#1C76B0; --c2:#B7791F;
+    --night:#6B5B95;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei";
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+      --night:#9C8CCB;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+    --night:#9C8CCB;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+  .verdict div{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--sheet);padding:14px 16px}
+  .verdict b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  .verdict span{font-size:15px;color:var(--muted)}
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.t{font-family:var(--mono);font-size:14px;white-space:nowrap}
+  td.num{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+  th.num{text-align:right}
+  td.up{color:var(--bull);font-weight:500}
+  td.dn{color:var(--bear);font-weight:500}
+  .mut{color:var(--muted)}
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  ul.pts,ol.pts{max-width:44em;padding-left:1.3em}
+  ul.pts li,ol.pts li{margin:6px 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;width:100%;height:auto}
+  .fig svg.wide{min-width:720px}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--sans);font-size:12px}
+  .fig svg text.hd{font-size:15px;font-weight:700}
+  .fig svg text.sub{fill:var(--muted);font-size:11px}
+  .fig svg text.mono{font-family:var(--mono);font-size:11px}
+  .fig svg text.ok{fill:var(--bull);font-weight:700}
+  .fig svg text.no{fill:var(--bear);font-weight:700}
+  .fig svg text.half{fill:var(--warn);font-weight:700}
+  .fig svg .box{fill:var(--sheet);stroke:var(--rule);stroke-width:1.2}
+  .fig svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+  .fig svg .arrh{fill:var(--muted)}
+  .fig svg .fe{fill:var(--accent)}
+  .fig svg .be{fill:var(--warn)}
+  .fig svg .back{stroke:var(--bear);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+  .fig svg .backh{fill:var(--bear)}
+  .fig svg text.bk{fill:var(--bear)}
+
+  ul.src{max-width:none;padding-left:1.3em;font-size:15px}
+  ul.src li{margin:4px 0;overflow-wrap:anywhere}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .verdict{grid-template-columns:1fr}
+    body{font-size:16px}
+  }
+
+  .verdict div:nth-child(2){border-top-color:var(--warn)}
+  .verdict div:nth-child(3){border-top-color:var(--night)}
+  section > p.formula{font-family:var(--mono);background:var(--soft);padding:10px 16px;border-left:4px solid var(--accent)}
+  section > p.cap{font-size:13px;color:var(--muted);max-width:none}
+  .fig svg .chip{fill:none;stroke:var(--muted);stroke-width:1.5}
+  .fig svg .off{fill:var(--sheet);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+  .fig svg .c1{fill:var(--c1)} .fig svg .c2{fill:var(--c2)} .fig svg .cn{fill:var(--muted)}
+  .plot{position:relative}
+  nav.toc ol{max-width:1280px;justify-content:center}
+  .fig svg text.tick{fill:var(--muted);font-size:12px} .fig svg text.lbl{font-size:13px}
+  .fig svg .grid,.fig svg .base{stroke:var(--rule);stroke-width:1}
+  .fig svg .roof{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .fig svg .ref{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+  .fig svg .pt{stroke:var(--paper);stroke-width:2}
+  .fig svg .p1,.fig svg .b1{fill:var(--c1)} .fig svg .p2{fill:var(--c2)}
+  .fig svg .hit{fill:transparent}
+  .tip{position:absolute;pointer-events:none;background:var(--sheet);border:1px solid var(--rule);padding:6px 10px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:2}
+  .ctl{display:grid;grid-template-columns:120px 1fr 190px;gap:14px;align-items:center;font-size:15px;margin:6px 0}
+  .ctl input{width:100%;accent-color:var(--accent)} .ctl output{font-family:var(--mono);font-size:14px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .presets button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .presets button[aria-pressed="true"]{background:var(--accent);color:var(--sheet);border-color:var(--accent)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:3px}
+  .legend .k1{background:var(--c1);border-radius:50%} .legend .k2{background:var(--c2);border-radius:50%}
+  .legend .kl{height:0;width:20px;border-top:2px solid var(--accent);vertical-align:4px;border-radius:0} .legend .kd{height:0;width:20px;border-top:2px dashed var(--muted);vertical-align:4px;border-radius:0}
+  .seg5{display:flex;gap:2px;height:28px} .seg5 div{border-radius:4px;color:#fff;font-size:13px;line-height:28px;padding-left:8px}
+  .seg5 div.s4{padding:0}
+  .s1{background:var(--c1)} .s2{background:var(--c2)} .s3{background:#6B5B95} .s4{background:#B23A3A} .s5{background:#6B7883}
+  .tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .tiles4 div{background:var(--sheet);border:1px solid var(--rule);padding:10px 14px} .tiles4 span{display:block;font-size:13px;color:var(--muted)} .tiles4 b{font-size:24px;line-height:1.3}
+  .tag{display:inline-block;font-size:13px;border:1px solid;padding:0 7px;margin-right:4px} .tag.ok{color:var(--bull)} .tag.bad{color:var(--bear)} .tag.mid{color:var(--warn)}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#what">決定什麼</a></li>
+    <li><a href="#spec">規格</a></li>
+    <li><a href="#roof">算力或頻寬</a></li>
+    <li><a href="#mem">記憶體階層</a></li>
+    <li><a href="#block">切模組</a></li>
+    <li><a href="#area">面積與良率</a></li>
+    <li><a href="#model">效能模型</a></li>
+    <li><a href="#review">事後檢討</a></li>
+    <li><a href="#check">交件檢查</a></li>
+    <li><a href="#src">資料說明</a></li>
+  </ol>
+</nav>
+<div class="wrap">
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">半導體設計</a> / 規格與架構</div>
+  <header>
+    <p class="eyebrow">Semiconductor · Front End 01</p>
+    <h1>規格與架構：晶片前段的第一步</h1>
+    <p class="lede">這一步還沒有寫任何電路，卻已經決定了晶片大半的成敗。本頁拆解要定哪些數字、怎麼取捨，並用 Google 第一代 TPU 的公開論文當案例，看當年哪些押對、哪些押錯。</p>
+    <div class="verdict">
+      <div><b>先找瓶頸，再加算力</b><span>TPU v1 的六個應用有四個卡在記憶體頻寬，時脈加到 4 倍，這四個也幾乎沒變快</span></div>
+      <div><b>搬資料比計算貴</b><span>45 奈米製程下，讀一次外部記憶體的能量約是整數加法的 6,400 倍</span></div>
+      <div><b>先建模型，再寫電路</b><span>架構錯了，後面每一步做得再好也救不回來</span></div>
+    </div>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>TPU</dt><dd>Tensor Processing Unit，Google 的自研 AI 加速器；本頁案例是 2015 年上線的第一代（v1）</dd>
+      <dt>PPA</dt><dd>Power, Performance, Area，功耗、效能、面積，晶片設計的三個基本取捨軸</dd>
+      <dt>MAC</dt><dd>Multiply-Accumulate，乘加運算，神經網路最主要的計算；一次 MAC 算兩個運算（一乘一加）</dd>
+      <dt>TOPS</dt><dd>Tera Operations Per Second，每秒兆次運算</dd>
+      <dt>運算強度</dt><dd>operational intensity，每從記憶體讀 1 byte 能做多少運算；本頁以 MAC／byte 計</dd>
+      <dt>Roofline</dt><dd>屋頂線模型，用算力與頻寬兩條上限估計程式最快能跑多快</dd>
+      <dt>MLP / LSTM / CNN</dt><dd>三類神經網路：多層感知器、長短期記憶網路、卷積網路</dd>
+      <dt>SRAM / DRAM</dt><dd>晶片上的記憶體，快但佔面積／晶片外的記憶體，便宜但慢且耗能</dd>
+      <dt>DDR3 / GDDR5</dt><dd>兩種 DRAM 規格；GDDR5 是顯示卡用的高頻寬版本</dd>
+      <dt>TDP</dt><dd>Thermal Design Power，散熱設計功耗</dd>
+      <dt>p99</dt><dd>第 99 百分位的回應時間，也就是 100 次裡第 99 慢的那次要多快</dd>
+      <dt>IP</dt><dd>Intellectual Property，買來直接用的電路模組，例如 PCIe 或記憶體介面</dd>
+      <dt>RTL</dt><dd>Register-Transfer Level，描述電路行為的程式碼，是下一步的產出</dd>
+      <dt>D0</dt><dd>缺陷密度，每平方公分有幾個致命缺陷</dd>
+    </dl>
+  </section>
+
+  <section id="what">
+    <h2><span class="sid">S_1</span>這一步在決定什麼</h2>
+    <p>規格回答「<strong>要做到什麼</strong>」，架構回答「<strong>用什麼結構做到</strong>」。兩者會來回修改：架構師算出規格做不到，就得退回去談條件。</p>
+    <div class="fig">
+      <svg class="wide" viewBox="0 0 1000 190" role="img" aria-label="規格與架構的工作流程：需求、產品規格、架構探索、架構規格、微架構規格，再交給 RTL；架構探索與產品規格之間會來回">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker>
+          <marker id="bh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="backh" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+        <rect class="box" x="8" y="50" width="140" height="74"/><rect class="cn" x="8" y="50" width="140" height="4"/><text x="20" y="82" style="font-weight:700;font-size:15px">需求</text><text class="sub" x="20" y="106">市場、工作負載</text>
+<line class="arr" x1="148" y1="87" x2="175" y2="87" marker-end="url(#ah)"/>
+<rect class="box" x="176" y="50" width="140" height="74"/><rect class="c1" x="176" y="50" width="140" height="4"/><text x="188" y="82" style="font-weight:700;font-size:15px">產品規格</text><text class="sub" x="188" y="106">要做到什麼</text>
+<line class="arr" x1="316" y1="87" x2="343" y2="87" marker-end="url(#ah)"/>
+<rect class="box" x="344" y="50" width="140" height="74"/><rect class="c1" x="344" y="50" width="140" height="4"/><text x="356" y="82" style="font-weight:700;font-size:15px">架構探索</text><text class="sub" x="356" y="106">建模型、比方案</text>
+<line class="arr" x1="484" y1="87" x2="511" y2="87" marker-end="url(#ah)"/>
+<rect class="box" x="512" y="50" width="140" height="74"/><rect class="c1" x="512" y="50" width="140" height="4"/><text x="524" y="82" style="font-weight:700;font-size:15px">架構規格</text><text class="sub" x="524" y="106">軟體看得到的</text>
+<line class="arr" x1="652" y1="87" x2="679" y2="87" marker-end="url(#ah)"/>
+<rect class="box" x="680" y="50" width="140" height="74"/><rect class="c1" x="680" y="50" width="140" height="4"/><text x="692" y="82" style="font-weight:700;font-size:15px">微架構規格</text><text class="sub" x="692" y="106">內部怎麼實作</text>
+<line class="arr" x1="820" y1="87" x2="847" y2="87" marker-end="url(#ah)"/>
+<rect class="box" x="848" y="50" width="140" height="74"/><rect class="cn" x="848" y="50" width="140" height="4"/><text x="860" y="82" style="font-weight:700;font-size:15px">RTL</text><text class="sub" x="860" y="106">下一步</text>
+<text class="sub" x="176" y="38">這一步的範圍</text><path class="arr" d="M176,44 H820"/>
+
+        <path class="back" d="M414,126 V158 H246 V127" marker-end="url(#bh)"/>
+        <text class="bk" x="330" y="178" text-anchor="middle">做不到或太貴：回頭談規格</text>
+      </svg>
+      <p class="cap">名稱各公司不同，常見的叫法是 PRD（產品需求）、architecture spec（架構規格）、microarchitecture spec（微架構規格）。</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>文件</th><th>寫給誰</th><th>內容</th></tr></thead>
+      <tbody>
+        <tr><td><strong>產品規格</strong></td><td>業務、客戶、主管</td><td>目標市場、要跑的工作、效能與功耗目標、成本上限、上市時間</td></tr>
+        <tr><td><strong>架構規格</strong></td><td>軟體、驗證、系統團隊</td><td>軟體看得到的行為：指令、記憶體位址、暫存器、介面協定</td></tr>
+        <tr><td><strong>微架構規格</strong></td><td>寫 RTL 的工程師</td><td>內部怎麼實作：管線幾級、緩衝多深、匯流排多寬、衝突時誰先走</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><p><strong>架構規格是一份契約。</strong>軟體團隊會照它先寫編譯器與驅動程式，驗證團隊會照它寫測試。所以它一旦凍結，再改就會同時牽動好幾個團隊。</p></div>
+  </section>
+
+  <section id="spec">
+    <h2><span class="sid">S_2</span>規格：把願望變成可檢查的數字</h2>
+    <p>好的規格每一條都能事後驗收。「要很快」不是規格，「第 99 百分位回應時間 7 毫秒內」才是。右欄是 TPU v1 的實際答案。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>要定的項目</th><th>要回答的問題</th><th>TPU v1 的答案</th></tr></thead>
+      <tbody>
+        <tr><td><strong>用途範圍</strong></td><td>要跑什麼？明確不跑什麼？</td><td>只做推論；訓練另外買現成 GPU</td></tr>
+        <tr><td><strong>效能目標</strong></td><td>跟誰比、好多少才值得做？</td><td>性價比要達到 GPU 的 10 倍</td></tr>
+        <tr><td><strong>延遲</strong></td><td>最慢能容忍多久？</td><td>代表應用 MLP0 的 p99 上限 7 毫秒</td></tr>
+        <tr><td><strong>數值精度</strong></td><td>幾位元就夠？</td><td>8 位元整數；用 16 位元會降速到一半或四分之一</td></tr>
+        <tr><td><strong>功耗</strong></td><td>機櫃與散熱給多少？</td><td>TDP 75 W，實測忙碌時 40 W</td></tr>
+        <tr><td><strong>對外介面</strong></td><td>怎麼接進現有系統？</td><td>PCIe Gen3 x16 介面卡，插進現有伺服器</td></tr>
+        <tr><td><strong>製程</strong></td><td>用哪一代？</td><td>28 奈米、700 MHz</td></tr>
+        <tr><td><strong>時程</strong></td><td>什麼時候一定要上線？</td><td>從設計到部署 15 個月</td></tr>
+      </tbody>
+    </table></div>
+    <h3>時程也是規格，而且會砍掉功能</h3>
+    <p>TPU 起因於 2013 年的一項推估：如果使用者每天用語音搜尋 3 分鐘，Google 的資料中心得擴大一倍。因為趕時間，團隊做了三個取捨：</p>
+    <ul class="pts">
+      <li><strong>做成介面卡，不跟 CPU 緊密整合。</strong>降低延誤風險。</li>
+      <li><strong>指令由主機送過來，晶片自己不抓指令。</strong>硬體與除錯都變簡單。</li>
+      <li><strong>不支援稀疏運算。</strong>論文直接寫明原因是來不及。</li>
+    </ul>
+    <h3>延遲會吃掉帳面效能</h3>
+    <p>只看最高吞吐量會選錯架構。同樣守 7 毫秒的上限，CPU 與 GPU 只能用小批次，發揮不到一半；TPU 還有八成。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>晶片（跑 MLP0）</th><th class="num">批次大小</th><th class="num">p99 回應時間</th><th class="num">每秒推論數</th><th class="num">佔自身最高值</th></tr></thead>
+      <tbody>
+        <tr><td>CPU（Haswell）</td><td class="num">16</td><td class="num">7.2 ms</td><td class="num">5,482</td><td class="num">42%</td></tr>
+        <tr><td>GPU（K80）</td><td class="num">16</td><td class="num">6.7 ms</td><td class="num">13,461</td><td class="num">37%</td></tr>
+        <tr><td>TPU v1</td><td class="num">200</td><td class="num">7.0 ms</td><td class="num">225,000</td><td class="num">80%</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="roof">
+    <h2><span class="sid">S_3</span>算力還是頻寬：先找出瓶頸在哪</h2>
+    <p>加速器有兩個天花板：<strong>算得多快</strong>，以及<strong>資料送得多快</strong>。實際速度由較低的那個決定，這就是 Roofline 模型：</p>
+    <p class="formula">可達效能 = min（峰值算力，頻寬 × 運算強度）</p>
+    <p>斜線段是頻寬限制，水平段是算力限制，轉折點叫「膝點」。工作落在膝點左邊，加再多運算單元也沒用。下圖的圓點是 TPU v1 六個應用的實測值，拉動滑桿看改硬體會怎樣。</p>
+    <div class="fig lab">
+      <div class="presets" id="pre">
+        <button type="button" data-b="1" data-c="1" aria-pressed="true">原版 TPU v1</button>
+        <button type="button" data-b="1" data-c="1.5" aria-pressed="false">只加時脈 1.5 倍</button>
+        <button type="button" data-b="5.4" data-c="1" aria-pressed="false">只換 GDDR5（約 5.4 倍頻寬）</button>
+      </div>
+      <div class="ctl"><label for="rb">記憶體頻寬</label><input type="range" id="rb" min="0.5" max="8" step="0.1" value="1"><output id="rbo"></output></div>
+      <div class="ctl"><label for="rc">峰值算力</label><input type="range" id="rc" min="0.5" max="4" step="0.1" value="1"><output id="rco"></output></div>
+      <div class="legend"><span><i class="k1"></i>頻寬受限的應用</span><span><i class="k2"></i>算力受限的應用</span><span><i class="kl"></i>目前設計的上限</span><span><i class="kd"></i>原版上限</span></div>
+      <div class="plot"><svg id="rf" viewBox="0 0 900 400" role="img" aria-label="TPU v1 的 Roofline 圖"></svg><div class="tip" id="rft" hidden></div></div>
+      <p class="cap" id="rfs" aria-live="polite"></p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>應用</th><th class="num">運算強度<br>MAC／byte</th><th class="num">原版實測<br>TOPS</th><th class="num">原版上限<br>TOPS</th><th class="num">目前設計上限<br>TOPS</th><th class="num">上限變成</th><th>目前卡在</th></tr></thead>
+      <tbody id="rtb"></tbody>
+    </table></div>
+    <p class="cap">上限是理論值，實際效能只會更低。CNN1 的實測遠低於上限，因為它有些層太淺、填不滿運算陣列，另外約 35% 的週期在等權重載入。這是 Roofline 看不出來的問題。</p>
+    <h3>同一套算法，用在今天的大型語言模型</h3>
+    <p>模型逐字輸出時，每產生一個字都要把整份權重讀過一遍，所以上限可以直接估：</p>
+    <p class="formula">單一使用者每秒字數 ≤ 記憶體頻寬 ÷ 權重大小</p>
+    <p>假設模型有 700 億個參數、每個 1 byte，權重就是 70 GB。配上每秒 2,000 GB 的頻寬，單一使用者每秒最多約 29 個 token，跟算力多高無關。解法是讓多個使用者共用一次讀取（批次）、把權重壓小，或把頻寬做大。這就是推論晶片都在搶高頻寬記憶體的原因。</p>
+  </section>
+
+  <section id="mem">
+    <h2><span class="sid">S_4</span>記憶體階層：搬資料比計算貴</h2>
+    <p>架構師大半的時間不是在設計運算單元，而是在安排資料放哪裡、怎麼少搬幾次。原因看能量就知道：</p>
+    <div class="fig">
+      <div class="plot"><svg id="en" viewBox="0 0 900 214" role="img" aria-label="45 奈米製程下各種運算與記憶體存取的能量長條圖"></svg><div class="tip" id="ent" hidden></div></div>
+      <p class="cap">每次操作的能量（pJ，皮焦耳），32 位元，45 奈米製程。新製程的絕對值會更小，不能直接套用；要看的是相對差距。</p>
+    </div>
+    <ul class="pts">
+      <li><strong>外部記憶體比晶片上的 SRAM 貴 128 倍。</strong>資料能留在晶片上就留。</li>
+      <li><strong>但 SRAM 佔面積。</strong>多放記憶體就少放運算單元，這是最核心的一筆交換。</li>
+    </ul>
+    <h3>TPU v1 怎麼分配面積</h3>
+    <div class="fig">
+      <div class="seg5" role="img" aria-label="TPU v1 晶片面積：資料緩衝 37%、運算 30%、輸出入 10%、控制 2%、其餘 21%">
+        <div style="flex:37" class="s1">37%</div><div style="flex:30" class="s2">30%</div><div style="flex:10" class="s3">10%</div><div style="flex:2" class="s4"></div><div style="flex:21" class="s5">21%</div>
+      </div>
+      <div class="legend"><span><i class="s1"></i>資料緩衝</span><span><i class="s2"></i>運算</span><span><i class="s3"></i>輸出入</span><span><i class="s4"></i>控制（2%）</span><span><i class="s5"></i>其餘（論文未分類）</span></div>
+      <p class="cap">控制電路只佔 2%。論文指出 CPU 與 GPU 的控制電路大得多，也難設計得多。省下通用功能，是專用晶片效率的來源。</p>
+    </div>
+    <h3>緩衝要多大？用算的</h3>
+    <p>TPU v1 的累加器深度是 4,096 組，推導過程很典型：</p>
+    <ol class="pts">
+      <li>膝點 = 每秒 MAC 數 ÷ 頻寬 = 65,536 × 0.7 GHz ÷ 34 GB/s ≈ 1,350。</li>
+      <li>取整到 2 的次方：2,048。</li>
+      <li>再乘 2 做雙緩衝，一組在算、另一組在換資料：4,096。</li>
+    </ol>
+  </section>
+
+  <section id="block">
+    <h2><span class="sid">S_5</span>切模組：畫出方塊圖，定好介面</h2>
+    <p>數字定了之後，把晶片切成幾個能分頭開發的模組。下圖是 TPU v1 的簡化版，資料繞一圈：緩衝 → 矩陣運算 → 累加 → 啟動函數 → 回到緩衝。</p>
+    <div class="fig">
+      <svg class="wide" viewBox="0 0 1000 392" role="img" aria-label="TPU v1 簡化方塊圖">
+        <rect class="chip" x="180" y="76" width="790" height="306"/><text class="sub" x="192" y="96">晶片內</text>
+        <rect class="off" x="700" y="8" width="200" height="48"/><text x="800.0" y="31.0" text-anchor="middle" style="font-weight:700;font-size:14px">權重記憶體</text><text class="sub" x="800.0" y="48.0" text-anchor="middle">DDR3，8 GiB，34 GB/s</text>
+<rect class="off" x="20" y="190" width="120" height="76"/><text x="80.0" y="227.0" text-anchor="middle" style="font-weight:700;font-size:14px">主機 CPU</text><text class="sub" x="80.0" y="244.0" text-anchor="middle">送指令與資料</text>
+<rect class="box" x="210" y="190" width="120" height="76"/><rect class="cn" x="210" y="190" width="120" height="4"/><text x="270.0" y="227.0" text-anchor="middle" style="font-weight:700;font-size:14px">主機介面</text><text class="sub" x="270.0" y="244.0" text-anchor="middle">PCIe Gen3 x16</text>
+<rect class="box" x="210" y="106" width="350" height="50"/><rect class="cn" x="210" y="106" width="350" height="4"/><text x="385.0" y="130.0" text-anchor="middle" style="font-weight:700;font-size:14px">控制</text><text class="sub" x="385.0" y="147.0" text-anchor="middle">指令緩衝；只佔面積 2%</text>
+<rect class="box" x="390" y="190" width="200" height="76"/><rect class="c1" x="390" y="190" width="200" height="4"/><text x="490.0" y="227.0" text-anchor="middle" style="font-weight:700;font-size:14px">統一緩衝</text><text class="sub" x="490.0" y="244.0" text-anchor="middle">24 MiB，暫存中間結果</text>
+<rect class="box" x="700" y="106" width="200" height="50"/><rect class="c1" x="700" y="106" width="200" height="4"/><text x="800.0" y="130.0" text-anchor="middle" style="font-weight:700;font-size:14px">權重佇列</text><text class="sub" x="800.0" y="147.0" text-anchor="middle">深度 4 塊</text>
+<rect class="box" x="700" y="190" width="200" height="76"/><rect class="c2" x="700" y="190" width="200" height="4"/><text x="800.0" y="227.0" text-anchor="middle" style="font-weight:700;font-size:14px">矩陣運算單元</text><text class="sub" x="800.0" y="244.0" text-anchor="middle">256 × 256 = 65,536 個 MAC</text>
+<rect class="box" x="700" y="310" width="200" height="54"/><rect class="c1" x="700" y="310" width="200" height="4"/><text x="800.0" y="336.0" text-anchor="middle" style="font-weight:700;font-size:14px">累加器</text><text class="sub" x="800.0" y="353.0" text-anchor="middle">4 MiB</text>
+<rect class="box" x="390" y="310" width="200" height="54"/><rect class="c2" x="390" y="310" width="200" height="4"/><text x="490.0" y="336.0" text-anchor="middle" style="font-weight:700;font-size:14px">啟動函數</text><text class="sub" x="490.0" y="353.0" text-anchor="middle">非線性運算</text>
+<path class="arr" d="M140,228 H209" marker-end="url(#ah)"/>
+<path class="arr" d="M330,228 H389" marker-end="url(#ah)"/>
+<path class="arr" d="M270,190 V157" marker-end="url(#ah)"/>
+<path class="arr" d="M590,228 H699" marker-end="url(#ah)"/>
+<path class="arr" d="M800,56 V105" marker-end="url(#ah)"/>
+<path class="arr" d="M800,156 V189" marker-end="url(#ah)"/>
+<path class="arr" d="M800,266 V309" marker-end="url(#ah)"/>
+<path class="arr" d="M700,337 H591" marker-end="url(#ah)"/>
+<path class="arr" d="M490,310 V267" marker-end="url(#ah)"/>
+
+      </svg>
+      <p class="cap">依論文 Figure 1 簡化重畫，虛線框在晶片外。</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>切的時候要決定</th><th>取捨</th><th>TPU v1 的選擇</th></tr></thead>
+      <tbody>
+        <tr><td><strong>硬體做還是軟體做</strong></td><td>硬體快但不能改；軟體慢但能修</td><td>晶片上的緩衝由軟體管理，不做快取</td></tr>
+        <tr><td><strong>自己做還是買 IP</strong></td><td>自己做能差異化；買的省時間、風險低</td><td>論文未說明。業界慣例是標準介面用買的，核心運算自己做</td></tr>
+        <tr><td><strong>專用還是通用</strong></td><td>越專用越省電，也越怕需求改變</td><td>指令只有十來個，但足以跑完整個模型</td></tr>
+        <tr><td><strong>平均快還是穩定快</strong></td><td>快取、預測執行拉高平均值，但最慢的情況難保證</td><td>全部不做，換取可預測的回應時間</td></tr>
+      </tbody>
+    </table></div>
+    <p>每條連線都要寫清楚寬度、協定，以及對方來不及收時怎麼辦。整合時出的錯，常常出在兩個模組對介面的理解不同。</p>
+  </section>
+
+  <section id="area">
+    <h2><span class="sid">S_6</span>面積與良率：架構決定成本</h2>
+    <p>晶片越大，一片晶圓切得越少，而且每顆碰到缺陷的機率越高，成本漲得比面積快。單一晶片還有硬上限：目前主流曝光機一次最多曝 26 × 33 毫米，也就是 858 平方毫米。</p>
+    <div class="fig lab">
+      <div class="ctl"><label for="ya">晶片面積</label><input type="range" id="ya" min="50" max="858" step="2" value="600"><output id="yao"></output></div>
+      <div class="ctl"><label for="yd">缺陷密度 D0</label><input type="range" id="yd" min="0.05" max="0.5" step="0.01" value="0.1"><output id="ydo"></output></div>
+      <div class="tiles4">
+        <div><span>每片晶圓可切</span><b id="t1"></b></div><div><span>良率</span><b id="t2"></b></div><div><span>每片良品數</span><b id="t3"></b></div><div><span>對半拆成兩顆，矽成本</span><b id="t4"></b></div>
+      </div>
+      <div class="plot"><svg id="yl" viewBox="0 0 900 300" role="img" aria-label="良率隨晶片面積下降的曲線"></svg><div class="tip" id="ylt" hidden></div></div>
+      <p class="cap">良率（%）對晶片面積（平方毫米）。教學用估算：12 吋晶圓、負二項良率模型（群聚參數取 3）、晶片視為正方形。預設的 D0 是假設值，不代表任何一家晶圓廠。</p>
+    </div>
+    <p>拆成小晶片（chiplet）能省下矽成本，但要多付封裝、晶粒間介面的面積與功耗，以及測試的代價。上面的數字<strong>沒有</strong>算進這些，所以是節省的上限。實際產品還會關掉壞掉的運算單元照樣出貨，良率會比這裡好看。</p>
+  </section>
+
+  <section id="model">
+    <h2><span class="sid">S_7</span>效能模型：沒有晶片，怎麼知道架構對不對</h2>
+    <p>答案是寫程式模擬。從粗到細分好幾層，越細越準，也越慢。先用粗的淘汰大多數方案，再用細的比較剩下幾個。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>層次</th><th>怎麼做</th><th>適合回答</th><th>看不到什麼</th></tr></thead>
+      <tbody>
+        <tr><td><strong>試算表</strong></td><td>用公式算上限，例如 Roofline</td><td>方向對不對、瓶頸在哪</td><td>排隊、衝突、填不滿</td></tr>
+        <tr><td><strong>交易級模型</strong></td><td>模擬模組間的資料傳送，不管每個時脈</td><td>匯流排夠不夠、軟體能不能先開發</td><td>精確的週期數</td></tr>
+        <tr><td><strong>週期級模擬器</strong></td><td>逐時脈模擬管線與緩衝</td><td>緩衝要多深、排程好不好</td><td>實際時序與功耗</td></tr>
+        <tr><td><strong>硬體模擬</strong></td><td>把 RTL 放進 FPGA 或模擬機跑</td><td>跑真正的軟體</td><td>這時架構多半已定，改動很貴</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><p><strong>模型要拿實物校正。</strong>TPU 團隊為六個應用建了效能模型，跟實際硬體的週期數平均只差 8%，最大差 11.2%。有了可信的模型，才能放心問「如果當初改這裡會怎樣」，也就是下一節的內容。</p></div>
+  </section>
+
+  <section id="review">
+    <h2><span class="sid">S_8</span>事後檢討：TPU v1 押對什麼、押錯什麼</h2>
+    <p>論文用效能模型重新評估了當初的選擇。這種公開檢討很少見，也最能看出架構決策的份量。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>決策</th><th>結果</th><th>學到什麼</th></tr></thead>
+      <tbody>
+        <tr><td><strong>用 DDR3，頻寬 34 GB/s</strong></td><td><span class="tag bad">不足</span> 換成 GDDR5，六個應用的加權平均效能可到 3.9 倍；算進主機溝通時間仍有 3.2 倍</td><td>最大的遺憾。代價只是面積約 +10%，伺服器功耗 861 W 變約 900 W</td></tr>
+        <tr><td><strong>時脈 700 MHz</strong></td><td><span class="tag ok">夠用</span> 拉到 1,050 MHz 幾乎沒差</td><td>瓶頸在記憶體時，拼時脈是白工</td></tr>
+        <tr><td><strong>矩陣 256 × 256</strong></td><td><span class="tag ok">剛好</span> 放大到 512 × 512，平均效能反而略降</td><td>陣列太大填不滿。600 × 600 的矩陣用小陣列要 18 微秒，用大陣列要 32 微秒</td></tr>
+        <tr><td><strong>緩衝 24 MiB</strong></td><td><span class="tag mid">偏大</span> 改良配置軟體後 14 MiB 就夠</td><td>軟體成熟前需要餘裕；前 18 個月確實用滿</td></tr>
+        <tr><td><strong>以為批次可以很大</strong></td><td><span class="tag bad">猜錯</span> 實際使用者更在意延遲，有應用把上限從 10 毫秒縮到 7 毫秒</td><td>需求會在設計期間改變。架構單純、回應時間穩定，才撐得住</td></tr>
+        <tr><td><strong>保留彈性，不只服務 2013 年的模型</strong></td><td><span class="tag ok">押對</span> 到 2017 年仍跑得動當時的網路</td><td>晶片上線後要用好幾年，專用要留餘地</td></tr>
+      </tbody>
+    </table></div>
+    <p>另一個提醒：當時多數架構師都在加速 CNN，但它只佔 Google 資料中心這類工作的 5%。<strong>先量自己的工作負載，不要看論文流行什麼。</strong></p>
+  </section>
+
+  <section id="check">
+    <h2><span class="sid">S_9</span>交件前檢查，與常見錯誤</h2>
+    <h3>架構凍結前要能回答</h3>
+    <ol class="pts">
+      <li>最重要的三到五個工作負載是什麼？各佔多少？數字是量出來的還是猜的？</li>
+      <li>每個工作卡在算力、頻寬、容量，還是延遲？</li>
+      <li>功耗與面積預算分到每個模組了嗎？留了多少餘裕？</li>
+      <li>每個介面的寬度、協定、塞車時的行為都寫下來了嗎？</li>
+      <li>軟體團隊看過了嗎？編譯器真的用得到這些功能嗎？</li>
+      <li>如果主流模型在兩年後變了，這顆晶片還能跑嗎？</li>
+      <li>哪些功能可以砍？時程延誤時先砍哪一個？</li>
+    </ol>
+    <h3>常見錯誤</h3>
+    <ul class="pts">
+      <li><strong>拿峰值算力當目標。</strong>TPU v1 峰值 92 TOPS，六個應用實測平均只有 21.4。</li>
+      <li><strong>硬體先做，軟體再說。</strong>編譯器用不到的電路等於沒做。</li>
+      <li><strong>規格一直加。</strong>每加一項，驗證工作往往增加得更多。</li>
+      <li><strong>沒寫「不做什麼」。</strong>沒有邊界的規格，最後會變成樣樣都差一點。</li>
+    </ul>
+    <div class="callout"><p><strong>一次做對越來越難。</strong>Siemens 2026 年的驗證調查中，只有 5% 的專案首次投片就成功，2024 年是 14.4%。失敗原因很多，調查沒有說有多少出在規格；但規格含糊的地方，後面的驗證也抓不出來，因為沒有標準答案可以比對。</p></div>
+    <p>下一步是〈<a href="rtl_coding.html">RTL 編寫</a>〉，把微架構規格寫成程式碼。完整的 13 個步驟見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉；這一步由誰做、哪些公司握在自己手上，見〈<a href="ai_custom_chip_models.html">自研 AI 晶片的三種模式</a>〉。</p>
+  </section>
+
+  <section id="src">
+    <h2><span class="sid">S_10</span>資料說明</h2>
+    <ul class="pts">
+      <li>整理時點 2026-12-26。TPU v1 的數字都取自下列論文原文。它是 2015 年的晶片，用來學取捨方法，不代表現在的規格水準。</li>
+      <li>Roofline 圖的運算強度沿用論文的算法：每讀 1 byte 權重做幾次 MAC。換算 TOPS 時乘 2，因為一次 MAC 是兩個運算。</li>
+      <li>GDDR5 的「約 5.4 倍」是由論文的膝點從 1,350 降到 250 反推；論文文字寫「超過五倍」。圖上算的是理論上限，S_8 的 3.9 倍才是論文模型的結果。</li>
+      <li>能量數字出自 EIE 論文的 Table I，該表引用 Horowitz 的 45 奈米資料。</li>
+      <li>S_1、S_5、S_7、S_9 的流程、分層與檢查表是業界通用做法的整理，沒有逐項附來源。語言模型的估算是示意，參數為假設值。</li>
+    </ul>
+    <h3>來源</h3>
+    <ul class="src">
+      <li><a href="https://arxiv.org/abs/1704.04760">Jouppi 等人（Google），In-Datacenter Performance Analysis of a Tensor Processing Unit，ISCA 2017</a></li>
+      <li><a href="https://arxiv.org/abs/1602.01528">Han 等人，EIE: Efficient Inference Engine on Compressed Deep Neural Network，2016（能量表）</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Roofline_model">Wikipedia：Roofline model（公式與定義）</a></li>
+      <li><a href="https://www.asml.com/products/euv-lithography-systems/twinscan-nxe-3600d">ASML：TWINSCAN NXE:3600D（最大曝光範圍 26 × 33 毫米）</a></li>
+      <li><a href="https://fog.misty.com/perry/cod/references/yield_models.pdf">Yield models（負二項良率模型）</a></li>
+      <li><a href="https://blogs.sw.siemens.com/verificationhorizons/2026/09/08/the-2026-functional-verification-study/">Siemens 2026-09-08：The 2026 Functional Verification Study</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© <span id="y"></span> ongtsinging24</span>
+    <span><a href="./">回半導體設計分類</a> · <a href="../">回首頁</a></span>
+  </footer>
+</div>
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+const $ = id => document.getElementById(id);
+function tip(box, svg, W, vx, vy, html){
+  const r = svg.getBoundingClientRect(), k = r.width / W;
+  box.innerHTML = html; box.hidden = false;
+  let x = vx*k + 14; if(x + box.offsetWidth > r.width) x = vx*k - box.offsetWidth - 14;
+  box.style.left = Math.max(0, x) + 'px'; box.style.top = Math.max(0, vy*k - box.offsetHeight/2) + 'px';
+}
+/* ---- Roofline：[名稱, MAC/byte, 實測 TOPS]，論文 Table 1、Table 3 */
+const APP = [['MLP0',200,12.3],['MLP1',168,9.7],['LSTM0',64,3.7],['LSTM1',96,2.8],['CNN0',2888,86.0],['CNN1',1750,14.1]];
+const BW = 34, PK = 65536*2*0.7e9/1e12;
+const lim = (i,b,c) => Math.min(PK*c, 2*BW*b*i/1000);
+(function(){
+  const W=900,H=400,L=62,R=24,T=14,B=48,x0=10,x1=10000,y0=1,y1=500;
+  const X=v=>L+Math.log(v/x0)/Math.log(x1/x0)*(W-L-R), Y=v=>H-B-Math.log(v/y0)/Math.log(y1/y0)*(H-T-B);
+  const path=(b,c)=>{const k=PK*c*1000/(2*BW*b), s=Math.max(x0,y0*1000/(2*BW*b));
+    return 'M'+X(s)+','+Y(lim(s,b,c))+' L'+X(k)+','+Y(PK*c)+' L'+X(x1)+','+Y(PK*c);};
+  const svg=$('rf');
+  function draw(){
+    const b=+$('rb').value,c=+$('rc').value; let g='';
+    [1,10,100].forEach(v=>g+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="tick" x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>');
+    [10,100,1000,10000].forEach(v=>g+='<text class="tick" x="'+X(v)+'" y="'+(H-B+18)+'" text-anchor="'+(v===x1?'end':'middle')+'">'+v.toLocaleString()+'</text>');
+    g+='<text class="tick" x="'+(L+(W-L-R)/2)+'" y="'+(H-8)+'" text-anchor="middle">運算強度（MAC／byte，對數刻度）</text><text class="tick" x="'+(L+6)+'" y="'+(T+10)+'">TOPS（對數刻度）</text>';
+    if(b!==1||c!==1) g+='<path class="ref" d="'+path(1,1)+'"/>';
+    g+='<path class="roof" d="'+path(b,c)+'"/>';
+    const k=PK*c*1000/(2*BW*b);
+    g+='<text class="lbl" x="'+(X(k)+4)+'" y="'+(Y(PK*c)-9)+'">膝點 '+Math.round(k).toLocaleString()+'</text>';
+    const dy={MLP0:8,MLP1:18,LSTM0:5,LSTM1:12,CNN0:20,CNN1:5};
+    APP.forEach((a,i)=>{const m=a[1]<k; g+='<circle class="pt '+(m?'p1':'p2')+'" cx="'+X(a[1])+'" cy="'+Y(a[2])+'" r="6"/><text class="lbl" x="'+(X(a[1])+11)+'" y="'+(Y(a[2])+dy[a[0]])+'">'+a[0]+'</text><circle class="hit" data-i="'+i+'" cx="'+X(a[1])+'" cy="'+Y(a[2])+'" r="14"/>';});
+    svg.innerHTML=g;
+    $('rbo').textContent=Math.round(BW*b)+' GB/s（'+b.toFixed(1)+' 倍）'; $('rco').textContent=Math.round(PK*c)+' TOPS（'+c.toFixed(1)+' 倍）';
+    const up=APP.filter(a=>lim(a[1],b,c)>lim(a[1],1,1)*1.001).length, dn=APP.filter(a=>lim(a[1],b,c)<lim(a[1],1,1)*0.999).length, mb=APP.filter(a=>a[1]<k).length;
+    $('rfs').textContent='六個應用中，'+mb+' 個卡在頻寬、'+(6-mb)+' 個卡在算力。'+(b===1&&c===1?'':'相對原版，上限提高的有 '+up+' 個'+(dn?'，降低的有 '+dn+' 個':'')+'。');
+    $('rtb').innerHTML=APP.map(a=>{const o=lim(a[1],1,1),n=lim(a[1],b,c);return '<tr><td>'+a[0]+'</td><td class="num">'+a[1].toLocaleString()+'</td><td class="num">'+a[2].toFixed(1)+'</td><td class="num">'+o.toFixed(1)+'</td><td class="num">'+n.toFixed(1)+'</td><td class="num">'+(n/o).toFixed(1)+' 倍</td><td>'+(a[1]<k?'頻寬':'算力')+'</td></tr>';}).join('');
+    document.querySelectorAll('#pre button').forEach(e=>e.setAttribute('aria-pressed',(+e.dataset.b===b&&+e.dataset.c===c)?'true':'false'));
+  }
+  $('rb').oninput=$('rc').oninput=draw;
+  $('pre').onclick=e=>{const t=e.target.closest('button'); if(!t)return; $('rb').value=t.dataset.b; $('rc').value=t.dataset.c; draw();};
+  svg.onmousemove=e=>{const h=e.target.closest('.hit'); if(!h){$('rft').hidden=true;return;} const a=APP[h.dataset.i];
+    tip($('rft'),svg,W,X(a[1]),Y(a[2]),'<b>'+a[0]+'</b><br>實測 '+a[2].toFixed(1)+' TOPS<br>原版上限 '+lim(a[1],1,1).toFixed(1)+' TOPS');};
+  svg.onmouseleave=()=>$('rft').hidden=true; draw();
+})();
+/* ---- 能量 */
+(function(){
+  const E=[['32 位元整數加法',0.1,1],['32 位元浮點加法',0.9,9],['32 位元整數乘法',3.1,31],['32 位元浮點乘法',3.7,37],['讀晶片上 SRAM（32KB）',5,50],['讀晶片外 DRAM',640,6400]];
+  const W=900,L=190,R=70,rh=34,svg=$('en'); let g='<line class="base" x1="'+L+'" x2="'+L+'" y1="4" y2="208"/>';
+  E.forEach((d,i)=>{const y=4+i*rh,w=Math.max(1.5,d[1]/640*(W-L-R)),r=Math.min(4,w/2);
+    g+='<text class="lbl" x="'+(L-10)+'" y="'+(y+21)+'" text-anchor="end">'+d[0]+'</text><path class="b1" d="M'+L+','+(y+7)+' h'+(w-r)+' q'+r+',0 '+r+','+r+' v'+(18-2*r)+' q0,'+r+' -'+r+','+r+' h-'+(w-r)+' z"/><text class="lbl" x="'+(L+w+8)+'" y="'+(y+21)+'">'+d[1]+'</text><rect class="hit" data-i="'+i+'" x="0" y="'+y+'" width="'+W+'" height="'+rh+'"/>';});
+  svg.innerHTML=g;
+  svg.onmousemove=e=>{const h=e.target.closest('.hit'); if(!h)return; const d=E[h.dataset.i]; tip($('ent'),svg,W,L+Math.min(d[1],320)/640*(W-L-R)+50,4+h.dataset.i*rh+17,'<b>'+d[0]+'</b><br>'+d[1]+' pJ，整數加法的 '+d[2].toLocaleString()+' 倍');};
+  svg.onmouseleave=()=>$('ent').hidden=true;
+})();
+/* ---- 良率 */
+(function(){
+  const AL=3, yf=(a,d)=>Math.pow(1+a/100*d/AL,-AL), gd=a=>Math.floor(Math.PI*150*150/a-Math.PI*300/Math.sqrt(2*a));
+  const W=900,H=300,L=52,R=24,T=14,B=44,X=v=>L+v/900*(W-L-R),Y=v=>H-B-v*(H-T-B),svg=$('yl'); let hov=null;
+  function draw(){
+    const a=+$('ya').value,d=+$('yd').value; let g='';
+    [0,.25,.5,.75,1].forEach(v=>g+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="tick" x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v*100+'%</text>');
+    [0,200,400,600,800].forEach(v=>g+='<text class="tick" x="'+X(v)+'" y="'+(H-B+18)+'" text-anchor="middle">'+v+'</text>');
+    g+='<text class="tick" x="'+(L+(W-L-R)/2)+'" y="'+(H-6)+'" text-anchor="middle">晶片面積（平方毫米）</text>';
+    g+='<line class="ref" x1="'+X(858)+'" x2="'+X(858)+'" y1="'+T+'" y2="'+(H-B)+'"/><text class="tick" x="'+(X(858)-6)+'" y="'+(T+10)+'" text-anchor="end">單次曝光上限 858</text>';
+    let p=''; for(let v=0;v<=858;v+=6)p+=(v?'L':'M')+X(v)+','+Y(yf(v,d)); g+='<path class="roof" d="'+p+'"/>';
+    if(hov!==null)g+='<line class="grid" x1="'+X(hov)+'" x2="'+X(hov)+'" y1="'+T+'" y2="'+(H-B)+'"/><circle class="pt p1" cx="'+X(hov)+'" cy="'+Y(yf(hov,d))+'" r="4"/>';
+    g+='<circle class="pt p1" cx="'+X(a)+'" cy="'+Y(yf(a,d))+'" r="6"/><text class="lbl" x="'+X(a)+'" y="'+(Y(yf(a,d))-13)+'" text-anchor="middle">'+(yf(a,d)*100).toFixed(0)+'%</text>';
+    svg.innerHTML=g;
+    const n=gd(a),good=n*yf(a,d),half=2/(gd(a/2)*yf(a/2,d)),one=1/good;
+    $('yao').textContent=a+' mm²'; $('ydo').textContent=d.toFixed(2)+' 個／cm²';
+    $('t1').textContent=n+' 顆'; $('t2').textContent=(yf(a,d)*100).toFixed(0)+'%'; $('t3').textContent=Math.floor(good)+' 顆'; $('t4').textContent='省 '+((1-half/one)*100).toFixed(0)+'%';
+  }
+  $('ya').oninput=$('yd').oninput=draw;
+  svg.onmousemove=e=>{const r=svg.getBoundingClientRect(),v=((e.clientX-r.left)/r.width*W-L)/(W-L-R)*900; if(v<20||v>858){hov=null;$('ylt').hidden=true;draw();return;}
+    hov=v;draw();const d=+$('yd').value; tip($('ylt'),svg,W,X(v),Y(yf(v,d)),'<b>'+Math.round(v)+' mm²</b><br>良率 '+(yf(v,d)*100).toFixed(0)+'%<br>每片可切 '+gd(v)+' 顆');};
+  svg.onmouseleave=()=>{hov=null;$('ylt').hidden=true;draw();}; draw();
+})();
+</script>
+</body>
+</html>
