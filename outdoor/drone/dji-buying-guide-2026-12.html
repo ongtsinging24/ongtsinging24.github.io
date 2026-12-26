@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJI 空拍機購買篇 · 2026-12</title>
+<meta name="description" content="DJI 台灣 2026-12-19 漲價後的選購整理：一般空拍選 Lito X1，想戴眼鏡體感飛行選 Neo 2 體感暢飛套裝。含六款新舊售價、官方規格對照、250 g 註冊門檻的陷阱，以及可勾選的購買前檢查表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFCFD; --ink:#1B2830; --muted:#566873; --rule:#D5DFE4;
+  --code-bg:#EAF0F3; --accent:#1F6F8B; --accent-soft:#DFEEF4;
+  --warn:#9A5418; --warn-soft:#F7EADD;
+  --bad:#A6374B; --bad-soft:#F6E1E5;
+  --ok:#1F6B4A; --ok-soft:#DDF0E5;
+  --bar:#4E7A3A; --bar-track:#E3E9E4;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10171B; --ink:#E0E9ED; --muted:#98A9B2; --rule:#2A373E;
+    --code-bg:#1A242A; --accent:#7CC3DC; --accent-soft:#17303A;
+    --warn:#E0A56A; --warn-soft:#3A2A1A;
+    --bad:#E58B9B; --bad-soft:#3A1E25;
+    --ok:#7FCFA5; --ok-soft:#1B3328;
+    --bar:#9CC686; --bar-track:#26302A;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10171B; --ink:#E0E9ED; --muted:#98A9B2; --rule:#2A373E;
+  --code-bg:#1A242A; --accent:#7CC3DC; --accent-soft:#17303A;
+  --warn:#E0A56A; --warn-soft:#3A2A1A;
+  --bad:#E58B9B; --bad-soft:#3A1E25;
+  --ok:#7FCFA5; --ok-soft:#1B3328;
+  --bar:#9CC686; --bar-track:#26302A;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.75}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;row-gap:16px;max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+.crumb{grid-column:1/-1;font-size:13.5px;color:var(--muted)}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.crumb .sep{margin:0 6px}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:14px;line-height:1.6}
+nav.toc p{margin:0 0 8px;color:var(--muted);font-weight:500}
+nav.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule)}
+nav.toc a{display:block;padding:4px 0 4px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--ink);border-left-color:var(--accent)}
+main{max-width:78ch;min-width:0}
+h1{font-size:2rem;line-height:1.3;margin:0 0 .4em;font-weight:700}
+.lede{color:var(--muted);margin:0 0 2.2em}
+h2{font-size:1.35rem;margin:2.6em 0 .7em;padding-top:.6em;border-top:1px solid var(--rule);font-weight:700}
+h2 .n{color:var(--accent);font-family:var(--mono);font-weight:600;margin-right:.5em}
+h3{font-size:1.05rem;margin:1.8em 0 .5em;font-weight:700}
+p,li{margin:.6em 0}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:3px}
+.scroll{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;font-size:15px;margin:1em 0}
+dl.abbr dt{font-family:var(--mono);font-weight:600}
+dl.abbr dd{margin:0;color:var(--muted)}
+.warn,.ok,.note-box,.bad-box{padding:12px 16px;border-radius:0 6px 6px 0;margin:1.2em 0}
+.warn{background:var(--warn-soft);border-left:3px solid var(--warn)}
+.warn strong{color:var(--warn)}
+.bad-box{background:var(--bad-soft);border-left:3px solid var(--bad)}
+.bad-box strong{color:var(--bad)}
+.ok{background:var(--ok-soft);border-left:3px solid var(--ok)}
+.ok strong{color:var(--ok)}
+.note-box{background:var(--accent-soft);border-left:3px solid var(--accent)}
+.yes{color:var(--ok);font-weight:600} .no{color:var(--bad);font-weight:600} .mid{color:var(--warn);font-weight:600}
+.stars{font-family:var(--mono);letter-spacing:1px;white-space:nowrap}
+.cap{font-size:13.5px;color:var(--muted);margin:.4em 0 1.4em}
+
+main{max-width:86ch}
+ol.steps{padding-left:1.4em}
+figure{margin:1.4em 0;border:1px solid var(--rule);border-radius:8px;padding:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:10px}
+svg text{font-family:var(--sans);fill:var(--ink);font-size:14px}
+svg .t2{fill:var(--muted);font-size:12.5px}
+svg .b{font-weight:700}
+svg .body{fill:var(--code-bg);stroke:var(--muted);stroke-width:1.5}
+svg .part{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+svg .lead{stroke:var(--muted);stroke-width:1;fill:none}
+svg .cov{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .blind{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.2;stroke-dasharray:5 4}
+svg .acc{stroke:var(--accent);stroke-width:3;fill:none}
+svg .fing{fill:#F07A1A;fill-opacity:.85;stroke:#A84E06;stroke-width:1.5}
+svg .lock{fill:#F07A1A;stroke:#A84E06;stroke-width:1.5}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin:1.4em 0;border-top:2px solid var(--ink)}
+.facts div{padding:10px 0;border-bottom:1px solid var(--rule)}
+.facts b{display:block;font-size:1.25rem;line-height:1.4}
+.facts span{font-size:13.5px;color:var(--muted)}
+ul.chk{list-style:none;padding:0;margin:1em 0}
+ul.chk li{margin:0;border-bottom:1px solid var(--rule)}
+ul.chk label{display:grid;grid-template-columns:20px 1fr;gap:12px;padding:9px 4px;cursor:pointer}
+ul.chk input{width:18px;height:18px;margin:5px 0 0;accent-color:var(--accent)}
+ul.chk input:checked+span{color:var(--muted);text-decoration:line-through}
+.chkbar{display:flex;gap:16px;align-items:center;font-size:14px;color:var(--muted)}
+button{font:inherit;font-size:14px;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:6px;padding:4px 12px;cursor:pointer}
+button:hover{background:var(--accent-soft)} button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr;gap:16px;padding:24px 16px 60px}
+  nav.toc{position:static;border-bottom:1px solid var(--rule);padding-bottom:16px}
+  h1{font-size:1.6rem}
+  .facts{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="crumb" aria-label="麵包屑"><a href="../../">筆記與教學</a><span class="sep">/</span><a href="../">戶外</a><span class="sep">/</span>DJI 空拍機購買篇</nav>
+<nav class="toc" aria-label="目錄"><p>目錄</p><ol><li><a href="#abbr">縮寫說明</a></li><li><a href="#s1">1. 先看結論</a></li><li><a href="#s2">2. 漲價後的售價</a></li><li><a href="#s3">3. 規格對照</a></li><li><a href="#s4">4. 每一台適合誰</a></li><li><a href="#s5">5. 250 g 門檻的陷阱</a></li><li><a href="#s6">6. 購買前檢查表</a></li><li><a href="#s7">7. 資料來源</a></li></ol></nav>
+<main>
+<h1>DJI 空拍機購買篇</h1>
+<p class="lede">2026 年 12 月漲價後，哪一台 CP 值最高。給想買第一台自己的空拍機的人。</p>
+<section id="abbr">
+<h2><span class="n">0</span>縮寫說明</h2>
+<dl class="abbr"><dt>CP 值</dt><dd>Cost-Performance，花的錢換到多少功能</dd><dt>LiDAR</dt><dd>Light Detection and Ranging，光達，用雷射測距，暗處也能幫助避障</dd><dt>RC-N3</dt><dd>要夾手機當螢幕的 DJI 遙控器</dd><dt>RC 2</dt><dd>內建螢幕的 DJI 遙控器</dd><dt>圖傳</dt><dd>影像傳輸，把飛機的即時畫面送到眼鏡或遙控器</dd></dl>
+</section>
+<section id="s1">
+<h2><span class="n">1</span>先看結論</h2>
+<div class="facts" style="grid-template-columns:1fr 1fr"><div><span>一般空拍，拍風景和旅行</span><b>Lito X1</b><span>NT$14,390</span></div><div><span>戴眼鏡、用體感搖桿飛</span><b>Neo 2 體感暢飛套裝</b><span>NT$20,290</span></div></div>
+<p>兩台的飛法不同，<strong>先決定想怎麼飛，再看價格</strong>。Lito X1 用一般遙控器，看手機畫面；Neo 2 體感套裝戴飛行眼鏡，用單手搖桿和扳機。</p>
+<div class="warn"><strong>價格剛變動：</strong>DJI 台灣從 2026-12-19 起調漲售價，在那之前的推薦文，價格大多已經過時。</div>
+</section>
+<section id="s2">
+<h2><span class="n">2</span>漲價後的售價</h2>
+<figure><svg viewBox="0 0 840 330" role="img" aria-label="六款機型漲價前後的官方售價"><line x1="210" x2="210" y1="34" y2="292" stroke="var(--rule)"/><text x="210" y="314" class="t2" text-anchor="middle">0</text><line x1="312" x2="312" y1="34" y2="292" stroke="var(--rule)"/><text x="312" y="314" class="t2" text-anchor="middle">10,000</text><line x1="414" x2="414" y1="34" y2="292" stroke="var(--rule)"/><text x="414" y="314" class="t2" text-anchor="middle">20,000</text><line x1="515" x2="515" y1="34" y2="292" stroke="var(--rule)"/><text x="515" y="314" class="t2" text-anchor="middle">30,000</text><line x1="617" x2="617" y1="34" y2="292" stroke="var(--rule)"/><text x="617" y="314" class="t2" text-anchor="middle">40,000</text><line x1="719" x2="719" y1="34" y2="292" stroke="var(--rule)"/><text x="719" y="314" class="t2" text-anchor="middle">50,000</text><circle cx="216" cy="14" r="6" fill="var(--bg)" stroke="var(--muted)" stroke-width="2"/><text x="230" y="19" class="t2">漲價前</text><circle cx="300" cy="14" r="7" fill="var(--accent)"/><text x="314" y="19" class="t2">12-19 起</text><text x="770" y="19" class="t2" text-anchor="end">單位：新臺幣元</text><text x="196" y="61" text-anchor="end">Lito 1</text><line x1="314" x2="323" y1="56" y2="56" stroke="var(--accent)" stroke-width="3"/><circle cx="308" cy="56" r="6" fill="var(--bg)" stroke="var(--muted)" stroke-width="2"/><circle cx="323" cy="56" r="7" fill="var(--accent)"/><text x="336" y="61" class="b">11,090</text><text x="196" y="104" text-anchor="end" class="b">Lito X1</text><line x1="338" x2="357" y1="99" y2="99" stroke="var(--accent)" stroke-width="3"/><circle cx="332" cy="99" r="6" fill="var(--bg)" stroke="var(--muted)" stroke-width="2"/><circle cx="357" cy="99" r="7" fill="var(--accent)"/><text x="370" y="104" class="b">14,390</text><text x="196" y="147" text-anchor="end" class="b">Neo 2 體感暢飛套裝</text><line x1="375" x2="417" y1="142" y2="142" stroke="var(--accent)" stroke-width="3"/><circle cx="369" cy="142" r="6" fill="var(--bg)" stroke="var(--muted)" stroke-width="2"/><circle cx="417" cy="142" r="7" fill="var(--accent)"/><text x="430" y="147" class="b">20,290</text><text x="196" y="190" text-anchor="end">Mini 5 Pro（RC-N3）</text><line x1="441" x2="492" y1="185" y2="185" stroke="var(--accent)" stroke-width="3"/><circle cx="435" cy="185" r="6" fill="var(--bg)" stroke="var(--muted)" stroke-width="2"/><circle cx="492" cy="185" r="7" fill="var(--accent)"/><text x="505" y="190" class="b">27,690</text><text x="196" y="233" text-anchor="end">Avata 360 體感暢飛套裝</text><line x1="470" x2="549" y1="228" y2="228" stroke="var(--accent)" stroke-width="3"/><circle cx="464" cy="228" r="6" fill="var(--bg)" stroke="var(--muted)" stroke-width="2"/><circle cx="549" cy="228" r="7" fill="var(--accent)"/><text x="562" y="233" class="b">33,290</text><text x="196" y="276" text-anchor="end">Air 3S 暢飛套裝（RC 2）</text><line x1="674" x2="745" y1="271" y2="271" stroke="var(--accent)" stroke-width="3"/><circle cx="668" cy="271" r="6" fill="var(--bg)" stroke="var(--muted)" stroke-width="2"/><circle cx="745" cy="271" r="7" fill="var(--accent)"/><text x="745" y="258" class="b" text-anchor="middle">52,590</text></svg><figcaption>DJI 台灣官方商城售價，依媒體 2026-12-19 整理。粗體是本篇推薦的兩款。各套裝的電池數和遙控器不同，不能只比總價。</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>機型</th><th class="num">漲價前</th><th class="num">現價</th><th class="num">差額</th><th class="num">漲幅</th></tr></thead><tbody><tr><td>Lito 1</td><td class="num">9,590</td><td class="num"><strong>11,090</strong></td><td class="num">+1,500</td><td class="num">+15.6%</td></tr><tr><td>Lito X1</td><td class="num">11,990</td><td class="num"><strong>14,390</strong></td><td class="num">+2,400</td><td class="num">+20.0%</td></tr><tr><td>Neo 2 體感暢飛套裝</td><td class="num">15,590</td><td class="num"><strong>20,290</strong></td><td class="num">+4,700</td><td class="num">+30.1%</td></tr><tr><td>Mini 5 Pro（RC-N3）</td><td class="num">22,090</td><td class="num"><strong>27,690</strong></td><td class="num">+5,600</td><td class="num">+25.4%</td></tr><tr><td>Avata 360 體感暢飛套裝</td><td class="num">24,990</td><td class="num"><strong>33,290</strong></td><td class="num">+8,300</td><td class="num">+33.2%</td></tr><tr><td>Air 3S 暢飛套裝（RC 2）</td><td class="num">44,990</td><td class="num"><strong>52,590</strong></td><td class="num">+7,600</td><td class="num">+16.9%</td></tr></tbody></table></div>
+<p>DJI Flip 沒有列入，因為查不到漲價後的台灣售價。</p>
+</section>
+<section id="s3">
+<h2><span class="n">3</span>規格對照</h2>
+<div class="scroll"><table><thead><tr><th>機型</th><th>重量</th><th>感光元件</th><th class="num">最長飛行</th><th>抗風</th></tr></thead><tbody>
+<tr><td>Lito 1</td><td>約 249 g</td><td>1/2 吋</td><td class="num">36 分</td><td>10.7 m/s</td></tr>
+<tr><td><strong>Lito X1</strong></td><td>約 249 g</td><td>1/1.3 吋</td><td class="num">36 分</td><td>10.7 m/s</td></tr>
+<tr><td><strong>Neo 2</strong></td><td>151 g，裝圖傳模組 160 g</td><td>1/2 吋</td><td class="num">約 19 分</td><td>10.7 m/s</td></tr>
+<tr><td>Mini 5 Pro</td><td>249.9 g ± 4 g</td><td>1 吋</td><td class="num">36 分</td><td>12 m/s</td></tr>
+<tr><td>Avata 360</td><td>約 455 g</td><td>雙 1/1.1 吋</td><td class="num">約 23 分</td><td>10.7 m/s</td></tr>
+<tr><td>Air 3S</td><td>724 g</td><td>廣角 1 吋、中長焦 1/1.3 吋</td><td class="num">45 分</td><td>12 m/s</td></tr></tbody></table></div>
+<p class="cap">取自 DJI 台灣官網規格頁，標準電池。飛行時間是無風實驗室數據，實際會短一些。Neo 2 裝槳葉保護罩時約 17 分鐘。感光元件越大，夜間和大光差場景通常越有利。</p>
+</section>
+<section id="s4">
+<h2><span class="n">4</span>每一台適合誰</h2>
+<h3>Lito X1：一般空拍的 CP 值首選</h3><p>有全向避障和前向 LiDAR，內建 42 GB 儲存空間，價格約是 Mini 5 Pro 的一半。它和 Lito 1 差 3,300 元，換到較大的感光元件和 LiDAR，值得加。</p>
+<h3>Neo 2 體感暢飛套裝：沉浸飛行的 CP 值首選</h3><p>套裝含 Goggles N3、穿越搖桿 3 和 3 顆電池，比 Avata 360 體感套裝便宜 13,000 元。會飛 Avata 360 的人，搖桿手感可以直接延續。代價是感光元件較小、飛行時間較短，也不能拍 360 全景。</p><p>已經有 Goggles 3 和穿越搖桿 3 的話，官方說明 Neo 2 也相容，可以改買單機再加圖傳模組，先算算哪種便宜。</p>
+<h3>Mini 5 Pro：常拍夜景再考慮</h3><p>1 吋感光元件和較好的抗風是主要優勢。只在白天拍、分享到社群的話，多花 13,300 元的差別不一定明顯。</p>
+<h3>Avata 360：確定要 360 全景才買</h3><p>可以先飛再選視角，這點其他五款做不到。但體感套裝漲了 33.2%，機身約 455 g，自然人持有也要註冊。操作方式見<a href="avata-360-beginner-guide.html">新手操作與練習</a>。</p>
+<h3>Air 3S：需要中長焦才值得</h3><p>兩顆鏡頭、續航最長，適合拍山景和城市的壓縮感。價格和重量都高一級，不建議當第一台。</p>
+</section>
+<section id="s5">
+<h2><span class="n">5</span>250 g 門檻的陷阱</h2>
+<p>自然人持有 <strong>250 g 以上</strong>的無人機要註冊。標示「249 g」的機型，下面兩種情況可能超過：</p>
+<ul><li><strong>Lito 系列換長續航電池：</strong>官方註明機身會超過 249 g。加裝槳葉防護罩、濾鏡也會增重。</li><li><strong>Mini 5 Pro：</strong>官方標示 249.9 g ± 4 g，個別機身可能超過 250 g。拿到後先秤重。</li></ul>
+<p>政府機關、學校或法人的機器，不論重量都要註冊，操作人也要有操作證。</p>
+<div class="warn"><strong>免註冊不等於到處能飛：</strong>禁航區、限航區、高度和人群上空等限制仍然適用。戴飛行眼鏡是否符合「目視範圍內操作」也有疑問，買體感套裝前，先打民航局無人機客服 0809-086-507 確認。詳見<a href="avata-360-beginner-guide.html#s9">台灣法規整理</a>。</div>
+</section>
+<section id="s6">
+<h2><span class="n">6</span>購買前檢查表</h2>
+<div class="chkbar"><span id="cnt"></span><button type="button" id="rst">全部清除</button></div><ul class="chk"><li><label><input type="checkbox"><span>決定飛法：看手機用遙控器，或戴眼鏡用體感搖桿</span></label></li><li><label><input type="checkbox"><span>問通路有沒有漲價前的庫存（Lito X1 舊價 11,990、Neo 2 體感套裝舊價 15,590）</span></label></li><li><label><input type="checkbox"><span>確認是台灣公司貨，保固由誰負責</span></label></li><li><label><input type="checkbox"><span>確認套裝內容：遙控器型號、電池幾顆、有沒有充電管家。香港官方商店的 Lito X1 標準組含 RC-N3 和 1 顆電池，台灣版下單前再確認</span></label></li><li><label><input type="checkbox"><span>把第 2、3 顆電池算進預算；只有 1 顆，練習時間不夠</span></label></li><li><label><input type="checkbox"><span>問 DJI Care 的價格、期限和更換次數</span></label></li><li><label><input type="checkbox"><span>戴眼鏡的人：先試戴飛行眼鏡，確認度數範圍</span></label></li><li><label><input type="checkbox"><span>常飛的地點，先查民航局空域地圖能不能飛</span></label></li></ul>
+</section>
+<section id="s7">
+<h2><span class="n">7</span>資料來源</h2>
+<ul><li>售價：<a href="https://3c.yipee.cc/364997/dji-%E5%A4%A7%E7%96%86%E5%8F%B0%E7%81%A3%E6%BC%B2%E5%83%B9%E4%BA%86%EF%BC%81neo-2-%E6%BC%B2%E5%B9%85%E9%AB%98%E9%81%94-52%E3%80%81mavic-4-pro-%E8%B2%B4%E4%BA%86%E8%BF%91-2-%E8%90%AC%E5%85%83%EF%BC%8C2/">三嘻行動哇：25 款機型與套裝新舊售價</a>（2026-12-19）、<a href="https://news.tvbs.com.tw/life/4063090">TVBS：DJI 宣布 12/19 漲價</a></li><li>DJI 台灣官網規格：<a href="https://www.dji.com/tw/lito-1/specs">Lito 1</a>、<a href="https://www.dji.com/tw/lito-x1/specs">Lito X1</a>、<a href="https://www.dji.com/tw/neo-2/specs">Neo 2</a>、<a href="https://www.dji.com/tw/mini-5-pro/specs">Mini 5 Pro</a>、<a href="https://www.dji.com/tw/avata-360/specs">Avata 360</a>、<a href="https://www.dji.com/tw/air-3s/specs">Air 3S</a></li><li><a href="https://www.dji.com/tw/neo-2/faq">DJI Neo 2 常見問題</a>（眼鏡和搖桿相容性）</li><li>套裝內容：<a href="https://www.bigcamera.com.tw/goods_view.php?no=9016">相機王：Neo 2 體感暢飛套裝</a>、<a href="https://store.dji.com/hk/product/dji-lito-x1?vid=220251">DJI 香港商店：Lito X1</a></li><li>註冊規定：<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0090001">民用航空法</a></li></ul><p class="cap">整理日期 2026-12-26。推薦是依售價和規格做的個人判斷，除 Avata 360 外沒有實際試飛。售價會變動，下單前請再查一次。本頁沒有廣告或分潤連結。</p>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  var K='dji-buy-2026-12',b=[].slice.call(document.querySelectorAll('ul.chk input')),s=[];
+  try{s=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+  function show(){document.getElementById('cnt').textContent='已完成 '+b.filter(function(x){return x.checked}).length+' / '+b.length}
+  function save(){try{localStorage.setItem(K,JSON.stringify(b.map(function(x){return x.checked})))}catch(e){}show()}
+  b.forEach(function(x,i){x.checked=!!s[i];x.addEventListener('change',save)});
+  document.getElementById('rst').addEventListener('click',function(){b.forEach(function(x){x.checked=false});save()});
+  show();
+})();
+</script>
+</body>
+</html>
