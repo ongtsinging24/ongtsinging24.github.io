@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJI Avata 360 新手操作與練習</title>
+<meta name="description" content="DJI Avata 360 搭配穿越搖桿 3 與 Goggles 3 的新手筆記：按鍵位置與扳機圖解、煞停與緊急停槳的差別、兩種拍攝模式的避障範圍、九步練習順序，以及可勾選的飛前檢查表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFCFD; --ink:#1B2830; --muted:#566873; --rule:#D5DFE4;
+  --code-bg:#EAF0F3; --accent:#1F6F8B; --accent-soft:#DFEEF4;
+  --warn:#9A5418; --warn-soft:#F7EADD;
+  --bad:#A6374B; --bad-soft:#F6E1E5;
+  --ok:#1F6B4A; --ok-soft:#DDF0E5;
+  --bar:#4E7A3A; --bar-track:#E3E9E4;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10171B; --ink:#E0E9ED; --muted:#98A9B2; --rule:#2A373E;
+    --code-bg:#1A242A; --accent:#7CC3DC; --accent-soft:#17303A;
+    --warn:#E0A56A; --warn-soft:#3A2A1A;
+    --bad:#E58B9B; --bad-soft:#3A1E25;
+    --ok:#7FCFA5; --ok-soft:#1B3328;
+    --bar:#9CC686; --bar-track:#26302A;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10171B; --ink:#E0E9ED; --muted:#98A9B2; --rule:#2A373E;
+  --code-bg:#1A242A; --accent:#7CC3DC; --accent-soft:#17303A;
+  --warn:#E0A56A; --warn-soft:#3A2A1A;
+  --bad:#E58B9B; --bad-soft:#3A1E25;
+  --ok:#7FCFA5; --ok-soft:#1B3328;
+  --bar:#9CC686; --bar-track:#26302A;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.75}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;row-gap:16px;max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+.crumb{grid-column:1/-1;font-size:13.5px;color:var(--muted)}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.crumb .sep{margin:0 6px}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:14px;line-height:1.6}
+nav.toc p{margin:0 0 8px;color:var(--muted);font-weight:500}
+nav.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule)}
+nav.toc a{display:block;padding:4px 0 4px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--ink);border-left-color:var(--accent)}
+main{max-width:78ch;min-width:0}
+h1{font-size:2rem;line-height:1.3;margin:0 0 .4em;font-weight:700}
+.lede{color:var(--muted);margin:0 0 2.2em}
+h2{font-size:1.35rem;margin:2.6em 0 .7em;padding-top:.6em;border-top:1px solid var(--rule);font-weight:700}
+h2 .n{color:var(--accent);font-family:var(--mono);font-weight:600;margin-right:.5em}
+h3{font-size:1.05rem;margin:1.8em 0 .5em;font-weight:700}
+p,li{margin:.6em 0}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:3px}
+.scroll{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;font-size:15px;margin:1em 0}
+dl.abbr dt{font-family:var(--mono);font-weight:600}
+dl.abbr dd{margin:0;color:var(--muted)}
+.warn,.ok,.note-box,.bad-box{padding:12px 16px;border-radius:0 6px 6px 0;margin:1.2em 0}
+.warn{background:var(--warn-soft);border-left:3px solid var(--warn)}
+.warn strong{color:var(--warn)}
+.bad-box{background:var(--bad-soft);border-left:3px solid var(--bad)}
+.bad-box strong{color:var(--bad)}
+.ok{background:var(--ok-soft);border-left:3px solid var(--ok)}
+.ok strong{color:var(--ok)}
+.note-box{background:var(--accent-soft);border-left:3px solid var(--accent)}
+.yes{color:var(--ok);font-weight:600} .no{color:var(--bad);font-weight:600} .mid{color:var(--warn);font-weight:600}
+.stars{font-family:var(--mono);letter-spacing:1px;white-space:nowrap}
+.cap{font-size:13.5px;color:var(--muted);margin:.4em 0 1.4em}
+
+main{max-width:86ch}
+ol.steps{padding-left:1.4em}
+figure{margin:1.4em 0;border:1px solid var(--rule);border-radius:8px;padding:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:10px}
+svg text{font-family:var(--sans);fill:var(--ink);font-size:14px}
+svg .t2{fill:var(--muted);font-size:12.5px}
+svg .b{font-weight:700}
+svg .body{fill:var(--code-bg);stroke:var(--muted);stroke-width:1.5}
+svg .part{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+svg .lead{stroke:var(--muted);stroke-width:1;fill:none}
+svg .cov{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .blind{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.2;stroke-dasharray:5 4}
+svg .acc{stroke:var(--accent);stroke-width:3;fill:none}
+svg .fing{fill:#F07A1A;fill-opacity:.85;stroke:#A84E06;stroke-width:1.5}
+svg .lock{fill:#F07A1A;stroke:#A84E06;stroke-width:1.5}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin:1.4em 0;border-top:2px solid var(--ink)}
+.facts div{padding:10px 0;border-bottom:1px solid var(--rule)}
+.facts b{display:block;font-size:1.25rem;line-height:1.4}
+.facts span{font-size:13.5px;color:var(--muted)}
+ul.chk{list-style:none;padding:0;margin:1em 0}
+ul.chk li{margin:0;border-bottom:1px solid var(--rule)}
+ul.chk label{display:grid;grid-template-columns:20px 1fr;gap:12px;padding:9px 4px;cursor:pointer}
+ul.chk input{width:18px;height:18px;margin:5px 0 0;accent-color:var(--accent)}
+ul.chk input:checked+span{color:var(--muted);text-decoration:line-through}
+.chkbar{display:flex;gap:16px;align-items:center;font-size:14px;color:var(--muted)}
+button{font:inherit;font-size:14px;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:6px;padding:4px 12px;cursor:pointer}
+button:hover{background:var(--accent-soft)} button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr;gap:16px;padding:24px 16px 60px}
+  nav.toc{position:static;border-bottom:1px solid var(--rule);padding-bottom:16px}
+  h1{font-size:1.6rem}
+  .facts{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="crumb" aria-label="麵包屑"><a href="../../">筆記與教學</a><span class="sep">/</span><a href="../">戶外</a><span class="sep">/</span>Avata 360 新手操作</nav>
+<nav class="toc" aria-label="目錄"><p>目錄</p><ol><li><a href="#abbr">縮寫說明</a></li><li><a href="#s1">1. 先記住這三件事</a></li><li><a href="#s2">2. Avata 360 是什麼</a></li><li><a href="#s3">3. 避障能擋什麼</a></li><li><a href="#s4">4. 按鍵位置</a></li><li><a href="#s5">5. 操作對照</a></li><li><a href="#s6">6. 眼鏡：Goggles 3</a></li><li><a href="#s7">7. 練習順序</a></li><li><a href="#s8">8. 檢查表</a></li><li><a href="#s9">9. 台灣法規</a></li><li><a href="#s10">10. 資料來源</a></li></ol></nav>
+<main>
+<h1>DJI Avata 360 新手操作與練習</h1>
+<p class="lede">搭配穿越搖桿 3（RC Motion 3）與 Goggles 3。從認識按鍵、學會煞停，到飛出第一個大 8 字。</p>
+<section id="abbr">
+<h2><span class="n">0</span>縮寫說明</h2>
+<dl class="abbr"><dt>FPV</dt><dd>First Person View，第一人稱視角飛行，戴眼鏡看即時畫面操控</dd><dt>RTH</dt><dd>Return to Home，自動返航</dd><dt>OSV</dt><dd>DJI 的 360 全景影片檔格式，要先選角度才能輸出一般影片</dd><dt>lux</dt><dd>勒克斯，照度單位</dd></dl>
+</section>
+<section id="s1">
+<h2><span class="n">1</span>先記住這三件事</h2>
+<ol class="steps"><li><strong>停下來：</strong>飛行中按<strong>橘色鎖定鍵 1 下</strong>，飛機煞停並懸停。放開扳機也會停。</li><li><strong>不要連按：</strong>飛行中鎖定鍵連按 4 下是空中停槳，飛機會直接墜落。</li><li><strong>看周圍：</strong>先煞停，再<strong>連按撥輪 2 下</strong>切到實景；再連按 2 下切回飛行畫面。</li></ol>
+</section>
+<section id="s2">
+<h2><span class="n">2</span>Avata 360 是什麼</h2>
+<p>前後兩顆 200 度鏡頭同時錄下整個球面。飛的時候不必顧構圖，回來再用 DJI Fly（手機）或 DJI Studio（電腦）選角度。也能切成單鏡頭，當一般 FPV 機拍。</p>
+<div class="facts"><div><b>約 455 g</b><span>起飛重量</span></div><div><b>約 23 分</b><span>續航，官方理想值</span></div><div><b>10.7 m/s</b><span>抗風，5 級</span></div><div><b>42 GB</b><span>內建，約 30 分鐘 8K 360</span></div></div><div class="scroll"><table><thead><tr><th>項目</th><th>360 模式</th><th>單鏡頭模式</th></tr></thead><tbody><tr><td>最高錄影</td><td>8K/60、6K/60、4K/100</td><td>4K/60、2.7K/120</td></tr><tr><td>照片</td><td>30 MP 或 120 MP</td><td>12 MP</td></tr><tr><td>檔案</td><td>OSV，需後製</td><td>MP4，可直接用</td></tr><tr><td>避障</td><td><span class="yes">全向</span></td><td><span class="mid">只有前向</span></td></tr><tr><td>適合</td><td>新手、跟拍、一次飛多種構圖</td><td>快速出片、傳統 FPV</td></tr></tbody></table></div><p>機身<strong>不防水</strong>。充電時間：機身直充 65 W 約 73 分鐘，充電管家 100 W 約 47 分鐘。</p>
+</section>
+<section id="s3">
+<h2><span class="n">3</span>避障能擋什麼</h2>
+<figure><svg viewBox="0 0 760 300" role="img" aria-label="360 模式全向避障，單鏡頭模式只有前向避障">
+<g transform="translate(190 165)"><circle class="cov" r="105"/><g><rect x="-13" y="-30" width="26" height="60" rx="6" class="part"/><circle cx="-28" cy="-20" r="14" class="part"/><circle cx="28" cy="-20" r="14" class="part"/><circle cx="-28" cy="20" r="14" class="part"/><circle cx="28" cy="20" r="14" class="part"/><path d="M0 -44l-6 10h12z" fill="var(--ink)"/></g></g>
+<text x="190" y="24" class="b" text-anchor="middle">360 模式：全向</text><text x="190" y="44" class="t2" text-anchor="middle">前方約 0.5–20 m，側、後、上方約 0.5–18 m</text>
+<g transform="translate(570 165)"><circle class="blind" r="105"/><path class="cov" d="M0 0L-74 -74A105 105 0 0 1 74 -74Z"/><g><rect x="-13" y="-30" width="26" height="60" rx="6" class="part"/><circle cx="-28" cy="-20" r="14" class="part"/><circle cx="28" cy="-20" r="14" class="part"/><circle cx="-28" cy="20" r="14" class="part"/><circle cx="28" cy="20" r="14" class="part"/><path d="M0 -44l-6 10h12z" fill="var(--ink)"/></g><text x="0" y="78" text-anchor="middle" class="b">無避障</text></g>
+<text x="570" y="24" class="b" text-anchor="middle">單鏡頭模式：只有前向</text><text x="570" y="44" class="t2" text-anchor="middle">往側面、後方、上方飛時沒有保護</text>
+</svg><figcaption>俯視示意，三角形為機頭方向；扇形角度只表示方向，不是實際感測角度。</figcaption></figure><h3>遇到障礙物，它會停下還是繞開</h3><p>看設定。在眼鏡裡選 <code>Settings &gt; Safety &gt; Obstacle Avoidance</code>：</p>
+<div class="scroll"><table><thead><tr><th>設定</th><th>偵測到障礙物時</th><th>適合</th></tr></thead><tbody><tr><td><strong>Brake（煞停）</strong></td><td>停下來懸停，等你操作</td><td>新手，反應容易預測</td></tr><tr><td><strong>Bypass（繞行）</strong></td><td>依你的操作方向自動規劃路線繞開；光線不足時會改成煞停</td><td>熟悉操作之後</td></tr><tr><td><strong>關閉</strong></td><td>不會反應</td><td>新手不要用</td></tr></tbody></table></div>
+<div class="bad-box"><strong>運動檔沒有避障：</strong>兩種設定都失效，而且無風時至少要 30 m 才煞得住。模式鍵短按就會切到運動檔，小心誤觸。</div>
+<p>環圍（POI）和 ActiveTrack 跟隨時，視覺系統正常就會自動繞行，不受上面的設定影響。切換鏡頭模式的當下也沒有避障，要在空曠處切換。</p>
+<p>視覺避障需要足夠光線和有紋理的表面，低於 300 lux 就要特別小心。玻璃、水面、純色牆、細電線、細樹枝，以及移動中的人、動物和車，都要靠自己避開。</p>
+</section>
+<section id="s4">
+<h2><span class="n">4</span>按鍵位置</h2>
+<figure><svg viewBox="0 0 860 400" role="img" aria-label="穿越搖桿 3 正面與側面按鍵位置圖">
+<text x="215" y="22" class="b" text-anchor="middle">正面（朝向自己）</text>
+<path class="body" d="M150 70 Q215 30 280 70 Q300 110 285 160 L270 340 Q215 378 172 340 L160 200 Q135 120 150 70Z"/>
+<circle class="part" cx="190" cy="115" r="30"/><circle class="part" cx="190" cy="115" r="12"/>
+<circle class="lock" cx="258" cy="118" r="18"/>
+<circle class="part" cx="216" cy="182" r="17"/><text x="216" y="187" text-anchor="middle" style="font-size:12px">M|H</text>
+<g fill="var(--muted)"><circle cx="222" cy="66" r="2.5"/><circle cx="232" cy="66" r="2.5"/><circle cx="242" cy="66" r="2.5"/><circle cx="252" cy="66" r="2.5"/></g>
+<rect class="part" x="146" y="165" width="13" height="34" rx="5"/>
+<path class="lead" d="M160 115H112M276 118H318M233 182H318M252 66H318M146 182H112"/>
+<text x="106" y="112" text-anchor="end" class="b">小搖桿</text><text x="106" y="130" text-anchor="end" class="t2">升降、左右平移</text>
+<text x="106" y="180" text-anchor="end" class="b">撥輪</text><text x="106" y="198" text-anchor="end" class="t2">連按 2 下看實景</text>
+<text x="324" y="71" class="t2">電量燈</text>
+<text x="324" y="116" class="b">鎖定鍵（橘色）</text><text x="324" y="134" class="t2">起飛、煞停、降落</text>
+<text x="324" y="180" class="b">模式鍵</text><text x="324" y="198" class="t2">短按切檔、長按返航</text>
+<line x1="478" y1="40" x2="478" y2="370" stroke="var(--rule)"/>
+<text x="670" y="22" class="b" text-anchor="middle">左側面</text>
+<path class="body" d="M640 60 Q690 40 725 75 L735 160 L745 335 Q715 372 672 345 L655 215 Q630 195 628 170 Z"/>
+<path class="part" d="M632 92 Q585 88 556 122 L570 134 Q590 112 612 118 Q622 140 596 166 L590 180 Q610 196 640 192 Z"/>
+<circle class="part" cx="706" cy="128" r="16"/><circle class="part" cx="690" cy="222" r="13"/><circle cx="690" cy="222" r="3.5" fill="#F07A1A"/>
+<path class="lead" d="M722 128H768M703 222H768M712 356V384M560 128V240"/>
+<text x="774" y="133" class="b">撥輪</text><text x="774" y="220" class="b">快門鍵</text><text x="774" y="238" class="t2">拍照、錄影</text>
+<text x="560" y="260" class="b" text-anchor="middle">扳機</text><text x="560" y="278" class="t2" text-anchor="middle">往內扣前進</text><text x="560" y="295" class="t2" text-anchor="middle">往外推後退</text>
+<text x="704" y="390" class="t2" text-anchor="end">USB-C 充電孔</text>
+</svg><figcaption>示意圖，比例非實物。電源鍵在另一側：按 1 下看電量，短按後再長按 2 秒開關機。</figcaption></figure>
+</section>
+<section id="s5">
+<h2><span class="n">5</span>操作對照</h2>
+<h3>扳機：手指怎麼動，飛機怎麼飛</h3><p>食指放在扳機的彎勾裡。扳機可以<strong>往內扣</strong>，也可以<strong>往外推</strong>；往內扣時，中途會碰到一個明顯變硬的地方，那裡就是「第一段」。</p><figure><svg viewBox="0 0 840 400" role="img" aria-label="手指放鬆、輕扣到變硬、用力扣過去、往外推四種狀態，與飛機懸停、轉向、前進、後退的對應"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs><g transform="translate(0 0)"><text x="100" y="20" class="b" text-anchor="middle" style="font-size:16px">A 放鬆</text><text x="100" y="42" class="t2" text-anchor="middle">手指不出力</text>
+<path class="body" d="M112 70Q140 52 164 76L170 130L178 206Q158 226 134 212L124 160Q112 148 112 128Z"/>
+<g transform="translate(112 92) rotate(0)"><path class="part" d="M0 -9Q-36 -16 -62 10L-53 20Q-34 3 -17 9Q-6 24 -27 46L-31 59Q-12 71 4 66Z"/><circle cx="-37" cy="29" r="13" class="fing"/></g>
+<line x1="20" y1="238" x2="180" y2="238" stroke="var(--rule)"/><g transform="translate(100 300) scale(.62)"><rect x="-13" y="-30" width="26" height="60" rx="6" class="part"/><circle cx="-28" cy="-20" r="14" class="part"/><circle cx="28" cy="-20" r="14" class="part"/><circle cx="-28" cy="20" r="14" class="part"/><circle cx="28" cy="20" r="14" class="part"/><path d="M0 -46l-7 12h14z" fill="var(--ink)"/></g>
+<text x="100" y="368" class="b" text-anchor="middle">停在原地</text><text x="100" y="388" class="t2" text-anchor="middle">想停就鬆手</text></g><g transform="translate(212 0)"><text x="100" y="20" class="b" text-anchor="middle" style="font-size:16px">B 輕扣</text><text x="100" y="42" class="t2" text-anchor="middle">扣到變硬就停住</text>
+<path class="body" d="M112 70Q140 52 164 76L170 130L178 206Q158 226 134 212L124 160Q112 148 112 128Z"/><path d="M0 -9Q-36 -16 -62 10L-53 20Q-34 3 -17 9Q-6 24 -27 46L-31 59Q-12 71 4 66Z" transform="translate(112 92)" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/>
+<g transform="translate(112 92) rotate(-9)"><path class="part" d="M0 -9Q-36 -16 -62 10L-53 20Q-34 3 -17 9Q-6 24 -27 46L-31 59Q-12 71 4 66Z"/><circle cx="-37" cy="29" r="13" class="fing"/></g><path class="acc" marker-end="url(#ah)" d="M56 168L74 168"/>
+<line x1="20" y1="238" x2="180" y2="238" stroke="var(--rule)"/><g transform="translate(100 300) scale(.62)"><rect x="-13" y="-30" width="26" height="60" rx="6" class="part"/><circle cx="-28" cy="-20" r="14" class="part"/><circle cx="28" cy="-20" r="14" class="part"/><circle cx="-28" cy="20" r="14" class="part"/><circle cx="28" cy="20" r="14" class="part"/><path d="M0 -46l-7 12h14z" fill="var(--ink)"/></g><path class="acc" marker-end="url(#ah)" d="M66 282A40 40 0 0 0 66 320"/><path class="acc" marker-end="url(#ah)" d="M134 282A40 40 0 0 1 134 320"/>
+<text x="100" y="368" class="b" text-anchor="middle">只能轉向</text><text x="100" y="388" class="t2" text-anchor="middle">還不會前進</text></g><g transform="translate(424 0)"><text x="100" y="20" class="b" text-anchor="middle" style="font-size:16px">C 扣過去</text><text x="100" y="42" class="t2" text-anchor="middle">用力越過變硬的點</text>
+<path class="body" d="M112 70Q140 52 164 76L170 130L178 206Q158 226 134 212L124 160Q112 148 112 128Z"/><path d="M0 -9Q-36 -16 -62 10L-53 20Q-34 3 -17 9Q-6 24 -27 46L-31 59Q-12 71 4 66Z" transform="translate(112 92)" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/>
+<g transform="translate(112 92) rotate(-22)"><path class="part" d="M0 -9Q-36 -16 -62 10L-53 20Q-34 3 -17 9Q-6 24 -27 46L-31 59Q-12 71 4 66Z"/><circle cx="-37" cy="29" r="13" class="fing"/></g><path class="acc" marker-end="url(#ah)" d="M44 168L84 168"/>
+<line x1="20" y1="238" x2="180" y2="238" stroke="var(--rule)"/><g transform="translate(100 300) scale(.62)"><rect x="-13" y="-30" width="26" height="60" rx="6" class="part"/><circle cx="-28" cy="-20" r="14" class="part"/><circle cx="28" cy="-20" r="14" class="part"/><circle cx="-28" cy="20" r="14" class="part"/><circle cx="28" cy="20" r="14" class="part"/><path d="M0 -46l-7 12h14z" fill="var(--ink)"/></g><path class="acc" marker-end="url(#ah)" d="M140 322L140 278"/>
+<text x="100" y="368" class="b" text-anchor="middle">往前飛</text><text x="100" y="388" class="t2" text-anchor="middle">扣越深越快</text></g><g transform="translate(636 0)"><text x="100" y="20" class="b" text-anchor="middle" style="font-size:16px">D 往外推</text><text x="100" y="42" class="t2" text-anchor="middle">手指往前頂</text>
+<path class="body" d="M112 70Q140 52 164 76L170 130L178 206Q158 226 134 212L124 160Q112 148 112 128Z"/><path d="M0 -9Q-36 -16 -62 10L-53 20Q-34 3 -17 9Q-6 24 -27 46L-31 59Q-12 71 4 66Z" transform="translate(112 92)" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/>
+<g transform="translate(112 92) rotate(14)"><path class="part" d="M0 -9Q-36 -16 -62 10L-53 20Q-34 3 -17 9Q-6 24 -27 46L-31 59Q-12 71 4 66Z"/><circle cx="-37" cy="29" r="13" class="fing"/></g><path class="acc" marker-end="url(#ah)" d="M62 168L28 168"/>
+<line x1="20" y1="238" x2="180" y2="238" stroke="var(--rule)"/><g transform="translate(100 300) scale(.62)"><rect x="-13" y="-30" width="26" height="60" rx="6" class="part"/><circle cx="-28" cy="-20" r="14" class="part"/><circle cx="28" cy="-20" r="14" class="part"/><circle cx="-28" cy="20" r="14" class="part"/><circle cx="28" cy="20" r="14" class="part"/><path d="M0 -46l-7 12h14z" fill="var(--ink)"/></g><path class="acc" marker-end="url(#ah)" d="M140 278L140 322"/>
+<text x="100" y="368" class="b" text-anchor="middle">往後退</text><text x="100" y="388" class="t2" text-anchor="middle">推越多越快</text></g></svg><figcaption>上排是搖桿左側面，橘色圓點是食指，虛線是放鬆時的扳機位置。下排是從正上方看飛機，三角形是機頭。</figcaption></figure><h3>扣住扳機，再傾斜搖桿</h3><p>扳機決定「能不能動」，手腕決定「往哪裡動」。</p><figure><svg viewBox="0 0 840 330" role="img" aria-label="輕扣時左右傾斜搖桿會轉向；扣過去時上仰搖桿會爬升、下壓會下降">
+<text x="205" y="22" class="b" text-anchor="middle" style="font-size:16px">B 輕扣＋左右傾：原地轉向</text>
+<g transform="translate(100 115) rotate(-22)"><path class="body" d="M-20 -46Q0 -60 20 -46L16 44Q0 56 -16 44Z"/><circle class="part" cx="-7" cy="-30" r="8"/><circle class="lock" cx="10" cy="-30" r="5"/></g><g transform="translate(310 115) rotate(22)"><path class="body" d="M-20 -46Q0 -60 20 -46L16 44Q0 56 -16 44Z"/><circle class="part" cx="-7" cy="-30" r="8"/><circle class="lock" cx="10" cy="-30" r="5"/></g><text x="100" y="196" text-anchor="middle">搖桿往左傾</text><text x="310" y="196" text-anchor="middle">搖桿往右傾</text>
+<g transform="translate(100 260) scale(.62)"><rect x="-13" y="-30" width="26" height="60" rx="6" class="part"/><circle cx="-28" cy="-20" r="14" class="part"/><circle cx="28" cy="-20" r="14" class="part"/><circle cx="-28" cy="20" r="14" class="part"/><circle cx="28" cy="20" r="14" class="part"/><path d="M0 -46l-7 12h14z" fill="var(--ink)"/></g><path class="acc" marker-end="url(#ah)" d="M124 224A44 44 0 0 0 68 232"/><g transform="translate(310 260) scale(.62)"><rect x="-13" y="-30" width="26" height="60" rx="6" class="part"/><circle cx="-28" cy="-20" r="14" class="part"/><circle cx="28" cy="-20" r="14" class="part"/><circle cx="-28" cy="20" r="14" class="part"/><circle cx="28" cy="20" r="14" class="part"/><path d="M0 -46l-7 12h14z" fill="var(--ink)"/></g><path class="acc" marker-end="url(#ah)" d="M286 224A44 44 0 0 1 342 232"/>
+<text x="100" y="318" text-anchor="middle" class="b">機頭轉向左</text><text x="310" y="318" text-anchor="middle" class="b">機頭轉向右</text>
+<line x1="420" y1="10" x2="420" y2="320" stroke="var(--rule)"/>
+<text x="635" y="22" class="b" text-anchor="middle" style="font-size:16px">C 扣過去＋上下傾：斜向飛</text>
+<g transform="translate(540 115) rotate(25)"><path class="body" d="M-14 -44Q6 -58 22 -42L16 46Q2 56 -12 46Z"/><path class="part" d="M-14 -34Q-32 -36 -44 -22L-38 -16Q-28 -24 -22 -18Q-18 -8 -28 2L-13 6Z"/></g><g transform="translate(740 115) rotate(-25)"><path class="body" d="M-14 -44Q6 -58 22 -42L16 46Q2 56 -12 46Z"/><path class="part" d="M-14 -34Q-32 -36 -44 -22L-38 -16Q-28 -24 -22 -18Q-18 -8 -28 2L-13 6Z"/></g><text x="530" y="196" text-anchor="middle">前端往上仰</text><text x="740" y="196" text-anchor="middle">前端往下壓</text>
+<g transform="translate(550 262) rotate(20)"><rect x="-26" y="-7" width="52" height="14" rx="6" class="part"/><path d="M-36 0l10 -6v12z" fill="var(--ink)"/></g><path class="acc" marker-end="url(#ah)" d="M505 245L472 233"/><g transform="translate(750 250) rotate(-20)"><rect x="-26" y="-7" width="52" height="14" rx="6" class="part"/><path d="M-36 0l10 -6v12z" fill="var(--ink)"/></g><path class="acc" marker-end="url(#ah)" d="M705 267L672 279"/>
+<text x="530" y="318" text-anchor="middle" class="b">邊前進邊爬升</text><text x="740" y="318" text-anchor="middle" class="b">邊前進邊下降</text></svg><figcaption>左半是從自己這側看搖桿、從上方看飛機；右半都是側面圖，前方在左邊。傾斜越多，轉得越快或角度越陡。</figcaption></figure><h3>一趟飛行，手指怎麼變化</h3><p>例子：先轉向目標，飛過去，再停下來。</p><figure><svg viewBox="0 0 840 270" role="img" aria-label="手指力道隨時間變化：放鬆懸停、輕扣轉向、扣過去前進、鬆手停住"><text x="125.0" y="22" class="b" text-anchor="middle">A 放鬆</text><text x="125.0" y="252" text-anchor="middle">懸停</text><line x1="190" y1="34" x2="190" y2="232" stroke="var(--rule)"/><text x="280.0" y="22" class="b" text-anchor="middle">B 輕扣</text><text x="280.0" y="252" text-anchor="middle">對準方向</text><line x1="370" y1="34" x2="370" y2="232" stroke="var(--rule)"/><text x="480.0" y="22" class="b" text-anchor="middle">C 扣過去</text><text x="480.0" y="252" text-anchor="middle">往前飛</text><line x1="590" y1="34" x2="590" y2="232" stroke="var(--rule)"/><text x="685.0" y="22" class="b" text-anchor="middle">A 鬆手</text><text x="685.0" y="252" text-anchor="middle">停住懸停</text>
+<line x1="60" y1="130" x2="780" y2="130" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="770" y="121" text-anchor="end" style="fill:var(--warn)">變硬的點（第一段）</text>
+<path class="acc" d="M60 215H190C210 215 205 138 230 138H370C395 138 395 60 430 60H570C595 60 590 215 615 215H780"/>
+<text x="52" y="64" class="t2" text-anchor="end">扣深</text><text x="52" y="219" class="t2" text-anchor="end">放鬆</text></svg><figcaption>藍線是手指扣的深度。過了橘色虛線才會前進；沒過線只能轉向。緊急時不必想扳機，直接按 1 下橘色鎖定鍵。</figcaption></figure>
+<p><strong>先在室內練手感：</strong>不要啟動馬達，慢慢扣扳機，找到變硬的點，停住 3 秒再放開，重複 10 次。能每次都停在那個點，再去室外飛。</p><h3>全部操作</h3><div class="scroll"><table><thead><tr><th>動作</th><th>操作</th></tr></thead><tbody><tr><td>起飛</td><td>鎖定鍵連按 2 下啟動馬達，再長按；升到約 1.2 m 懸停</td></tr><tr><td><strong>煞停</strong></td><td><strong>鎖定鍵按 1 下</strong></td></tr><tr><td>降落</td><td>懸停時長按鎖定鍵</td></tr><tr><td>自動返航</td><td>長按模式鍵；按模式鍵或鎖定鍵 1 下取消</td></tr><tr><td>原地轉向</td><td>輕扣扳機到變硬的點，搖桿向左或向右傾</td></tr><tr><td>前進／後退</td><td>扳機扣過變硬的點／往外推</td></tr><tr><td>斜向爬升、下降</td><td>扳機扣過變硬的點，同時把搖桿上仰或下壓</td></tr><tr><td>垂直升降、左右平移</td><td>小搖桿</td></tr><tr><td>普通／運動檔</td><td>模式鍵短按 1 下</td></tr><tr><td>切換實景</td><td>撥輪連按 2 下</td></tr><tr><td>拍照、錄影</td><td>快門鍵按 1 下；長按切換兩種模式</td></tr></tbody></table></div><div class="bad-box"><strong>緊急停槳：</strong>飛行中鎖定鍵連按 4 下會立刻停止馬達，只用在飛機已經失控或撞擊時。平常煞停按 1 下就好，不要慌張連按。</div>
+<div class="note-box">這支搖桿只有普通檔和運動檔，沒有平穩檔。普通檔預設上限 12 m/s（約 43 km/h），並不慢，扳機要輕按。</div>
+<p>操作整理自 2024 年 4 月版的 RC Motion 3 手冊，早於 Avata 360 上市。若有出入，以眼鏡內教學為準：<code>Settings &gt; Control &gt; Motion Controller &gt; Flight Control &gt; Motion Controller Instructions</code>。</p>
+</section>
+<section id="s6">
+<h2><span class="n">6</span>眼鏡：Goggles 3</h2>
+<ul><li>內建度數調整，遠視 200 度到近視 600 度；瞳距 56–72 mm。先調到畫面文字清楚再飛。</li><li>實景視角只有 44 度，看不到兩側，適合起降和確認周圍，不要戴著走動。</li><li>鏡片不要被陽光直射，官方提醒會造成無法復原的損壞。</li><li>搭配穿越搖桿 3 可用頭部追蹤。</li><li>搖桿和眼鏡的距離保持在 3 m 內，訊號最穩。</li><li>看飛行畫面時看不到周圍，請找一位觀察員站在旁邊；自己坐著或站定。</li></ul>
+</section>
+<section id="s7">
+<h2><span class="n">7</span>練習順序</h2>
+<p>場地選空曠草地，白天、微風、無人。用 360 模式與普通檔，每次先飛半顆電池，做穩了再進下一步。</p><ol class="steps"><li><strong>室內，不啟動馬達：</strong>戴上眼鏡，閉眼也能摸到鎖定鍵和模式鍵。</li><li><strong>起降：</strong>起飛、懸停、降落，重複 5 次。</li><li><strong>轉向：</strong>懸停中輕扣扳機（不越過變硬的點），轉滿一圈，再反向。</li><li><strong>小搖桿：</strong>升降、左右平移，停穩再換方向。</li><li><strong>直線與煞停：</strong>慢飛 10 m 後放開扳機；再練按鎖定鍵，直到成為反射動作。</li><li><strong>切換實景：</strong>煞停、切到實景、找到飛機，也練一次摘下眼鏡目視。接著練自動返航與取消。</li><li><strong>航線：</strong>大半徑轉彎、方形、大 8 字。</li><li><strong>斜向爬升與下降。</strong></li><li><strong>進階：</strong>頭部追蹤、花式飛行、單鏡頭、運動檔。</li></ol>
+<div class="warn"><strong>覺得暈：</strong>立刻煞停，切到實景或摘下眼鏡，目視降落，當天不要勉強再飛。</div>
+<p>花式飛行在以下情況不能用：電量低於 25%、高度低於 1.5 m、錄影中、頭部追蹤開啟，或使用運動檔。</p>
+</section>
+<section id="s8">
+<h2><span class="n">8</span>檢查表</h2>
+<div class="chkbar"><span id="cnt"></span><button type="button" id="rst">全部清除</button></div><h3>每次起飛前</h3><ul class="chk"><li><label><input type="checkbox"><span>鏡頭保護蓋已取下，兩面鏡片乾淨、無刮傷</span></label></li><li><label><input type="checkbox"><span>槳葉沒有缺角或裂痕，螺絲鎖緊</span></label></li><li><label><input type="checkbox"><span>馬達內沒有泥沙，用手輕轉順暢</span></label></li><li><label><input type="checkbox"><span>保護罩沒有裂痕，也沒有翹起的膠帶</span></label></li><li><label><input type="checkbox"><span>microSD 槽防塵蓋已扣緊，否則會入鏡</span></label></li><li><label><input type="checkbox"><span>機身、搖桿、眼鏡電量足夠，記憶卡有空間</span></label></li><li><label><input type="checkbox"><span>衛星定位完成，返航點已更新，返航高度高於周圍障礙</span></label></li><li><label><input type="checkbox"><span>已查風速、降雨與禁限航區</span></label></li><li><label><input type="checkbox"><span>避障設為 Brake，目前是普通檔，感測器玻璃乾淨、沒有被貼紙遮住</span></label></li><li><label><input type="checkbox"><span>觀察員就位</span></label></li></ul><h3>借用別人的機器時，另外確認</h3><ul class="chk"><li><label><input type="checkbox"><span>搖桿和眼鏡已與這台飛機綁定；官方 FAQ 寫未綁定的遙控器只能飛 20 次</span></label></li><li><label><input type="checkbox"><span>機器是否已註冊、登記在誰名下，自己能不能操作</span></label></li><li><label><input type="checkbox"><span>摔機怎麼賠，有沒有保險</span></label></li><li><label><input type="checkbox"><span>先拍照記錄鏡片、槳葉和保護罩的現況</span></label></li><li><label><input type="checkbox"><span>記憶卡內有沒有原主的素材，不要直接格式化</span></label></li></ul><p>電量剩約 30% 就返航。收納時裝回鏡頭保護蓋；機身散熱片會燙，剛飛完不要碰。</p>
+</section>
+<section id="s9">
+<h2><span class="n">9</span>台灣法規</h2>
+<ul><li>自然人持有 250 g 以上的無人機需要註冊，Avata 360 約 455 g，在範圍內。</li><li>自然人的機器未達 2 kg，不需要操作證。</li><li>政府機關、學校或法人的機器，不論重量都要註冊，操作證要求可能不同。</li><li>高度上限 400 呎，飛前先查禁限航區。</li></ul><div class="warn"><strong>尚待確認：</strong>以上整理自民間文章與學校轉載的宣導資料，沒有逐條核對現行法規。戴眼鏡飛行是否符合目視範圍的規定也還沒查證，飛之前請以民航局公告為準。</div>
+</section>
+<section id="s10">
+<h2><span class="n">10</span>資料來源</h2>
+<ul><li><a href="https://dl.djicdn.com/downloads/DJI_Avata_360/DJI_Avata_360_User_Manual_en.pdf">DJI Avata 360 使用手冊</a>（v1.0，2026-03，英文）</li><li><a href="https://www.dji.com/avata-360/specs">DJI Avata 360 規格</a>、<a href="https://www.dji.com/avata-360/faq">常見問題</a></li><li><a href="https://www.dji.com/downloads/products/rc-motion-3">DJI RC Motion 3 手冊下載頁</a>（v1.0，2024-04）</li><li><a href="https://www.dji.com/goggles-3/specs">DJI Goggles 3 規格</a>、<a href="https://www.dji.com/goggles-3/faq">常見問題</a></li><li><a href="https://blog.104.com.tw/drone-operator-license-taiwan-01-who-needs-it/">104：遙控無人機操作證說明</a></li></ul><p class="cap">整理日期 2026-12-26。練習順序與電量、場地建議是個人整理，不是官方課程。</p>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  var K='avata360-check',b=[].slice.call(document.querySelectorAll('ul.chk input')),s=[];
+  try{s=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+  function show(){document.getElementById('cnt').textContent='已完成 '+b.filter(function(x){return x.checked}).length+' / '+b.length}
+  function save(){try{localStorage.setItem(K,JSON.stringify(b.map(function(x){return x.checked})))}catch(e){}show()}
+  b.forEach(function(x,i){x.checked=!!s[i];x.addEventListener('change',save)});
+  document.getElementById('rst').addEventListener('click',function(){b.forEach(function(x){x.checked=false});save()});
+  show();
+})();
+</script>
+</body>
+</html>
