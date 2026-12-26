@@ -18,16 +18,18 @@ GitHub Pages 站台原始碼。線上位址：<https://ongtsinging24.github.io/>
 | --- | --- |
 | `option/` | 期權分類頁，見 [`option/README.md`](option/README.md) |
 | `command_set/` | 命令列分類頁，見 [`command_set/README.md`](command_set/README.md) |
-| `trading/` | 交易分類頁（財報季日曆、量價背離證偽講義、全球交易時段台北時間對照、台積電供應商地圖、自研 AI 晶片的三種模式、半導體設計概論、藍黃梯子怎麼看買賣），見 [`trading/README.md`](trading/README.md) |
+| `trading/` | 交易分類頁（財報季日曆、量價背離證偽講義、全球交易時段台北時間對照、藍黃梯子怎麼看買賣），見 [`trading/README.md`](trading/README.md) |
 | `802.11_802.3/` | 網路分類頁（A-MSDU 接收處理：802.11→802.3 收包路徑） |
 | `Microwave_Theory/` | 射頻與通訊原理分類頁（調變、解調與 OFDM、主波諧波與互調、WiFi 封包為何算進 noise、發射端寬頻底噪與雜散、ADC 取樣混疊） |
+| `semiconductor/` | 半導體設計分類頁（半導體設計概論：前段六步、後段七步、前後段對照；自研 AI 晶片的三種模式：五層光譜、七家公司速查、報價快照，資料在頁內 `CO`、`PX` 陣列） |
+| `semiconductor_supply_chain/` | 半導體供應鏈分類頁（台積電供應商地圖：五層 43 家一階＋1 家二階，資料在頁內 `CO`、`JP` 陣列） |
 | `IT/` | IT 分類頁（Microsoft Defender for Endpoint：EDR 與防毒差別、收集範圍、被動模式、關機 7043；公司電腦管控盤點：BeyondTrust PM、TrustView；CrowdStrike Falcon：RTR、隔離、Device Control、WSL 外掛） |
 | `outdoor/` | 戶外分類頁（急流泳渡與救援、日月潭泳渡分析、八仙山與虎山健行分析、日月潭馬拉松賽前備忘錄與賽後分析、登山腿力與心肺訓練、DJI Avata 360 新手操作與試飛軌跡、DJI 空拍機購買篇、自組 FPV 穿越機入門、無人機訊號篇） |
 | `health_care/` | 保健分類頁（Test X180 睪固酮增強劑成分拆解、B6 上限、補充成分證據排行） |
 | `utility/` | 工具分類頁（Claude Code 使用筆記：statusline 設定與讀法、高用量成本成因與試算、session 協調機制；電機研究所選組：固態 vs 自動控制） |
 | `movies/` | 電影分類頁（《全面啟動》解析：夢境層級、柯柏對茉兒的植入、陀螺解讀） |
 
-首頁 `index.html` 採「分類優先」版面：頂部是搜尋框和四個大分類（交易與期權／工程與工具／健康與戶外／生活雜談）的分類磚，下面每個分類一塊色帶標頭，文章只列一行（`ul.rows > li`：標題＋類型標籤，描述放在 `title` 與搜尋用的 `data-s`）。分類頁自己的 `index.html` 仍用完整卡片。
+首頁 `index.html` 採「分類優先」版面：頂部是搜尋框和五個大分類（交易與期權／工程與工具／半導體／健康與戶外／生活雜談）的分類磚，下面每個分類一塊色帶標頭，文章只列一行（`ul.rows > li`：標題＋類型標籤，描述放在 `title` 與搜尋用的 `data-s`）。分類頁自己的 `index.html` 仍用完整卡片。
 
 新增/移除文章時要同步改：
 - 分類頁 `index.html`：卡片＋`count`

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>半導體設計 · ongtsinging24</title>
+  <meta name="description" content="半導體設計筆記：晶片怎麼設計出來、由誰設計：前後段流程，以及大廠自研晶片的分工。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="wrap g-semi">
+
+  <nav class="crumb">
+    <a href="../">筆記與教學</a><span class="sep">/</span>半導體設計
+  </nav>
+
+  <header class="site sub">
+    <p class="eyebrow">Semiconductor Design</p>
+    <h1>半導體設計</h1>
+    <p class="tagline">晶片怎麼設計出來、由誰設計：前後段流程，以及大廠自研晶片的分工。</p>
+  </header>
+
+  <main>
+    <section class="group">
+      <div class="group-head">
+        <h2>全部文章</h2>
+        <span class="count">2</span>
+        <span class="rule"></span>
+      </div>
+
+      <div class="cards">
+        <a class="card" href="semiconductor_design_intro.html">
+          <h3>半導體設計概論 · 晶片的前段與後段</h3>
+          <p>一顆晶片從規格到投片的 13 個步驟：前段把規格寫成 RTL 並合成網表，後段把網表做成晶圓廠能製造的佈局。附流程圖、前後段對照（製程綁定、改錯成本），以及自研晶片三種模式各把哪一段外包。</p>
+          <ul class="toc">
+            <li><span class="n">00</span>縮寫</li>
+            <li><span class="n">01</span>全流程：13 個步驟，兩份交付物</li>
+            <li><span class="n">02</span>前段：從規格到網表</li>
+            <li><span class="n">03</span>後段：從網表到投片</li>
+            <li><span class="n">04</span>前後段對照</li>
+            <li><span class="n">05</span>誰做哪一段</li>
+            <li><span class="n">06</span>資料說明</li>
+          </ul>
+          <div class="tags">
+            <span>晶片設計</span><span>前段 / 後段</span><span>RTL</span><span>投片</span><span>設計服務</span>
+          </div>
+          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
+        </a>
+        <a class="card" href="ai_custom_chip_models.html">
+          <h3>自研 AI 晶片的三種模式 · 誰自己做、誰找博通</h3>
+          <p>Google、Amazon、Microsoft、Meta、OpenAI、SpaceX 的自研 AI 晶片各走哪一種模式、協助者是誰（博通、邁威爾、聯發科、世芯、創意），並以 Apple M 系列當全自研對照。附 AI 加速器五層光譜（通用 GPU 到固定功能 ASIC）、自主程度軸、可篩選的各家速查與 2026-12-22 收盤報價快照。</p>
+          <ul class="toc">
+            <li><span class="n">00</span>縮寫</li>
+            <li><span class="n">01</span>三種模式：差在後段誰做</li>
+            <li><span class="n">02</span>五層光譜：從通用到寫死</li>
+            <li><span class="n">03</span>各家速查：晶片、協助者、確定程度</li>
+            <li><span class="n">04</span>自主程度：越往右，協助者拿得越多</li>
+            <li><span class="n">05</span>投資上的含義</li>
+            <li><span class="n">06</span>報價快照：2026-12-22 收盤</li>
+            <li><span class="n">07</span>資料說明</li>
+          </ul>
+          <div class="tags">
+            <span>自研晶片</span><span>ASIC</span><span>TPU</span><span>博通</span><span>設計服務</span>
+          </div>
+          <div class="card-meta"><span>速查</span><span class="go">開啟 →</span></div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <span>© <span id="y"></span> ongtsinging24</span>
+    <span><a href="../">回首頁</a></span>
+  </footer>
+
+</div>
+
+<script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>

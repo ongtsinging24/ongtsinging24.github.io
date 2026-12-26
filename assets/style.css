@@ -23,6 +23,8 @@
   --steel: #3D5A80;   /* IT */
   --herb: #4E7A3A;    /* 保健 */
   --plum: #7B3F6E;    /* 工具 */
+  --wafer: #80741C;   /* 半導體設計 */
+  --fab: #6E5A4B;     /* 半導體供應鏈 */
   --reel: #A0612A;    /* 電影 */
 
   --body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
@@ -256,6 +258,8 @@ a.card p {
 .g-it { --accent: var(--steel); }
 .g-health { --accent: var(--herb); }
 .g-utility { --accent: var(--plum); }
+.g-semi { --accent: var(--wafer); }
+.g-supply { --accent: var(--fab); }
 .g-movies { --accent: var(--reel); }
 
 /* 行內代碼（命令列分類的卡片/目錄會用到） */
