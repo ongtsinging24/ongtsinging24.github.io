@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>邏輯合成｜RTL 轉邏輯閘</title>
+<meta name="description" content="晶片前段第 4 步：工具怎麼把 RTL 變成邏輯閘。用 SkyWater 130 奈米開源元件庫實際合成同一個內積電路 192 次，看面積與速度如何交換、時序報告怎麼讀、製程角與接線為何讓時脈砍半、切管線何時反而更省面積，並證明網表與 RTL 等價。附可操作的取捨曲線。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6; --c1:#1C76B0; --c2:#B7791F;
+    --night:#6B5B95;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei";
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+      --night:#9C8CCB;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+    --night:#9C8CCB;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+  .verdict div{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--sheet);padding:14px 16px}
+  .verdict b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  .verdict span{font-size:15px;color:var(--muted)}
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.t{font-family:var(--mono);font-size:14px;white-space:nowrap}
+  td.num{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+  th.num{text-align:right}
+  td.up{color:var(--bull);font-weight:500}
+  td.dn{color:var(--bear);font-weight:500}
+  .mut{color:var(--muted)}
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  ul.pts,ol.pts{max-width:44em;padding-left:1.3em}
+  ul.pts li,ol.pts li{margin:6px 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;width:100%;height:auto}
+  .fig svg.wide{min-width:720px}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--sans);font-size:12px}
+  .fig svg text.hd{font-size:15px;font-weight:700}
+  .fig svg text.sub{fill:var(--muted);font-size:11px}
+  .fig svg text.mono{font-family:var(--mono);font-size:11px}
+  .fig svg text.ok{fill:var(--bull);font-weight:700}
+  .fig svg text.no{fill:var(--bear);font-weight:700}
+  .fig svg text.half{fill:var(--warn);font-weight:700}
+  .fig svg .box{fill:var(--sheet);stroke:var(--rule);stroke-width:1.2}
+  .fig svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+  .fig svg .arrh{fill:var(--muted)}
+  .fig svg .fe{fill:var(--accent)}
+  .fig svg .be{fill:var(--warn)}
+  .fig svg .back{stroke:var(--bear);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+  .fig svg .backh{fill:var(--bear)}
+  .fig svg text.bk{fill:var(--bear)}
+
+  ul.src{max-width:none;padding-left:1.3em;font-size:15px}
+  ul.src li{margin:4px 0;overflow-wrap:anywhere}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .verdict{grid-template-columns:1fr}
+    body{font-size:16px}
+  }
+
+  .verdict div:nth-child(2){border-top-color:var(--warn)}
+  .verdict div:nth-child(3){border-top-color:var(--night)}
+  section > p.formula{font-family:var(--mono);background:var(--soft);padding:10px 16px;border-left:4px solid var(--accent)}
+  section > p.cap{font-size:13px;color:var(--muted);max-width:none}
+  .fig svg .chip{fill:none;stroke:var(--muted);stroke-width:1.5}
+  .fig svg .off{fill:var(--sheet);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+  .fig svg .c1{fill:var(--c1)} .fig svg .c2{fill:var(--c2)} .fig svg .cn{fill:var(--muted)}
+  .plot{position:relative}
+  nav.toc ol{max-width:1280px;justify-content:center}
+  .fig svg text.tick{fill:var(--muted);font-size:12px} .fig svg text.lbl{font-size:13px}
+  .fig svg .grid,.fig svg .base{stroke:var(--rule);stroke-width:1}
+  .fig svg .roof{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .fig svg .ref{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+  .fig svg .pt{stroke:var(--paper);stroke-width:2}
+  .fig svg .p1,.fig svg .b1{fill:var(--c1)} .fig svg .p2{fill:var(--c2)}
+  .fig svg .hit{fill:transparent}
+  .tip{position:absolute;pointer-events:none;background:var(--sheet);border:1px solid var(--rule);padding:6px 10px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:2}
+  .ctl{display:grid;grid-template-columns:120px 1fr 190px;gap:14px;align-items:center;font-size:15px;margin:6px 0}
+  .ctl input{width:100%;accent-color:var(--accent)} .ctl output{font-family:var(--mono);font-size:14px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .presets button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .presets button[aria-pressed="true"]{background:var(--accent);color:var(--sheet);border-color:var(--accent)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:3px}
+  .legend .k1{background:var(--c1);border-radius:50%} .legend .k2{background:var(--c2);border-radius:50%}
+  .legend .kl{height:0;width:20px;border-top:2px solid var(--accent);vertical-align:4px;border-radius:0} .legend .kd{height:0;width:20px;border-top:2px dashed var(--muted);vertical-align:4px;border-radius:0}
+  .seg5{display:flex;gap:2px;height:28px} .seg5 div{border-radius:4px;color:#fff;font-size:13px;line-height:28px;padding-left:8px}
+  .seg5 div.s4{padding:0}
+  .s1{background:var(--c1)} .s2{background:var(--c2)} .s3{background:#6B5B95} .s4{background:#B23A3A} .s5{background:#6B7883}
+  .tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .tiles4 div{background:var(--sheet);border:1px solid var(--rule);padding:10px 14px} .tiles4 span{display:block;font-size:13px;color:var(--muted)} .tiles4 b{font-size:24px;line-height:1.3}
+  .tag{display:inline-block;font-size:13px;border:1px solid;padding:0 7px;margin-right:4px} .tag.ok{color:var(--bull)} .tag.bad{color:var(--bear)} .tag.mid{color:var(--warn)}
+  pre.sv{font-family:var(--mono);font-size:14px;line-height:1.6;background:var(--paper);border:1px solid var(--rule);padding:14px 16px;margin:14px 0;overflow-x:auto;tab-size:2}
+  pre.sv .k{color:var(--accent);font-weight:500} pre.sv .c{color:var(--muted)} pre.sv .n{color:var(--night)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} .two pre.sv{margin:0;font-size:13px}
+  .ph{margin:0 0 6px;font-weight:700;font-size:15px} .ph.bad{color:var(--bear)} .ph.ok{color:var(--bull)}
+  .pair > p{max-width:44em} .pair[hidden]{display:none} .pair h3{margin-top:14px}
+  td.bar{width:24%;min-width:120px;vertical-align:middle} td.bar i{display:block;height:14px;background:var(--c1);border-radius:0 4px 4px 0}
+  table.wave{font-size:14px} table.wave th{white-space:nowrap;font-weight:500} table.wave thead th,table.wave td{text-align:center} table.wave thead th:first-child{text-align:left}
+  table.wave td,table.wave th{vertical-align:middle} table.wave td{font-family:var(--mono);padding:5px 4px;border:1px solid var(--rule);color:var(--muted)} table.wave td.on{background:var(--soft);color:var(--ink);font-weight:500}
+  table.wave td.go{background:var(--bull);color:var(--sheet)} table.wave td.lost{background:var(--bear);color:var(--sheet)}
+  table.wave button{font:inherit;color:inherit;width:100%;min-width:34px;border:1px solid var(--accent);background:transparent;cursor:pointer;padding:2px 0} table.wave button:disabled{border-style:dashed;border-color:var(--muted);cursor:not-allowed}
+  .fig svg .dot{fill:var(--muted);opacity:.45} .fig svg .f1{fill:none;stroke:var(--c1);stroke-width:2} .fig svg .f2{fill:none;stroke:var(--c2);stroke-width:2}
+  .fig svg .tgt{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4} .fig svg .ring{fill:none;stroke:var(--ink);stroke-width:2}
+  .legend .kc{border-radius:0;height:0;width:20px;vertical-align:4px;border-top:2px solid var(--c1)} .legend .kc.b{border-color:var(--c2)} .legend .kg{background:var(--muted);opacity:.5;border-radius:50%}
+  .tiles4 small{font-size:13px;color:var(--muted);font-weight:400;display:block;line-height:1.5}
+  .tiles2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0} .tiles2 div{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--c1);padding:10px 14px} .tiles2 div+div{border-left-color:var(--c2)} .tiles2 span{display:block;font-size:13px;color:var(--muted)} .tiles2 b{font-size:22px}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#what">在做什麼</a></li>
+    <li><a href="#lib">元件庫</a></li>
+    <li><a href="#steps">三道工序</a></li>
+    <li><a href="#sdc">限制條件</a></li>
+    <li><a href="#curve">取捨曲線</a></li>
+    <li><a href="#path">時序報告</a></li>
+    <li><a href="#corner">製程角</a></li>
+    <li><a href="#fix">不夠快</a></li>
+    <li><a href="#power">省電</a></li>
+    <li><a href="#equiv">有沒有轉錯</a></li>
+    <li><a href="#done">交件檢查</a></li>
+    <li><a href="#src">資料說明</a></li>
+  </ol>
+</nav>
+<div class="wrap">
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">半導體設計</a> / 邏輯合成</div>
+  <header>
+    <p class="eyebrow">Semiconductor · Front End 04</p>
+    <h1>邏輯合成：RTL 轉邏輯閘</h1>
+    <p class="lede">從這一步開始，電路有了真實的面積和延遲。本頁用一套公開的 130 奈米元件庫，把前兩篇的內積電路實際合成出來，看工具在替你做哪些取捨。</p>
+    <div class="verdict">
+      <div><b>RTL 只說功能</b><span>同一份碼可以做成 4.3 或 8.7 奈秒的電路，面積差 32%。要哪一個，由你給的時脈目標決定</span></div>
+      <div><b>先求達標，再求小</b><span>工具的目標是「在時脈內找最小的」。目標訂太緊，每一點速度都要用面積換</span></div>
+      <div><b>報告是樂觀的</b><span>還沒算接線、只看典型製程。換成慢速製程角，同一個電路就慢了一倍</span></div>
+    </div>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>RTL</dt><dd>Register-Transfer Level，暫存器傳輸層級，描述電路行為的程式碼</dd>
+      <dt>網表</dt><dd>netlist，一份「用了哪些元件、誰接到誰」的清單，是合成的產出</dd>
+      <dt>標準元件</dt><dd>standard cell，晶圓廠或元件庫廠商事先做好的小電路，例如 NAND、暫存器</dd>
+      <dt>Liberty</dt><dd>元件庫的檔案格式（.lib），記錄每個元件的面積、延遲、耗電</dd>
+      <dt>SDC</dt><dd>Synopsys Design Constraints，限制條件的通用格式：時脈多快、輸入何時到</dd>
+      <dt>STA</dt><dd>Static Timing Analysis，靜態時序分析：不跑模擬，直接算每條路徑的延遲</dd>
+      <dt>slack</dt><dd>餘裕，允許的時間減掉實際花的時間；負的就是太慢</dd>
+      <dt>製程角</dt><dd>corner，製程、電壓、溫度的一種組合，例如「慢電晶體、低電壓、高溫」</dd>
+      <dt>ICG</dt><dd>Integrated Clock Gating cell，時脈閘控元件，用來關掉一群暫存器的時脈</dd>
+      <dt>MAC</dt><dd>Multiply-Accumulate，乘加運算</dd>
+      <dt>fF</dt><dd>飛法拉，10<sup>−15</sup> 法拉，電容的單位；要推的電容越大，訊號越慢</dd>
+    </dl>
+  </section>
+
+  <section id="what">
+    <h2><span class="sid">S_1</span>這一步在做什麼</h2>
+    <p>輸入是<a href="functional_verification.html">驗證過的 RTL</a>，輸出是網表。前三步的東西換哪家晶圓廠都能用；<strong>從這一步起，設計就綁定某一個製程了。</strong></p>
+    <div class="fig">
+      <svg class="wide" viewBox="0 0 1000 280" role="img" aria-label="合成的三個輸入：RTL、元件庫、限制條件，進入合成工具，輸出網表與報告，不達標時回頭改 RTL">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker><marker id="bh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="backh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="40" y="20" width="210" height="58"/><rect class="c1" x="40" y="20" width="4" height="58"/><text class="hd" x="62" y="46">RTL</text><text class="sub" x="62" y="66">要什麼功能</text>
+        <rect class="box" x="40" y="96" width="210" height="58"/><rect class="c1" x="40" y="96" width="4" height="58"/><text class="hd" x="62" y="122">元件庫（.lib）</text><text class="sub" x="62" y="142">有哪些零件、多快、多大</text>
+        <rect class="box" x="40" y="172" width="210" height="58"/><rect class="c1" x="40" y="172" width="4" height="58"/><text class="hd" x="62" y="198">限制條件（.sdc）</text><text class="sub" x="62" y="218">時脈要多快</text>
+        <rect class="box" x="380" y="80" width="230" height="90"/><rect class="c2" x="380" y="80" width="230" height="4"/><text class="hd" x="495" y="120" text-anchor="middle">合成工具</text><text class="sub" x="495" y="144" text-anchor="middle">翻譯 → 化簡 → 映射</text>
+        <rect class="box" x="740" y="40" width="220" height="70"/><rect class="cn" x="740" y="40" width="4" height="70"/><text class="hd" x="762" y="71">網表</text><text class="sub" x="762" y="93">交給下一步插入測試電路</text>
+        <rect class="box" x="740" y="140" width="220" height="70"/><rect class="cn" x="740" y="140" width="4" height="70"/><text class="hd" x="762" y="171">報告</text><text class="sub" x="762" y="193">時序、面積、功耗、警告</text>
+        <path class="arr" d="M250,49 H315 V110 H379" marker-end="url(#ah)"/><path class="arr" d="M250,125 H379" marker-end="url(#ah)"/><path class="arr" d="M250,201 H315 V140 H379" marker-end="url(#ah)"/>
+        <path class="arr" d="M610,110 H675 V75 H739" marker-end="url(#ah)"/><path class="arr" d="M610,140 H675 V175 H739" marker-end="url(#ah)"/>
+        <path class="back" d="M850,210 V258 H20 V49 H39" marker-end="url(#bh)"/><text class="bk" x="495" y="250" text-anchor="middle">時序不過，而且工具已盡力：回頭改 RTL</text>
+      </svg>
+      <p class="cap">三個輸入缺一不可。功能只寫在 RTL，速度只寫在限制條件；工具不會自己猜你要多快。</p>
+    </div>
+  </section>
+
+  <section id="lib">
+    <h2><span class="sid">S_2</span>元件庫：手上有哪些零件</h2>
+    <p>本頁用 SkyWater 130 奈米的高密度元件庫，共 428 個元件。它是公開的，一般先進製程的元件庫都要簽保密協議才看得到。同一種功能會有好幾種尺寸：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>元件</th><th class="num">面積 µm²</th><th class="num">自己的輸入電容</th><th class="num">推 5 fF</th><th class="num">推 20 fF</th><th class="num">推 100 fF</th></tr></thead>
+      <tbody>
+        <tr><td>NAND2，1 倍</td><td class="num">3.8</td><td class="num">2.3 fF</td><td class="num">70 ps</td><td class="num">163 ps</td><td class="num dn">658 ps</td></tr>
+        <tr><td>NAND2，2 倍</td><td class="num">6.3</td><td class="num">4.4 fF</td><td class="num">57 ps</td><td class="num">110 ps</td><td class="num">390 ps</td></tr>
+        <tr><td>NAND2，4 倍</td><td class="num">11.3</td><td class="num">8.5 fF</td><td class="num">51 ps</td><td class="num">82 ps</td><td class="num">239 ps</td></tr>
+        <tr><td>NAND2，8 倍</td><td class="num">20.0</td><td class="num">16.9 fF</td><td class="num">49 ps</td><td class="num">67 ps</td><td class="num up">157 ps</td></tr>
+        <tr><td>XOR2，1 倍</td><td class="num">8.8</td><td class="num">4.4 fF</td><td class="num">158 ps</td><td class="num">362 ps</td><td class="num">1,438 ps</td></tr>
+        <tr><td>暫存器（可重置），1 倍</td><td class="num">25.0</td><td class="num">1.8 fF</td><td class="num">332 ps</td><td class="num">426 ps</td><td class="num">901 ps</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">輸出由 0 變 1 的延遲，輸入轉換時間 0.05 ns，典型製程角。暫存器那列是時脈到輸出的時間。</p>
+    <ul class="pts">
+      <li><strong>延遲不是固定值。</strong>同一個 NAND，推得越重就越慢。前兩篇數「幾級」只能粗估，這裡才是真的時間。</li>
+      <li><strong>換大顆不是免費的。</strong>8 倍的 NAND 推得動，但自己的輸入電容也大 7 倍，前一級會變慢。工具要整條路徑一起調。</li>
+      <li><strong>暫存器很貴。</strong>一個暫存器約等於 6.7 個 NAND2 的面積。</li>
+    </ul>
+  </section>
+
+  <section id="steps">
+    <h2><span class="sid">S_3</span>三道工序：翻譯、化簡、映射</h2>
+    <p>把 MAC 那個模組單獨拿來合成，在每一關停下來看：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>階段</th><th class="num">元件數</th><th>裡面是什麼</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. 翻譯</strong></td><td class="num">4</td><td>一個乘法器、一個加法器、一個多工器、一組暫存器，和 RTL 一一對應</td></tr>
+        <tr><td><strong>2. 展開成通用閘</strong></td><td class="num">708</td><td>AND 314、XOR 204、OR 118、NOT 8、多工器 32、暫存器 32；還不屬於任何製程</td></tr>
+        <tr><td><strong>3. 映射到元件庫</strong></td><td class="num">592</td><td>改用真實元件，面積 4,512 µm²；很多小閘合併成 AOI、XNOR、多數決等複合元件</td></tr>
+      </tbody>
+    </table></div>
+    <h3>化簡：你寫的不一定都會留下</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>RTL</th><th class="num">元件數</th><th class="num">面積 µm²</th><th>發生什麼事</th></tr></thead>
+      <tbody>
+        <tr><td>32 位元 <code>a + b</code>，全部輸出</td><td class="num">121</td><td class="num">967</td><td>基準</td></tr>
+        <tr><td>同一個加法，只輸出低 8 位</td><td class="num">24</td><td class="num">198</td><td>高 24 位沒人用，整段刪掉</td></tr>
+        <tr><td>8 位元 <code>a * b</code></td><td class="num">274</td><td class="num">1,792</td><td>基準</td></tr>
+        <tr><td><code>a * 10</code></td><td class="num">32</td><td class="num">221</td><td>乘常數變成移位加一次加法，面積只剩 12%</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><p><strong>刪掉東西時，工具只會在紀錄裡提一句。</strong>如果某個輸出忘了接，負責算它的整塊電路會安靜消失，面積報告還會很漂亮。所以合成後要對一次暫存器數量：這個內積電路該有 59 個，實際也是 59 個。</p></div>
+  </section>
+
+  <section id="sdc">
+    <h2><span class="sid">S_4</span>限制條件：告訴工具什麼叫夠快</h2>
+    <p>以下是 5 奈秒目標的典型寫法，每一行都在回答「這條路徑有多少時間可用」：</p>
+    <pre class="sv">create_clock -name clk -period 5.0 [get_ports clk]        <span class="c"># 目標時脈 200 MHz</span>
+set_clock_uncertainty 0.25 [get_clocks clk]               <span class="c"># 預留時脈抖動與歪斜</span>
+set_input_delay  1.5 -clock clk [get_ports {a b in_valid start}]  <span class="c"># 上游已用掉 1.5 ns</span>
+set_output_delay 1.5 -clock clk [get_ports {acc done in_ready}]   <span class="c"># 留給下游 1.5 ns</span>
+set_driving_cell -lib_cell sky130_fd_sc_hd__buf_1 [get_ports {a b}]
+set_load 0.005 [all_outputs]                              <span class="c"># 每個輸出要推 5 fF</span>
+set_false_path -from [get_ports rst_n]                    <span class="c"># 重置另外檢查</span></pre>
+    <div class="tbl"><table>
+      <thead><tr><th>寫錯什麼</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td><strong>忘了設時脈</strong></td><td>沒有目標就沒有違規。報告全部通過，因為什麼都沒檢查</td></tr>
+        <tr><td><strong>目標訂得比需要快很多</strong></td><td>多花面積與功耗，工具跑更久，還可能犧牲真正重要的路徑</td></tr>
+        <tr><td><strong>漏寫輸入輸出延遲</strong></td><td>模組自己過關，接起來才發現兩邊都以為整個週期歸自己用</td></tr>
+        <tr><td><strong>例外路徑設太寬</strong></td><td>真正會用到的路徑被排除，不再檢查，回來的晶片才出錯</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><p><strong>也要確認工具真的聽進去了。</strong>我用 Yosys 的預設流程合成 MAC，時脈目標從 1.5 改到 8 奈秒，產出的面積完全一樣。那套流程不太理會目標，要換掉映射步驟才會拿面積換速度。給了限制條件，不代表它被用到。</p></div>
+  </section>
+
+  <section id="curve">
+    <h2><span class="sid">S_5</span>面積換速度：同一份 RTL 的 128 種做法</h2>
+    <p>我換了四種映射方式、四種加法器結構、兩種乘法器結構、四個時脈目標，同一份 RTL 合成 128 次。每個灰點是一種結果。藍線是「在這個速度下，找得到的最小面積」。拉動目標週期看看：</p>
+    <div class="fig">
+      <div class="ctl"><label for="tg">目標時脈週期</label><input type="range" id="tg" min="3" max="9" step="0.1" value="5"><output id="to"></output></div>
+      <div class="legend"><span><i class="kg"></i>原版的 128 次合成</span><span><i class="kc"></i>原版的最佳線</span><span><i class="kc b"></i>切兩級管線的最佳線（另外 64 次）</span></div>
+      <div class="plot" id="pl"></div>
+      <div class="tiles2"><div><span>原版：達標的最小面積</span><b id="ra"></b><span id="sa"></span></div><div><span>切兩級管線：達標的最小面積</span><b id="rb"></b><span id="sb"></span></div></div>
+      <p class="cap" id="nt" aria-live="polite"></p>
+    </div>
+    <ul class="pts">
+      <li><strong>放寬時很省，逼近極限時很貴。</strong>從 8.7 收到 4.6 奈秒，週期縮短 47%，面積只多 16%。再擠最後 0.3 奈秒，面積又多 14%。</li>
+      <li><strong>大部分嘗試都不划算。</strong>128 次裡只有 12 次在最佳線上，其餘都有「又快又小」的替代品。商用工具做的事，就是自動做這種搜尋。</li>
+      <li><strong>有一道牆。</strong>128 次裡最快就是 4.27 奈秒。工具不能改變「一拍要做完乘法加加法」這件事，只有改 RTL 才行。</li>
+      <li><strong>切管線不一定比較大。</strong>目標 4.3 奈秒時，管線版多了 19 個暫存器，總面積反而少 8%：時間寬鬆，就不必堆更多元件搶時間（824 個對 1,030 個）。目標放寬到 4.7 以上，優勢就消失。</li>
+    </ul>
+  </section>
+
+  <section id="path">
+    <h2><span class="sid">S_6</span>時序報告：最慢的那條路</h2>
+    <p>工具不用跑測試資料，直接把每一條「暫存器到暫存器」的路加總，找出最慢的。下面是 S_5 最快那一版的最慢路徑：</p>
+    <p class="formula">餘裕 ＝ 時脈週期 −（資料到達時間 ＋ 建立時間）</p>
+    <div class="tbl"><table>
+      <thead><tr><th>這段路</th><th class="num">花費 ns</th><th></th><th class="num">累計 ns</th></tr></thead>
+      <tbody>
+        <tr><td>起點暫存器：時脈來了，輸出緩衝的資料 b[1]</td><td class="num">0.371</td><td class="bar"><i style="width:9.7%"></i></td><td class="num">0.371</td></tr>
+        <tr><td>49 個邏輯閘：乘法、選擇、加法進位</td><td class="num">3.825</td><td class="bar"><i style="width:100%"></i></td><td class="num">4.196</td></tr>
+        <tr><td>終點暫存器的建立時間</td><td class="num">0.075</td><td class="bar"><i style="width:2%"></i></td><td class="num">4.271</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>目標週期</th><th class="num">餘裕</th><th>判讀</th></tr></thead>
+      <tbody>
+        <tr><td>5.0 ns（200 MHz）</td><td class="num up">＋0.729</td><td>過關，但後段還要吃掉接線的時間</td></tr>
+        <tr><td>4.0 ns（250 MHz）</td><td class="num dn">−0.271</td><td>不過；差 7%，靠調整元件已經補不回來</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>先看路徑經過什麼，再決定怎麼修。</strong>這條路上 49 個閘裡有 45 個是 NAND，每個 NAND 只花 0.04 到 0.12 奈秒，沒有特別慢的。問題是太長，不是某一個太弱。</li>
+      <li><strong>如果有一個閘特別慢，</strong>通常是它要推太多東西，該複製一份或插入緩衝。</li>
+      <li><strong>一條一條修沒有盡頭。</strong>最慢的修好，第二慢的就浮上來。要看有多少條路擠在同一個水準。</li>
+    </ul>
+  </section>
+
+  <section id="corner">
+    <h2><span class="sid">S_7</span>製程角與接線：為什麼報告太樂觀</h2>
+    <p>晶片有快有慢，用的時候也有冷有熱。同一份網表，換三種條件重算一次：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>條件</th><th class="num">最短週期</th><th></th><th class="num">最高時脈</th><th>用來檢查</th></tr></thead>
+      <tbody>
+        <tr><td><strong>快</strong>：快電晶體、1.95 V、−40°C</td><td class="num">2.73 ns</td><td class="bar"><i style="width:31.1%"></i></td><td class="num">366 MHz</td><td>資料會不會跑太快，衝過頭（hold）</td></tr>
+        <tr><td><strong>典型</strong>：1.80 V、25°C</td><td class="num">4.27 ns</td><td class="bar"><i style="width:48.7%"></i></td><td class="num">234 MHz</td><td>估計一般情況</td></tr>
+        <tr><td><strong>慢</strong>：慢電晶體、1.60 V、100°C</td><td class="num">8.78 ns</td><td class="bar"><i style="width:100%"></i></td><td class="num">114 MHz</td><td>來不來得及算完（setup）</td></tr>
+      </tbody>
+    </table></div>
+    <p>賣出去的每一顆都要能動，所以時脈要用慢角來訂。拿典型角的 234 MHz 當規格，會有一批晶片跑不到。</p>
+    <h3>接線還沒算進來</h3>
+    <p>上面都假設元件之間的線沒有電容。真實的線有，而且現在還不知道有多長，因為還沒擺放。只要假設每個接點多一點電容：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>每個接點的接線電容</th><th class="num">最短週期（典型角）</th><th class="num">比沒接線慢</th></tr></thead>
+      <tbody>
+        <tr><td>0（合成時的理想狀況）</td><td class="num">4.27 ns</td><td class="num">-</td></tr>
+        <tr><td>2 fF，和一個小 NAND 的輸入差不多</td><td class="num">6.01 ns</td><td class="num dn">＋41%</td></tr>
+        <tr><td>5 fF</td><td class="num">8.76 ns</td><td class="num dn">＋105%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">網表固定不變，只加電容重算。實務上工具會把接線估計放進最佳化，換用較大的元件，慢的幅度會小一些。</p>
+    <p>所以合成時就要留餘裕，或讓工具先粗略擺放元件、估計線長再合成。先進製程幾乎都用後一種，稱為 physical synthesis。</p>
+  </section>
+
+  <section id="fix">
+    <h2><span class="sid">S_8</span>不夠快怎麼辦：由便宜到貴</h2>
+    <ol class="pts">
+      <li><strong>先確認限制條件是對的。</strong>這條路徑真的需要在一拍內走完嗎？</li>
+      <li><strong>讓工具更用力。</strong>換大顆元件、插緩衝、換運算結構。不用改 RTL，但有極限。</li>
+      <li><strong>改 RTL 的寫法。</strong>把晚到的訊號往後移、把選擇和運算換順序。</li>
+      <li><strong>切管線。</strong>延遲多一拍，相關的控制都要改，驗證也要重跑。</li>
+      <li><strong>改規格。</strong>降時脈、減少每拍的工作量。最貴，但有時候是對的。</li>
+    </ol>
+    <h3>第 2 招能做多少：同一行 a + b</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>32 位元加法器</th><th class="num">延遲</th><th></th><th class="num">面積 µm²</th><th>做法</th></tr></thead>
+      <tbody>
+        <tr><td>預設流程</td><td class="num">7.44 ns</td><td class="bar"><i style="width:100%"></i></td><td class="num">967</td><td>省面積，進位幾乎一位接一位傳</td></tr>
+        <tr><td>速度導向的映射</td><td class="num">3.04 ns</td><td class="bar"><i style="width:40.9%"></i></td><td class="num">1,189</td><td>重組進位邏輯</td></tr>
+        <tr><td>Han-Carlson 結構</td><td class="num">2.51 ns</td><td class="bar"><i style="width:33.7%"></i></td><td class="num">1,192</td><td>進位用樹狀平行計算</td></tr>
+        <tr><td>Kogge-Stone 結構</td><td class="num">2.40 ns</td><td class="bar"><i style="width:32.3%"></i></td><td class="num">1,474</td><td>更平行，最快也最大</td></tr>
+      </tbody>
+    </table></div>
+    <p>RTL 一個字都沒改，延遲差三倍。所以前一篇說「不要手動把加法器展開」：寫 <code>a + b</code>，工具才有空間選結構。</p>
+    <h3>第 4 招能做多少：切兩級管線</h3>
+    <p>整個電路最快從 4.27 降到 3.37 奈秒，週期縮短 21%。前一篇數邏輯深度時，乘加單元少了 38%，換成真實延遲就沒那麼多：切開後乘法器自己成了瓶頸，而且每多一級，都要再付一次暫存器輸出和建立時間，約 0.45 奈秒。</p>
+  </section>
+
+  <section id="power">
+    <h2><span class="sid">S_9</span>省電：把沒事做的時脈關掉</h2>
+    <p>時脈每拍都在跳，就算資料沒變，暫存器的時脈腳仍然在充放電。RTL 裡寫了 <code>if (en)</code>，工具就能把「不更新」改成「不給時脈」：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>內積電路，相同流程</th><th class="num">沒有閘控</th><th class="num">有閘控</th></tr></thead>
+      <tbody>
+        <tr><td>時脈直接推動的接腳</td><td class="num">59 個</td><td class="num up">6 個</td></tr>
+        <tr><td>時脈線要推的接腳電容</td><td class="num">105 fF</td><td class="num up">18 fF</td></tr>
+        <tr><td>面積</td><td class="num">5,640 µm²</td><td class="num up">5,344 µm²</td></tr>
+        <tr><td>時脈閘控元件（ICG）</td><td class="num">0</td><td class="num">3 個</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>面積也變小了 5%。</strong>原本每個位元要一個多工器來「保持舊值」，現在整組共用一個 ICG。</li>
+      <li><strong>省多少電要看多常停。</strong>閒置時 59 個接腳只剩 6 個在動；如果每拍都有資料，幾乎省不到。</li>
+      <li><strong>不要自己用 AND 閘擋時脈。</strong>控制訊號的毛刺會變成假的時脈。ICG 內部有鎖存器，就是為了擋毛刺。</li>
+      <li><strong>這招靠 RTL 的寫法。</strong>沒寫 <code>en</code>，工具就看不出什麼時候可以停。</li>
+    </ul>
+  </section>
+
+  <section id="equiv">
+    <h2><span class="sid">S_10</span>有沒有轉錯：等價檢查</h2>
+    <p>上一步驗證的是 RTL，現在手上是網表。上千個閘由工具重組過，怎麼知道功能沒變？標準做法是等價檢查：用數學證明兩份電路在任何輸入下行為相同，不用再跑一次所有測試。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>檢查對象</th><th>等價檢查</th><th>用上一篇的測試平台跑網表</th></tr></thead>
+      <tbody>
+        <tr><td><strong>S_5 最快的網表</strong>，1,030 個元件</td><td><span class="tag ok">證明等價</span>95 個比對點全部成立，67 秒</td><td><span class="tag ok">通過</span>最高一級測試，12 個種子零錯誤</td></tr>
+        <tr><td><strong>故意把一個 NAND 換成 NOR</strong>，三個不同位置</td><td><span class="tag bad">不等價</span>三個都找到反例，每個不到一分鐘</td><td><span class="tag bad">不過</span>三個都在第一輪就算錯</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>等價檢查不管對錯，只管相同。</strong>RTL 本來就有的 bug，網表會忠實保留，檢查照樣通過。它不能取代功能驗證。</li>
+      <li><strong>每次動網表都要再做一次。</strong>插入測試電路、後段調整、投片前的小修改，都可能動到功能。</li>
+      <li><strong>網表模擬仍有用。</strong>它能發現重置沒做好、限制條件寫錯這類問題，只是慢，所以只跑少量。</li>
+    </ul>
+  </section>
+
+  <section id="done">
+    <h2><span class="sid">S_11</span>交件前檢查，與常見錯誤</h2>
+    <ol class="pts">
+      <li><strong>每個暫存器都有時脈限制嗎？</strong>沒被限制的路徑要是零，或逐條說明。</li>
+      <li><strong>慢角的時序過了嗎？</strong>還留了多少餘裕給接線？</li>
+      <li><strong>暫存器數量和預期一致嗎？</strong>鎖存器是零嗎？</li>
+      <li><strong>被刪掉的東西看過了嗎？</strong>每一條「移除未使用」的訊息都該說得出原因。</li>
+      <li><strong>面積和功耗在預算內嗎？</strong>超出的是哪個模組？</li>
+      <li><strong>等價檢查全部成立嗎？</strong>沒有被跳過的比對點？</li>
+      <li><strong>例外路徑有人審過嗎？</strong>每一條 false path 都要有理由。</li>
+    </ol>
+    <h3>常見錯誤</h3>
+    <ul class="pts">
+      <li><strong>只看「沒有違規」。</strong>沒設限制也不會違規。先看檢查了幾條，再看過了幾條。</li>
+      <li><strong>拿合成的面積當晶片面積。</strong>還要加上擺放空隙、時脈樹、測試電路和記憶體。</li>
+      <li><strong>所有模組都要求最快。</strong>面積和漏電都會上去，真正卡關的通常只有幾條路。</li>
+      <li><strong>拖到 RTL 寫完才第一次合成。</strong>應該一邊寫一邊試，太長的路徑早點改架構。</li>
+    </ul>
+    <p>下一步是插入 DFT（測試用電路），讓晶片製造出來後能逐顆檢查有沒有壞。完整的 13 個步驟見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉，上一步見〈<a href="functional_verification.html">功能驗證</a>〉。</p>
+  </section>
+
+  <section id="src">
+    <h2><span class="sid">S_12</span>資料說明</h2>
+    <ul class="pts">
+      <li>整理時點 2026-12-27。電路是〈RTL 編寫〉的教學模組：握手緩衝、控制器、MAC 接成的內積電路；管線版把 MAC 切成兩級，<code>done</code> 也晚一拍，用上一篇的測試平台確認過功能。</li>
+      <li><strong>合成</strong>用 Yosys 0.72 與內建的 ABC，元件庫是 sky130_fd_sc_hd。三個條件對應檔案 ff_n40C_1v95、tt_025C_1v80、ss_100C_1v60。</li>
+      <li><strong>時序是我自己寫的小程式算的，不是商用簽核工具。</strong>它讀元件庫的延遲表，逐級計算延遲與轉換時間。用三個加法器和 ABC 的結果對照，我的數字低 2 到 4%。它不算接線電阻、時脈歪斜，也不檢查 hold。</li>
+      <li><strong>不要拿這些數字評價 130 奈米製程或工具。</strong>商用工具通常能找到更好的結果。請看相對關係。</li>
+      <li>S_3 與 S_8 的加法器、常數乘法是單獨合成的小電路，延遲從輸入算到輸出，不含暫存器。</li>
+      <li>S_4 的 SDC 是示範寫法，本頁的流程沒有讀入這個檔案。S_9 沒有估算實際功耗，也沒有比較閘控前後的速度。</li>
+      <li>S_4 的錯誤表、S_8 的順序與 S_11 的清單是業界通用做法的整理，沒有逐項附來源。</li>
+    </ul>
+    <h3>來源與延伸閱讀</h3>
+    <ul class="src">
+      <li><a href="https://github.com/efabless/skywater-pdk-libs-sky130_fd_sc_hd">SkyWater sky130_fd_sc_hd 元件庫（含各製程角的時序檔）</a>、<a href="https://skywater-pdk.readthedocs.io/en/main/contents/libraries/foundry-provided.html">SkyWater PDK 文件：元件庫說明</a></li>
+      <li><a href="https://librelane.readthedocs.io/en/latest/usage/timing_corners.html">LibreLane：Timing Corners（製程角的命名與意義）</a></li>
+      <li><a href="https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts">OpenROAD-flow-scripts（開源的合成到佈局流程；本頁的映射設定參考其做法）</a></li>
+      <li><a href="https://www.uni-potsdam.de/fileadmin/projects/dtm/Materialien/2017-WS/Slides/L4_Logic_Synthesis.pdf">波茨坦大學課程投影片：L4 Logic Synthesis</a></li>
+      <li><a href="https://people.eecs.berkeley.edu/~alanmi/abc/">ABC：柏克萊的邏輯合成與驗證系統</a>、<a href="https://yosyshq.readthedocs.io/projects/yosys/en/latest/">Yosys 文件</a>（皆免費，可自己重做）</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© <span id="y"></span> ongtsinging24</span>
+    <span><a href="./">回半導體設計分類</a> · <a href="../">回首頁</a></span>
+  </footer>
+</div>
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+const $ = id => document.getElementById(id);
+/* 實測：A＝原版 128 次 [週期 ns, 面積 µm²]；FA、FB＝原版與管線版的最佳線 [週期, 面積, 元件數, 暫存器數] */
+const D={"A":[[9.774,4698],[8.992,4797],[8.992,4797],[8.992,4797],[9.007,5234],[7.906,5358],[7.906,5358],[7.906,5358],[8.15,4702],[6.96,4805],[6.96,4805],[6.96,4805],[9.732,5235],[8.749,5341],[8.749,5341],[8.749,5341],[9.715,4727],[8.312,4866],[8.312,4866],[8.312,4866],[7.592,5325],[6.68,5509],[6.68,5509],[6.883,5374],[8.724,4698],[7.461,4837],[7.461,4837],[7.461,4837],[9.823,5249],[9.47,5331],[9.47,5331],[9.47,5331],[7.476,4935],[6.545,5351],[6.545,5351],[6.923,4997],[7.535,5453],[6.815,5654],[6.815,5654],[6.815,5654],[7.084,4970],[6.18,5218],[6.18,5218],[6.782,4984],[8.421,5388],[7.262,5640],[7.262,5640],[7.262,5640],[8.225,5006],[7.195,5359],[7.195,5359],[7.195,5359],[6.891,5534],[6.094,5664],[6.094,5664],[6.626,5543],[7.682,4950],[6.879,5303],[6.879,5303],[6.973,5106],[7.586,5384],[6.848,5605],[6.848,5605],[6.848,5605],[5.727,5129],[4.627,5575],[4.859,5311],[5.422,5241],[5.62,5741],[4.605,6155],[4.856,5951],[5.15,5913],[6.087,5086],[4.612,5434],[4.848,5299],[5.257,5271],[5.888,5829],[4.906,6066],[4.927,6056],[5.888,5829],[5.768,5334],[4.847,5759],[4.908,5600],[5.768,5334],[5.535,5772],[4.271,6212],[4.732,5982],[4.973,5976],[5.82,5175],[4.89,5622],[4.954,5505],[5.73,5241],[5.478,5766],[4.71,6146],[4.953,6046],[5.268,5909],[9.278,4815],[8.248,4911],[8.248,4911],[8.248,4911],[8.689,5308],[7.933,5378],[7.933,5378],[7.933,5378],[7.992,4813],[7.161,4926],[7.161,4926],[7.161,4926],[10.367,5314],[9.515,5429],[9.515,5429],[9.515,5429],[10.236,4853],[9.053,4991],[9.053,4991],[9.053,4991],[8.823,5395],[7.68,5613],[7.68,5613],[7.68,5613],[10.03,4820],[8.65,4891],[8.65,4891],[8.65,4891],[9.989,5294],[8.497,5398],[8.497,5398],[8.497,5398]],"FA":[[4.271,6212,1030,59],[4.605,6155,1020,59],[4.612,5434,847,59],[4.848,5299,847,59],[5.257,5271,847,59],[5.422,5241,858,59],[5.727,5129,808,59],[6.087,5086,773,59],[6.782,4984,731,59],[6.96,4805,678,59],[8.15,4702,678,59],[8.724,4698,677,59]],"FB":[[3.37,6456,974,78],[3.428,5831,824,78],[3.517,5767,824,78],[4.071,5712,824,78],[4.263,5690,824,78],[4.878,5629,788,78],[5.043,5489,733,78],[5.497,5414,709,78],[5.722,5396,733,78],[6.297,5320,709,78],[7.479,5269,698,78]]};
+const X0=70,X1=885,Y0=20,Y1=330,XA=3,XB=10.5,YA=4400,YB=6600;
+const px=x=>X0+(Math.min(x,XB)-XA)/(XB-XA)*(X1-X0), py=y=>Y1-(y-YA)/(YB-YA)*(Y1-Y0), f=n=>n.toLocaleString('en-US');
+const step=F=>{let s='M'+px(F[0][0])+','+Y0+' V'+py(F[0][1]);for(let i=1;i<F.length;i++)s+=' H'+px(F[i][0])+' V'+py(F[i][1]);return s+' H'+X1;};
+function base(){
+  let s='<svg class="wide" viewBox="0 0 1000 385" role="img" aria-label="面積對時脈週期：週期越短，最小面積越大；兩級管線版的線在左側延伸得更快">';
+  for(let y=4500;y<=6500;y+=500)s+='<line class="grid" x1="'+X0+'" x2="'+X1+'" y1="'+py(y)+'" y2="'+py(y)+'"/><text class="tick" x="'+(X0-8)+'" y="'+(py(y)+4)+'" text-anchor="end">'+f(y)+'</text>';
+  for(let x=3;x<=10;x++)s+='<text class="tick" x="'+px(x)+'" y="'+(Y1+20)+'" text-anchor="middle">'+x+'</text>';
+  s+='<line class="base" x1="'+X0+'" x2="'+X1+'" y1="'+Y1+'" y2="'+Y1+'"/><text class="lbl" x="'+(X0+X1)/2+'" y="'+(Y1+46)+'" text-anchor="middle">最短時脈週期（ns），越左越快</text><text class="lbl" x="'+X0+'" y="12">面積（µm²）</text>';
+  s+=D.A.filter(p=>p[0]<=XB&&p[1]<=YB).map(p=>'<circle class="dot" cx="'+px(p[0])+'" cy="'+py(p[1])+'" r="4"/>').join('');
+  s+='<path class="f1" d="'+step(D.FA)+'"/><path class="f2" d="'+step(D.FB)+'"/><text class="lbl" x="'+(X1+10)+'" y="'+(py(4698)+5)+'">原版</text><text class="lbl" x="'+(X1+10)+'" y="'+(py(5269)+5)+'">切兩級管線</text>';
+  [['FA','c1','原版'],['FB','c2','管線版']].forEach(a=>D[a[0]].forEach(p=>{s+='<circle class="pt '+a[1]+'" cx="'+px(p[0])+'" cy="'+py(p[1])+'" r="5"/><circle class="hit" cx="'+px(p[0])+'" cy="'+py(p[1])+'" r="12" data-t="'+a[2]+'：'+p[0].toFixed(2)+' ns，'+f(p[1])+' µm²<br>'+f(p[2])+' 個元件，其中暫存器 '+p[3]+' 個"/>';}));
+  return s+'<g id="mv"></g></svg><div class="tip" id="tip" hidden></div>';
+}
+$('pl').innerHTML=base();
+const best=(F,t)=>F.filter(p=>p[0]<=t+1e-9).sort((a,b)=>a[1]-b[1])[0];
+function draw(){
+  const t=+$('tg').value,a=best(D.FA,t),b=best(D.FB,t);
+  $('to').textContent=t.toFixed(1)+' ns = '+Math.round(1000/t)+' MHz';
+  $('mv').innerHTML='<line class="tgt" x1="'+px(t)+'" x2="'+px(t)+'" y1="'+Y0+'" y2="'+Y1+'"/>'+[a,b].filter(Boolean).map(p=>'<circle class="ring" cx="'+px(p[0])+'" cy="'+py(p[1])+'" r="9"/>').join('');
+  const put=(r,s,p)=>{$(r).textContent=p?f(p[1])+' µm²':'做不到';$(s).textContent=p?'實際 '+p[0].toFixed(2)+' ns，餘裕 '+(t-p[0]).toFixed(2)+' ns，'+f(p[2])+' 個元件':'最快只能到 '+(r==='ra'?D.FA:D.FB)[0][0].toFixed(2)+' ns';};
+  put('ra','sa',a);put('rb','sb',b);
+  const w=a&&b?Math.round((b[1]/a[1]-1)*100):0;
+  $('nt').textContent=!a&&!b?'兩種都做不到。要更快，得把乘法器從中間再切開。':!a?'原版做不到，工具再努力也沒用；這時候一定要改 RTL。':w<0?'兩種都能達標，管線版還小 '+(-w)+'%。原版為了趕時間，堆了更多元件。':w===0?'兩種面積差不多，管線版的結果會晚一拍。':'兩種都能達標，原版小 '+Math.round((1-a[1]/b[1])*100)+'%。時間夠用，多出來的暫存器就只是成本。';
+}
+$('tg').oninput=draw;
+$('pl').addEventListener('pointermove',e=>{const h=e.target.closest('.hit'),T=$('tip');if(!h){T.hidden=true;return;}T.innerHTML=h.dataset.t;T.hidden=false;const r=$('pl').getBoundingClientRect();T.style.left=Math.min(e.clientX-r.left+12,r.width-T.offsetWidth-4)+'px';T.style.top=(e.clientY-r.top-50)+'px';});
+$('pl').addEventListener('pointerleave',()=>$('tip').hidden=true);
+draw();
+</script>
+</body>
+</html>
