@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合成後檢查｜時序與邏輯等價</title>
+<meta name="description" content="晶片前段第 6 步：網表交給後段之前，時序趕不趕得上、功能有沒有被工具改掉。實測加了測試電路後時序從過關變違規、換一顆元件救回；把網表改壞 999 次，看等價檢查、模擬、時序報告各抓到幾個。附可操作的 setup／hold 時間軸與等價檢查練習。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6; --c1:#1C76B0; --c2:#B7791F;
+    --night:#6B5B95;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei";
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+      --night:#9C8CCB;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+    --night:#9C8CCB;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+  .verdict div{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--sheet);padding:14px 16px}
+  .verdict b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  .verdict span{font-size:15px;color:var(--muted)}
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.t{font-family:var(--mono);font-size:14px;white-space:nowrap}
+  td.num{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+  th.num{text-align:right}
+  td.up{color:var(--bull);font-weight:500}
+  td.dn{color:var(--bear);font-weight:500}
+  .mut{color:var(--muted)}
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  ul.pts,ol.pts{max-width:44em;padding-left:1.3em}
+  ul.pts li,ol.pts li{margin:6px 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;width:100%;height:auto}
+  .fig svg.wide{min-width:720px}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--sans);font-size:12px}
+  .fig svg text.hd{font-size:15px;font-weight:700}
+  .fig svg text.sub{fill:var(--muted);font-size:11px}
+  .fig svg text.mono{font-family:var(--mono);font-size:11px}
+  .fig svg text.ok{fill:var(--bull);font-weight:700}
+  .fig svg text.no{fill:var(--bear);font-weight:700}
+  .fig svg text.half{fill:var(--warn);font-weight:700}
+  .fig svg .box{fill:var(--sheet);stroke:var(--rule);stroke-width:1.2}
+  .fig svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+  .fig svg .arrh{fill:var(--muted)}
+  .fig svg .fe{fill:var(--accent)}
+  .fig svg .be{fill:var(--warn)}
+  .fig svg .back{stroke:var(--bear);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+  .fig svg .backh{fill:var(--bear)}
+  .fig svg text.bk{fill:var(--bear)}
+
+  ul.src{max-width:none;padding-left:1.3em;font-size:15px}
+  ul.src li{margin:4px 0;overflow-wrap:anywhere}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .verdict{grid-template-columns:1fr}
+    body{font-size:16px}
+  }
+
+  .verdict div:nth-child(2){border-top-color:var(--warn)}
+  .verdict div:nth-child(3){border-top-color:var(--night)}
+  section > p.formula{font-family:var(--mono);background:var(--soft);padding:10px 16px;border-left:4px solid var(--accent)}
+  section > p.cap{font-size:13px;color:var(--muted);max-width:none}
+  .fig svg .chip{fill:none;stroke:var(--muted);stroke-width:1.5}
+  .fig svg .off{fill:var(--sheet);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+  .fig svg .c1{fill:var(--c1)} .fig svg .c2{fill:var(--c2)} .fig svg .cn{fill:var(--muted)}
+  .plot{position:relative}
+  nav.toc ol{max-width:1280px;justify-content:center}
+  .fig svg text.tick{fill:var(--muted);font-size:12px} .fig svg text.lbl{font-size:13px}
+  .fig svg .grid,.fig svg .base{stroke:var(--rule);stroke-width:1}
+  .fig svg .roof{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .fig svg .ref{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+  .fig svg .pt{stroke:var(--paper);stroke-width:2}
+  .fig svg .p1,.fig svg .b1{fill:var(--c1)} .fig svg .p2{fill:var(--c2)}
+  .fig svg .hit{fill:transparent}
+  .tip{position:absolute;pointer-events:none;background:var(--sheet);border:1px solid var(--rule);padding:6px 10px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:2}
+  .ctl{display:grid;grid-template-columns:120px 1fr 190px;gap:14px;align-items:center;font-size:15px;margin:6px 0}
+  .ctl input{width:100%;accent-color:var(--accent)} .ctl output{font-family:var(--mono);font-size:14px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .presets button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .presets button[aria-pressed="true"]{background:var(--accent);color:var(--sheet);border-color:var(--accent)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:3px}
+  .legend .k1{background:var(--c1);border-radius:50%} .legend .k2{background:var(--c2);border-radius:50%}
+  .legend .kl{height:0;width:20px;border-top:2px solid var(--accent);vertical-align:4px;border-radius:0} .legend .kd{height:0;width:20px;border-top:2px dashed var(--muted);vertical-align:4px;border-radius:0}
+  .seg5{display:flex;gap:2px;height:28px} .seg5 div{border-radius:4px;color:#fff;font-size:13px;line-height:28px;padding-left:8px}
+  .seg5 div.s4{padding:0}
+  .s1{background:var(--c1)} .s2{background:var(--c2)} .s3{background:#6B5B95} .s4{background:#B23A3A} .s5{background:#6B7883}
+  .tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .tiles4 div{background:var(--sheet);border:1px solid var(--rule);padding:10px 14px} .tiles4 span{display:block;font-size:13px;color:var(--muted)} .tiles4 b{font-size:24px;line-height:1.3}
+  .tag{display:inline-block;font-size:13px;border:1px solid;padding:0 7px;margin-right:4px} .tag.ok{color:var(--bull)} .tag.bad{color:var(--bear)} .tag.mid{color:var(--warn)}
+  pre.sv{font-family:var(--mono);font-size:14px;line-height:1.6;background:var(--paper);border:1px solid var(--rule);padding:14px 16px;margin:14px 0;overflow-x:auto;tab-size:2}
+  pre.sv .k{color:var(--accent);font-weight:500} pre.sv .c{color:var(--muted)} pre.sv .n{color:var(--night)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} .two pre.sv{margin:0;font-size:13px}
+  .ph{margin:0 0 6px;font-weight:700;font-size:15px} .ph.bad{color:var(--bear)} .ph.ok{color:var(--bull)}
+  .pair > p{max-width:44em} .pair[hidden]{display:none} .pair h3{margin-top:14px}
+  td.bar{width:24%;min-width:120px;vertical-align:middle} td.bar i{display:block;height:14px;background:var(--c1);border-radius:0 4px 4px 0}
+  table.wave{font-size:14px} table.wave th{white-space:nowrap;font-weight:500} table.wave thead th,table.wave td{text-align:center} table.wave thead th:first-child{text-align:left}
+  table.wave td,table.wave th{vertical-align:middle} table.wave td{font-family:var(--mono);padding:5px 4px;border:1px solid var(--rule);color:var(--muted)} table.wave td.on{background:var(--soft);color:var(--ink);font-weight:500}
+  table.wave td.go{background:var(--bull);color:var(--sheet)} table.wave td.lost{background:var(--bear);color:var(--sheet)}
+  table.wave button{font:inherit;color:inherit;width:100%;min-width:34px;border:1px solid var(--accent);background:transparent;cursor:pointer;padding:2px 0} table.wave button:disabled{border-style:dashed;border-color:var(--muted);cursor:not-allowed}
+  .fig svg .dot{fill:var(--muted);opacity:.45} .fig svg .f1{fill:none;stroke:var(--c1);stroke-width:2} .fig svg .f2{fill:none;stroke:var(--c2);stroke-width:2}
+  .fig svg .tgt{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4} .fig svg .ring{fill:none;stroke:var(--ink);stroke-width:2}
+  .legend .kc{border-radius:0;height:0;width:20px;vertical-align:4px;border-top:2px solid var(--c1)} .legend .kc.b{border-color:var(--c2)} .legend .kg{background:var(--muted);opacity:.5;border-radius:50%}
+  .tiles4 small{font-size:13px;color:var(--muted);font-weight:400;display:block;line-height:1.5}
+  .tiles2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0} .tiles2 div{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--c1);padding:10px 14px} .tiles2 div+div{border-left-color:var(--c2)} .tiles2 span{display:block;font-size:13px;color:var(--muted)} .tiles2 b{font-size:22px}
+  .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px;margin:0 0 10px} .row .presets{margin:0}
+  .fig svg .hb{fill:var(--c1)} .fig svg .hb.bad{fill:var(--bear)} .fig svg .edge{stroke:var(--ink);stroke-width:2} .fig svg .win{fill:var(--bear);opacity:.16}
+  .fig svg .wire{stroke:var(--ink);stroke-width:1.6;fill:none} .fig svg .gate{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6}
+  .cells{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0} .cells button{font:inherit;font-family:var(--mono);font-size:13px;line-height:1.5;padding:6px 2px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .cells button:hover{border-color:var(--accent)} .cells button.same{border-color:var(--bull);background:var(--soft)} .cells button.diff{background:var(--bear);border-color:var(--bear);color:var(--sheet);font-weight:500}
+  .say{min-height:1.8em;font-size:15px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#what">在做什麼</a></li>
+    <li><a href="#static">不模擬</a></li>
+    <li><a href="#sh">setup／hold</a></li>
+    <li><a href="#scan">加測試</a></li>
+    <li><a href="#hold">hold</a></li>
+    <li><a href="#trap">假過關</a></li>
+    <li><a href="#lec">等價</a></li>
+    <li><a href="#hard">快與慢</a></li>
+    <li><a href="#mut">抓錯</a></li>
+    <li><a href="#setup">陷阱</a></li>
+    <li><a href="#loop">重跑</a></li>
+    <li><a href="#done">交件檢查</a></li>
+    <li><a href="#src">資料說明</a></li>
+  </ol>
+</nav>
+<div class="wrap">
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">半導體設計</a> / 合成後檢查</div>
+  <header>
+    <p class="eyebrow">Semiconductor · Front End 06</p>
+    <h1>合成後檢查：時序與邏輯等價</h1>
+    <p class="lede">前段的最後一關。網表是工具產生的，沒有人逐一看過。交給後段之前要確認兩件事：每個訊號都趕得上時脈，而且功能和原本寫的一模一樣。</p>
+    <div class="verdict">
+      <div><b>兩個檢查，互相看不見</b><span>故意改壞的 999 份網表，944 份的時序報告沒有比較差；反過來，等價檢查完全不管快慢</span></div>
+      <div><b>前一步過了不算數</b><span>只是換上掃描版暫存器，慢晶片的餘裕就從 ＋0.33 掉到 −0.07 奈秒。換一顆元件救回來</span></div>
+      <div><b>先看檢查了多少</b><span>忘了定義時脈，違規也是零。沒查到和沒問題，在報告上長得一樣</span></div>
+    </div>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>STA</dt><dd>Static Timing Analysis，靜態時序分析：不跑模擬，把每條路徑的延遲加起來</dd>
+      <dt>setup</dt><dd>建立時間：時脈來之前，資料要先穩定多久。違反代表資料<strong>太慢</strong></dd>
+      <dt>hold</dt><dd>保持時間：時脈來之後，資料還要維持多久。違反代表資料<strong>太快</strong></dd>
+      <dt>slack</dt><dd>餘裕，正的是過關，負的是違規</dd>
+      <dt>skew</dt><dd>時脈歪斜：同一個時脈到達不同暫存器的時間差</dd>
+      <dt>製程角</dt><dd>corner，製程、電壓、溫度的一種組合；慢角最慢，快角最快</dd>
+      <dt>LEC</dt><dd>Logic Equivalence Checking，邏輯等價檢查：證明兩份電路功能相同</dd>
+      <dt>比對點</dt><dd>compare point，等價檢查逐一比較的位置：每個暫存器的輸入、每支輸出腳</dd>
+      <dt>SAT</dt><dd>Boolean Satisfiability，判斷「有沒有一組輸入能讓這個式子成立」的數學問題與求解器</dd>
+      <dt>ECO</dt><dd>Engineering Change Order，不重跑合成、直接改網表的小修改</dd>
+      <dt>RTL／網表</dt><dd>人寫的電路程式碼／工具產生的邏輯閘連接表</dd>
+    </dl>
+  </section>
+
+  <section id="what">
+    <h2><span class="sid">S_1</span>這一步在做什麼</h2>
+    <p>前五步做完，手上有一份<a href="dft_insertion.html">加了測試電路的網表</a>，六百多個元件都是工具放的，沒有人逐一看過。交給後段之前要回答兩個問題，而且<strong>兩個都不需要測試資料</strong>：</p>
+    <div class="fig">
+      <svg class="wide" viewBox="0 0 1000 250" role="img" aria-label="網表同時進入兩個檢查：時序分析用元件庫與限制條件，等價檢查用原本的 RTL；都通過才交給後段">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="40" y="90" width="190" height="70"/><rect class="cn" x="40" y="90" width="4" height="70"/><text class="hd" x="62" y="121">網表</text><text class="sub" x="62" y="143">564 個邏輯閘、59 個暫存器</text>
+        <rect class="box" x="390" y="20" width="270" height="76"/><rect class="c1" x="390" y="20" width="270" height="4"/><text class="hd" x="410" y="53">時序分析：趕得上時脈嗎？</text><text class="sub" x="410" y="77">對照元件庫的延遲、限制條件</text>
+        <rect class="box" x="390" y="154" width="270" height="76"/><rect class="c2" x="390" y="154" width="270" height="4"/><text class="hd" x="410" y="187">等價檢查：功能變了嗎？</text><text class="sub" x="410" y="211">對照原本的 RTL</text>
+        <rect class="box" x="800" y="90" width="160" height="70"/><rect class="cn" x="800" y="90" width="4" height="70"/><text class="hd" x="822" y="121">交給後段</text><text class="sub" x="822" y="143">兩個都過才行</text>
+        <path class="arr" d="M230,115 H310 V58 H389" marker-end="url(#ah)"/><path class="arr" d="M230,135 H310 V192 H389" marker-end="url(#ah)"/><path class="arr" d="M660,58 H730 V115 H799" marker-end="url(#ah)"/><path class="arr" d="M660,192 H730 V135 H799" marker-end="url(#ah)"/>
+      </svg>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>時序分析（STA）</th><th>等價檢查（LEC）</th></tr></thead>
+      <tbody>
+        <tr><td><strong>看什麼</strong></td><td>每個元件花多少時間</td><td>每個元件算什麼邏輯</td></tr>
+        <tr><td><strong>不看什麼</strong></td><td>算出來的答案對不對</td><td>快或慢</td></tr>
+        <tr><td><strong>答案的性質</strong></td><td>每條路徑都算到，但延遲是估計值</td><td>數學證明，沒有「大概相同」</td></tr>
+        <tr><td><strong>前提錯了會怎樣</strong></td><td>限制條件寫錯，違規不會出現（S_6）</td><td>設定寫錯，錯誤也可能不出現（S_10）</td></tr>
+      </tbody>
+    </table></div>
+    <p>兩者互相看不見對方的錯。後面會實測：把網表故意改壞 999 次，其中 944 次的時序報告沒有比較差。</p>
+  </section>
+
+  <section id="static">
+    <h2><span class="sid">S_2</span>時序為什麼用算的，不用跑的</h2>
+    <p>最直覺的做法是讓網表帶著延遲跑模擬，看結果來不來得及。我真的跑了：慢製程角、隨機資料、283 萬拍，記錄每一拍要多久才全部穩定下來。</p>
+    <div class="fig">
+      <div class="ctl"><label for="hp">時脈訂在</label><input type="range" id="hp" min="14" max="20" step="0.5" value="18"><output id="ho"></output></div>
+      <div class="plot" id="hist"></div>
+      <p class="say" id="hs" aria-live="polite"></p>
+      <p class="cap">縱軸是對數刻度。時間已含終點暫存器的建立時間；紅色是在目前時脈下會出錯的拍數。</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>方法</th><th class="num">最慢要多久</th><th class="num">花多少計算</th></tr></thead>
+      <tbody>
+        <tr><td>隨機模擬 283 萬拍</td><td class="num">19.53 ns</td><td class="num">8 核心，25 秒</td></tr>
+        <tr><td>刻意搜尋最慢的輸入，190 萬次嘗試</td><td class="num">19.57 ns</td><td class="num">8 核心，25 秒</td></tr>
+        <tr><td><strong>STA</strong></td><td class="num"><strong>19.82 ns</strong></td><td class="num">不到 1 秒</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>最慢的情況極少發生。</strong>283 萬拍裡，超過 19.5 奈秒的只有 1 拍。跑一千拍就說「沒問題」，差得很遠。</li>
+      <li><strong>極少發生，不等於不會發生。</strong>時脈訂 18 奈秒，平均約每 1.1 萬拍錯一次。以 55 MHz 運轉，一秒會錯五千次。</li>
+      <li><strong>STA 給的是上限。</strong>它不管這條路會不會真的走到，全部算進去，所以略偏保守：這裡多 0.25 奈秒。寧可多估，不能漏掉。</li>
+    </ul>
+  </section>
+
+  <section id="sh">
+    <h2><span class="sid">S_3</span>兩種出錯：太慢與太快</h2>
+    <p>資料從一個暫存器出發，經過邏輯閘，在下一次時脈被另一個暫存器收下。有兩種出錯方式：</p>
+    <p class="formula">setup 餘裕 ＝ 週期 ＋ skew −（出發 ＋ 最長路徑 ＋ 建立時間）</p>
+    <p class="formula">hold 餘裕 ＝（出發 ＋ 最短路徑）− 保持時間 − skew</p>
+    <p>差別在<strong>第二條沒有「週期」</strong>。拉動看看：</p>
+    <div class="fig">
+      <div class="row"><div class="presets" id="sp"><button type="button" data-v="8,6,1,0">一般路徑</button><button type="button" data-v="8,8,1,0">邏輯太長</button><button type="button" data-v="8,0,0,0.6">掃描鏈＋時脈歪斜</button><button type="button" data-v="16,0,0,0.6">同上，時脈放慢一半</button></div></div>
+      <label class="ctl"><span>時脈週期</span><input type="range" id="p0" min="4" max="16" step="0.5" value="8"><output id="q0"></output></label>
+      <label class="ctl"><span>最長路徑</span><input type="range" id="p1" min="0" max="12" step="0.1" value="6"><output id="q1"></output></label>
+      <label class="ctl"><span>最短路徑</span><input type="range" id="p2" min="0" max="4" step="0.1" value="1"><output id="q2"></output></label>
+      <label class="ctl"><span>終點時脈晚到</span><input type="range" id="p3" min="0" max="1.5" step="0.05" value="0"><output id="q3"></output></label>
+      <div id="wv"></div>
+      <div class="tiles2"><div><span>setup 餘裕（怕太慢）</span><b id="s1"></b></div><div><span>hold 餘裕（怕太快）</span><b id="s2"></b></div></div>
+      <p class="say" id="sm" aria-live="polite"></p>
+      <p class="cap">教學示意：出發 0.4、建立時間 0.3、保持時間 0.05 奈秒，為方便操作而設，不是本頁電路的實測值。</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>setup 違規</th><th>hold 違規</th></tr></thead>
+      <tbody>
+        <tr><td><strong>最壞情況在</strong></td><td>慢製程角</td><td>通常在快製程角</td></tr>
+        <tr><td><strong>怎麼修</strong></td><td>少做一點、換大顆元件、切管線</td><td>在路上加延遲元件</td></tr>
+        <tr><td><strong>晶片做出來才發現</strong></td><td>降時脈還能賣</td><td><strong>降時脈也沒用</strong>，常常只能重做</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="scan">
+    <h2><span class="sid">S_4</span>加了測試電路，時序就不過了</h2>
+    <p>用前幾篇的內積電路，時脈目標 20 奈秒（50 MHz），再預留 0.25 奈秒給時脈抖動。插入掃描鏈之前與之後各算一次：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>製程角</th><th class="num">加測試電路前</th><th class="num">加測試電路後</th><th>判讀</th></tr></thead>
+      <tbody>
+        <tr><td>典型：1.80 V、25°C</td><td class="num up">＋10.47 ns</td><td class="num up">＋10.27 ns</td><td>看起來輕鬆得很</td></tr>
+        <tr><td><strong>慢：1.60 V、100°C</strong></td><td class="num up">＋0.33 ns</td><td class="num dn"><strong>−0.07 ns</strong></td><td>原本過關，現在違規</td></tr>
+        <tr><td>快：1.95 V、−40°C</td><td class="num up">＋14.53 ns</td><td class="num up">＋14.42 ns</td><td></td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">setup 餘裕。功能完全沒變，邏輯閘一個都沒動，只是 59 個暫存器換成掃描版。</p>
+    <p>一共少掉 0.41 奈秒，其中 0.38 來自同一個地方：掃描版暫存器前面多一個選擇開關，慢角的建立時間從 0.30 變成 0.68。</p>
+    <h3>讀那條最慢的路</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>這段路（慢角）</th><th class="num">花費 ns</th><th></th><th class="num">累計 ns</th></tr></thead>
+      <tbody>
+        <tr><td>起點：輸入緩衝的資料位元</td><td class="num">0.93</td><td class="bar"><i style="width:7.7%"></i></td><td class="num">0.93</td></tr>
+        <tr><td>2 個閘：產生部分乘積</td><td class="num">0.91</td><td class="bar"><i style="width:7.6%"></i></td><td class="num">1.84</td></tr>
+        <tr><td><strong>14 個多數決閘：進位一級一級傳</strong></td><td class="num"><strong>12.01</strong></td><td class="bar"><i style="width:100%"></i></td><td class="num">13.84</td></tr>
+        <tr><td>12 個閘：加總與選擇</td><td class="num">5.30</td><td class="bar"><i style="width:44.1%"></i></td><td class="num">19.15</td></tr>
+        <tr><td>終點：累加器第 30 位的建立時間</td><td class="num">0.68</td><td class="bar"><i style="width:5.7%"></i></td><td class="num">19.82</td></tr>
+      </tbody>
+    </table></div>
+    <h3>只有兩條路在懸崖邊</h3>
+    <p>59 個暫存器裡，餘裕低於 1 奈秒的只有 2 個，超過 10 奈秒的有 36 個。所以不必重做整個合成，修那一小段就好。</p>
+    <p>我讓程式沿著這條路逐一試換大顆元件，換一顆就夠了：</p>
+    <div class="tiles4"><div><span>換掉的元件</span><b>1 個</b><small>同功能，換驅動力較大的版本</small></div><div><span>最差餘裕</span><b>＋0.34 ns</b><small>原本 −0.07</small></div><div><span>面積增加</span><b>7.5 µm²</b><small>約 0.13%</small></div><div><span>等價檢查重跑</span><b>93／93</b><small>功能沒有改變</small></div></div>
+    <div class="callout"><p><strong>這就是為什麼檢查排在插入測試電路之後。</strong>第 4 步的時序過了不算數，網表已經不是同一份。更好的做法是合成時就用掃描版暫存器估時序。</p></div>
+  </section>
+
+  <section id="hold">
+    <h2><span class="sid">S_5</span>hold：放慢時脈也救不了</h2>
+    <p>掃描鏈把暫存器一個接一個串起來，中間什麼邏輯都沒有，資料跑得最快，所以最怕 hold。</p>
+    <p>時脈完全對齊時，快角下還有 0.28 奈秒的餘裕，沒有違規。但這一步還沒有時脈樹，真實的時脈不會同時到。我讓每個暫存器的時脈隨機早到或晚到，看會壞幾個：</p>
+    <div class="fig">
+      <div class="legend"><span><i class="kc"></i>掃描鏈（58 段）</span><span><i class="kc b"></i>一般功能路徑（59 個終點）</span></div>
+      <div class="plot" id="sk"></div>
+      <p class="cap">快製程角，每個歪斜程度抽 60 次取平均。假設每個暫存器各自獨立偏移，比真實的時脈樹悲觀：鄰近的暫存器通常一起偏。</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>時脈歪斜</th><th class="num">掃描鏈平均違規</th><th class="num">功能路徑平均違規</th><th class="num">至少一處違規的機率（掃描鏈）</th></tr></thead>
+      <tbody>
+        <tr><td>±0.15 ns 以內</td><td class="num">0</td><td class="num">0</td><td class="num">0%</td></tr>
+        <tr><td>±0.20 ns</td><td class="num">0.4</td><td class="num">0</td><td class="num">37%</td></tr>
+        <tr><td>±0.25 ns</td><td class="num">2.1</td><td class="num">0.2</td><td class="num">93%</td></tr>
+        <tr><td>±0.30 ns</td><td class="num">4.6</td><td class="num">1.1</td><td class="num">98%</td></tr>
+        <tr><td>±0.50 ns</td><td class="num">11.6</td><td class="num">13.0</td><td class="num">100%</td></tr>
+      </tbody>
+    </table></div>
+    <h3>修法：故意放慢</h3>
+    <p>取其中一次 ±0.30 奈秒的抽樣，共 7 處違規。在每處插一個延遲元件，剩 1 處；再補一個就全過。總共 8 個元件，面積多 1.2%，時脈對齊時的 setup 餘裕不變，等價檢查仍是 93／93。</p>
+    <ul class="pts">
+      <li><strong>這一步通常先不修 hold。</strong>時脈樹還沒長出來，現在插的延遲元件多半白插。先看有沒有離譜的，正式修在時脈樹之後。</li>
+      <li><strong>但要先知道哪裡會痛。</strong>掃描鏈可以改接線順序，讓資料往時脈較早的方向走。UCSD 的研究用這個方法，把掃描鏈上的延遲元件最多減少 82%。</li>
+      <li><strong>跨時脈的掃描段要加鎖存器。</strong>兩邊的時脈歪斜不可控時，用一個鎖存器多撐半拍，這叫 lockup latch。</li>
+    </ul>
+  </section>
+
+  <section id="trap">
+    <h2><span class="sid">S_6</span>報告全綠，也可能什麼都沒查</h2>
+    <p>同一份還沒修好的網表，正確答案是<strong>違規 0.07 奈秒</strong>。只要限制條件或條件選錯一項，報告就變成過關：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>少做或做錯什麼</th><th class="num">報告的最差餘裕</th><th>實際發生的事</th></tr></thead>
+      <tbody>
+        <tr><td><strong>全部寫對</strong></td><td class="num dn">−0.07 ns</td><td>抓到違規</td></tr>
+        <tr><td>只看典型製程角</td><td class="num up">＋10.27 ns</td><td>賣出去的慢晶片會算錯</td></tr>
+        <tr><td>忘了預留時脈抖動</td><td class="num up">＋0.18 ns</td><td>時脈一抖就不夠</td></tr>
+        <tr><td>把輸入緩衝誤設成「不用檢查」</td><td class="num up">＋0.63 ns</td><td>最慢的那條路整條消失，報告改列第二慢的</td></tr>
+        <tr><td>忘了定義時脈</td><td class="num">沒有數字</td><td>檢查了 0 條路徑，當然 0 條違規</td></tr>
+        <tr><td>漏寫輸入延遲</td><td class="num">看不出來</td><td>至少 26 個暫存器的外部輸入路徑沒有被檢查</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><p><strong>先問「檢查了幾條」，再問「過了幾條」。</strong>STA 只會照你給的條件算。條件漏了，它不會提醒你電路有問題，只會安靜地少算。</p></div>
+    <p>所以正規流程會先跑一次限制條件檢查：有沒有暫存器沒接到時脈？有沒有終點沒被限制？每一條例外路徑是誰加的、為什麼？</p>
+  </section>
+
+  <section id="lec">
+    <h2><span class="sid">S_7</span>等價檢查：把大問題切成 93 個小問題</h2>
+    <p>要證明兩份電路永遠相同，不能靠試。本頁電路有 59 個暫存器加 18 支資料輸入，組合數是 2<sup>77</sup>，約 1.5 × 10<sup>23</sup>。做法分三步：</p>
+    <ol class="pts">
+      <li><strong>配對。</strong>用名稱把 RTL 和網表的暫存器一一對上，59 對 59。</li>
+      <li><strong>切開。</strong>如果每個暫存器「下一拍會變成什麼」都相同，起點又相同，整顆電路就永遠相同。於是不用管時間，只要比每個暫存器前面那一塊邏輯。加上 34 支輸出腳，共 <strong>93 個比對點</strong>。</li>
+      <li><strong>找反例。</strong>把兩邊的輸出接到一個 XOR：只要有任何輸入讓它變成 1，就是不同。交給 SAT 求解器找；<strong>找不到而且證明沒有，就是等價</strong>。</li>
+    </ol>
+    <h3>自己當一次求解器</h3>
+    <p>RTL 寫的是 <code>y = (A &amp; B) | (C &amp; D)</code>。工具會改寫成別的樣子。點格子試輸入，看能不能找出不一樣的那一格：</p>
+    <div class="fig">
+      <div class="row"><span>工具的版本</span><div class="presets" id="tv"><button type="button" data-v="0">第一版</button><button type="button" data-v="1">第二版</button><button type="button" data-v="2">第三版</button></div><div class="presets"><button type="button" id="ta">全部試完</button><button type="button" id="tr">重來</button></div></div>
+      <pre class="sv" id="tf" style="margin:0 0 10px"></pre>
+      <div class="cells" id="tc"></div>
+      <p class="say" id="ts" aria-live="polite"></p>
+      <p class="cap">格子上是 A B C D 四個輸入，點開後顯示「RTL 的答案／工具的答案」。</p>
+    </div>
+    <p>16 格可以全部點完。輸入多一個，格子就多一倍，所以真的工具要靠推理，不是靠列舉。</p>
+  </section>
+
+  <section id="hard">
+    <h2><span class="sid">S_8</span>同一個證明，0.3 秒或跑不完</h2>
+    <p>我先用最老實的方法：每個比對點直接丟給 SAT 求解器。累加器的位元越高，前面的乘法和進位邏輯越多：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>累加器的位元</th><th class="num">直接求解</th><th></th><th>RTL 與網表合計的邏輯節點</th></tr></thead>
+      <tbody>
+        <tr><td>第 0 到 5 位</td><td class="num">各 0.1 秒以內</td><td class="bar"><i style="width:0.2%"></i></td><td>45 到 368</td></tr>
+        <tr><td>第 6 位</td><td class="num">0.3 秒</td><td class="bar"><i style="width:0.6%"></i></td><td>511</td></tr>
+        <tr><td>第 7 位</td><td class="num">1.5 秒</td><td class="bar"><i style="width:3.4%"></i></td><td>695</td></tr>
+        <tr><td>第 8 位</td><td class="num">12.7 秒</td><td class="bar"><i style="width:29.3%"></i></td><td>871</td></tr>
+        <tr><td>第 9 位</td><td class="num">21.5 秒</td><td class="bar"><i style="width:49.6%"></i></td><td>1,039</td></tr>
+        <tr><td>第 10 位</td><td class="num">28.4 秒</td><td class="bar"><i style="width:65.7%"></i></td><td>1,180</td></tr>
+        <tr><td>第 11 位</td><td class="num">43.2 秒</td><td class="bar"><i style="width:100%"></i></td><td>1,308</td></tr>
+        <tr><td>第 12 到 31 位</td><td class="num dn">一分鐘內沒跑完</td><td></td><td></td></tr>
+      </tbody>
+    </table></div>
+    <p>32 個位元只完成 12 個。換一個方法，<strong>全部 93 個比對點 0.28 秒證完</strong>。</p>
+    <h3>訣竅：先找中途相同的點</h3>
+    <p>工具改寫電路時，大部分中間結果都還在。所以從輸入端往後走，一邊走一邊找「這個接點和那邊的某個接點永遠相同」，證明了就合併成一個。走到終點時，兩邊幾乎已經是同一份電路：</p>
+    <div class="tiles4"><div><span>邏輯節點</span><b>2,860</b><small>兩份電路合計</small></div><div><span>猜可能相同的</span><b>666 次</b><small>先用隨機資料篩，再逐一證明</small></div><div><span>證明並合併</span><b>296 處</b><small>每個問題都很小</small></div><div><span>總時間</span><b>0.28 秒</b><small>一般電腦，單核心</small></div></div>
+    <h3>訣竅失靈的時候：乘法器換了結構</h3>
+    <p>如果兩邊算法根本不同，中途就沒有相同的點可以借力。拿一般的陣列乘法器和 Booth 乘法器比：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>乘法器大小</th><th class="num">直接求解</th><th class="num">先找中途相同點</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>4 × 4</td><td class="num">0.01 秒</td><td class="num">0.02 秒</td><td class="bar"><i style="width:0.2%"></i></td></tr>
+        <tr><td>5 × 5</td><td class="num">0.06 秒</td><td class="num">0.08 秒</td><td class="bar"><i style="width:0.7%"></i></td></tr>
+        <tr><td>6 × 6</td><td class="num">0.4 秒</td><td class="num">0.6 秒</td><td class="bar"><i style="width:5.5%"></i></td></tr>
+        <tr><td>7 × 7</td><td class="num">1.8 秒</td><td class="num">2.5 秒</td><td class="bar"><i style="width:22.6%"></i></td></tr>
+        <tr><td>8 × 8</td><td class="num">10.7 秒</td><td class="num">11.1 秒</td><td class="bar"><i style="width:100%"></i></td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>每多一位元，時間約變成 4 到 7 倍。</strong>訣竅完全沒幫上忙。華盛頓大學的論文引述 2016 年的 SAT 競賽資料：驗證乘法交換律這類問題，當時沒有已知方法能處理超過 16 位元。</li>
+      <li><strong>商用工具繞過去。</strong>合成工具會留下一份紀錄，寫明哪個乘法器用了什麼結構；等價工具再用專門的算術解法。Synopsys 的文件也把「驗證跑好幾小時沒進展」主要歸因於這類運算電路。</li>
+      <li><strong>AI 晶片正好滿是乘法器。</strong>所以合成時不要做太激進的跨模組最佳化，先讓乘法器保留清楚的邊界，等價檢查才做得完。</li>
+    </ul>
+  </section>
+
+  <section id="mut">
+    <h2><span class="sid">S_9</span>改壞 999 次：誰抓得到</h2>
+    <p>檢查器說「等價」，憑什麼相信它？我把網表故意改壞：每次只換掉一個邏輯閘的種類，或把一條線接到錯的地方，共 1,015 份。每份都做等價檢查，再獨立跑隨機模擬對照。</p>
+    <div class="tiles4"><div><span>改過的網表</span><b>1,015</b><small>換閘 524、接錯線 491</small></div><div><span>等價檢查：不等價</span><b>999</b><small>每份 3 秒以內</small></div><div><span>等價檢查：仍等價</span><b>16</b><small>換掉的閘不影響結果；模擬 128 萬拍也沒有差異</small></div><div><span>兩者互相矛盾</span><b>0</b><small>沒有「證明相同，模擬卻不同」</small></div></div>
+    <h3>同樣這 999 份壞網表，其他方法抓到幾份</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>方法</th><th class="num">抓到</th><th></th><th class="num">漏掉</th></tr></thead>
+      <tbody>
+        <tr><td><strong>等價檢查</strong></td><td class="num up">999</td><td class="bar"><i style="width:100%"></i></td><td class="num">0</td></tr>
+        <tr><td>隨機模擬 128 萬拍</td><td class="num">995</td><td class="bar"><i style="width:99.6%"></i></td><td class="num">4</td></tr>
+        <tr><td>隨機模擬 6.4 萬拍</td><td class="num">995</td><td class="bar"><i style="width:99.6%"></i></td><td class="num">4</td></tr>
+        <tr><td>隨機模擬約 1,000 拍</td><td class="num">953</td><td class="bar"><i style="width:95.4%"></i></td><td class="num">46</td></tr>
+        <tr><td><strong>時序報告</strong>：最差餘裕變差了</td><td class="num dn">55</td><td class="bar"><i style="width:5.5%"></i></td><td class="num">944</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>時序報告幾乎看不到功能錯誤。</strong>有 32 份改壞之後，餘裕甚至從違規變成過關：功能錯了，卻「修好」了時序。</li>
+      <li><strong>模擬很快就到頂。</strong>從 6.4 萬拍加到 128 萬拍，一個都沒多抓到。</li>
+    </ul>
+    <h3>漏掉的 4 份，細看分成兩種</h3>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>份數</th><th>例子</th></tr></thead>
+      <tbody>
+        <tr><td><strong>真的錯，只是罕見</strong></td><td>2</td><td>累加到 972,601，下一筆剛好是 −105 × −100，第 25 位就會錯。隨機資料 128 萬拍沒遇到</td></tr>
+        <tr><td><strong>實際上不會發生</strong></td><td>2</td><td>要累加器先出現不可能的值才會錯。每輪最多 256 筆，累加值有上限，已證明在這個範圍內不會出錯</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><p><strong>等價檢查偏嚴格。</strong>它假設暫存器可能是任何值，不管正常運作到不到得了。所以只要設定正確，「等價」就可以相信；「不等價」要看反例，再判斷是真錯還是到不了。實務上仍應修掉，因為誰也不想每次重新解釋。</p></div>
+  </section>
+
+  <section id="setup">
+    <h2><span class="sid">S_10</span>等價檢查的四個設定陷阱</h2>
+    <p>檢查器本身沒問題，設定錯了一樣白做。前三項是在同一份網表上實測的：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>情況</th><th>等價檢查的結果</th><th>該怎麼做</th></tr></thead>
+      <tbody>
+        <tr><td><strong>忘了關測試模式</strong>（沒有把 scan_en 固定為 0）</td><td><span class="tag bad">假警報</span>59 個暫存器全部不等價</td><td>固定為 0，並記錄這個條件；測試模式另外驗</td></tr>
+        <tr><td><strong>重置接線掉了</strong>，只比資料輸入</td><td><span class="tag bad">漏抓</span>93 個比對點全過</td><td>重置與時脈腳也要列入比對。我的程式另外比這一項才抓到</td></tr>
+        <tr><td><strong>切過管線</strong>，暫存器數量不同</td><td><span class="tag mid">無法配對</span>網表有 78 個暫存器，RTL 只有 59 個，多出 19 個</td><td>拿改過的 RTL 來比；或改用能跨時脈比較的循序等價檢查</td></tr>
+        <tr><td><strong>整塊模組被當成黑盒子</strong></td><td><span class="tag mid">沒檢查</span>（未實測）只比到邊界，裡面不看</td><td>列出每一個黑盒子，逐一確認裡面另有人驗過</td></tr>
+      </tbody>
+    </table></div>
+    <p>和時序一樣，<strong>先看有多少比對點沒配對、被跳過、或跑到放棄</strong>，再看通過的數字。「放棄」不是「通過」。</p>
+  </section>
+
+  <section id="loop">
+    <h2><span class="sid">S_11</span>每改一次，兩個檢查都要重跑</h2>
+    <p>S_4 換一顆元件、S_5 插八個延遲元件，都是動網表。每動一次，兩個檢查都要重來：修時序可能改壞功能，修功能可能弄慢路徑。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>網表版本</th><th class="num">慢角最差餘裕</th><th>等價檢查</th><th class="num">面積 µm²</th></tr></thead>
+      <tbody>
+        <tr><td>插入測試電路後</td><td class="num dn">−0.07 ns</td><td><span class="tag ok">93／93</span></td><td class="num">5,826</td></tr>
+        <tr><td>換一顆大元件</td><td class="num up">＋0.34 ns</td><td><span class="tag ok">93／93</span></td><td class="num">5,833</td></tr>
+        <tr><td>再加 8 個延遲元件修 hold</td><td class="num up">＋0.34 ns</td><td><span class="tag ok">93／93</span></td><td class="num">5,903</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">餘裕以時脈完全對齊計算。</p>
+    <h3>這裡過了，後面還要再過一次</h3>
+    <p>時序在<a href="semiconductor_design_intro.html">第 11 步簽核</a>會重做，因為現在缺了三樣東西：</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>現在（第 6 步）</th><th>簽核（第 11 步）</th></tr></thead>
+      <tbody>
+        <tr><td><strong>接線</strong></td><td>還不知道多長，用估的或當作零</td><td>從佈局量出每條線的電阻與電容</td></tr>
+        <tr><td><strong>時脈</strong></td><td>假設同時到達，另扣一筆預留</td><td>實際算出每個暫存器何時收到</td></tr>
+        <tr><td><strong>干擾與壓降</strong></td><td>不看</td><td>相鄰接線互相影響、供電不足都算進去</td></tr>
+        <tr><td><strong>製程角</strong></td><td>慢、快、典型幾種</td><td>數十種組合全部要過</td></tr>
+      </tbody>
+    </table></div>
+    <p>所以本頁的 ＋0.34 奈秒不能直接交出去。〈<a href="logic_synthesis.html">邏輯合成</a>〉試過：每個接點只要多 2 fF 的接線電容，週期就變長 41%。實務上這一步會要求留下一段明顯的餘裕，留多少看製程與過去的經驗。</p>
+  </section>
+
+  <section id="done">
+    <h2><span class="sid">S_12</span>交件前檢查，與常見錯誤</h2>
+    <h3>時序</h3>
+    <ol class="pts">
+      <li><strong>沒被限制的終點是零嗎？</strong>不是零就逐條說明。</li>
+      <li><strong>慢角的 setup 過了，而且留了餘裕給接線嗎？</strong></li>
+      <li><strong>測試模式也檢查了嗎？</strong>推掃描鏈、擷取、正常運作，是三種不同的時序條件。</li>
+      <li><strong>每條例外路徑都有人審過嗎？</strong></li>
+    </ol>
+    <h3>等價</h3>
+    <ol class="pts">
+      <li><strong>不等價、放棄、沒配對，三個數字都是零嗎？</strong></li>
+      <li><strong>固定了哪些腳位？</strong>每一條都要有理由。</li>
+      <li><strong>重置、時脈閘控也比到了嗎？</strong></li>
+      <li><strong>比的是最終版 RTL 嗎？</strong>拿錯版本，證明再完整也沒用。</li>
+    </ol>
+    <h3>常見錯誤</h3>
+    <ul class="pts">
+      <li><strong>看到等價就以為設計正確。</strong>它只證明「網表＝RTL」。RTL 寫錯，網表會忠實地一起錯。</li>
+      <li><strong>用放慢時脈來除錯 hold。</strong>慢下來還是壞，反而是 hold 的線索。</li>
+      <li><strong>為了過時序，把路徑設成例外。</strong>違規消失了，問題還在晶片裡。</li>
+      <li><strong>修完只重跑其中一個。</strong>這是 S_9 那 944 份的由來。</li>
+    </ul>
+    <div class="callout"><p><strong>AI 在這一步能幫多少？</strong>這是前段最適合讓 AI 動手改的地方，因為有可靠的裁判：AI 提議怎麼改網表，等價檢查證明功能沒變，時序分析確認有沒有變快，錯的提議會被擋下。難的是裁判管不到的部分：限制條件寫得對不對、例外路徑合不合理。</p></div>
+    <p>前段六步到此完成，交出網表、限制條件和測試資料。下一步進入後段：決定晶片尺寸、鋪設電源。完整的 13 個步驟見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉，上一步見〈<a href="dft_insertion.html">DFT 插入</a>〉。</p>
+  </section>
+
+  <section id="src">
+    <h2><span class="sid">S_13</span>資料說明</h2>
+    <ul class="pts">
+      <li>整理時點 2026-12-27。電路與網表沿用〈DFT 插入〉：同一個教學用內積電路，SkyWater 130 奈米元件庫，沒有做速度最佳化，所以比〈邏輯合成〉最快的版本慢很多。20 奈秒的時脈目標是我為示範選的。</li>
+      <li><strong>時序是自己寫的程式算的，不是商用簽核工具。</strong>沿用〈邏輯合成〉的延遲計算（當時和 ABC 對照，低 2 到 4%），本頁加上 hold、時脈歪斜與掃描路徑。不算接線電阻電容與串擾。−0.07 奈秒小於這個誤差，請看前後差異，不要當成精確的過關判定。</li>
+      <li><strong>S_2 的模擬</strong>用同一組延遲值，逐事件推算每個接點何時變化，所以可以直接和 STA 比。電路每拍都有資料；時脈對齊，外部資料在時脈後 1.5 奈秒到達。</li>
+      <li><strong>等價檢查</strong>也是自寫的，求解用 Glucose 與 CaDiCaL。RTL 端由 Yosys 0.72 轉成基本邏輯閘，所以 Yosys 讀錯 RTL 的話，這裡看不出來。範圍是功能模式，暫存器以名稱配對，重置只比有沒有接。〈DFT 插入〉當時沒跑完的形式證明，由這裡補上。</li>
+      <li>S_8 的直接求解是 8 個一起跑、整批限時一分鐘，較高的位元有些還沒輪到。換求解器或機器，秒數會不同，請看趨勢。</li>
+      <li>S_9 每份只改一處；模擬是 64 組獨立亂數，混入邊界值，每拍比對所有輸出腳。兩份「真的錯」是找到具體的累加過程才算數；兩份「不會發生」是在累加值不超過筆數 × 16,384 的條件下證明的。</li>
+      <li>S_1、S_3、S_11 的對照表、S_5 的修法慣例與 S_12 的清單是業界通用做法的整理，沒有逐項附來源。</li>
+    </ul>
+    <h3>來源與延伸閱讀</h3>
+    <ul class="src">
+      <li><a href="https://chipverify.com/static-timing-analysis/setup-and-hold-checks">ChipVerify：Setup and Hold Checks（hold 與時脈週期無關）</a></li>
+      <li><a href="https://vlsicad.ucsd.edu/Publications/Conferences/342/c342.pdf">Chung、Kahng、Li，Comprehensive Optimization of Scan Chain Timing During Late-Stage IC Implementation（延遲元件最多減少 82%）</a></li>
+      <li><a href="https://www.synopsys.com/content/dam/synopsys/implementation&amp;signoff/white-papers/higher-completion-formality-wp.pdf">Synopsys Formality 白皮書（難以完成的驗證多來自運算電路，廠商說法）</a></li>
+      <li><a href="https://ar5iv.arxiv.org/html/1705.04302">Beame、Liew，Towards Verifying Nonlinear Integer Arithmetic（SAT 求解器對乘法器表現不佳）</a></li>
+      <li><a href="https://github.com/efabless/skywater-pdk-libs-sky130_fd_sc_hd">SkyWater sky130_fd_sc_hd 元件庫</a>、<a href="https://yosyshq.readthedocs.io/projects/yosys/en/latest/">Yosys</a>、<a href="https://pysathq.github.io/">PySAT</a>（皆免費，可自己重做）</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© <span id="y"></span> ongtsinging24</span>
+    <span><a href="./">回半導體設計分類</a> · <a href="../">回首頁</a></span>
+  </footer>
+</div>
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+const $ = id => document.getElementById(id), nf = n => n.toLocaleString('en-US');
+function tip(box){const t=document.createElement('div');t.className='tip';t.hidden=true;box.append(t);
+  box.addEventListener('pointermove',e=>{const h=e.target.closest('[data-t]');if(!h){t.hidden=true;return;}t.textContent=h.dataset.t;t.hidden=false;const r=box.getBoundingClientRect();t.style.left=Math.min(e.clientX-r.left+12,r.width-t.offsetWidth-4)+'px';t.style.top=(e.clientY-r.top-40)+'px';});
+  box.addEventListener('pointerleave',()=>t.hidden=true);}
+/* S_2 實測：每 0.5 ns 一格，[起點, 拍數]，慢製程角 */
+const HB=[[2,9],[2.5,108],[3,14532],[3.5,7546],[4,51],[4.5,243],[5,3585],[5.5,28219],[6,123118],[6.5,261947],[7,246416],[7.5,206523],[8,172728],[8.5,219586],[9,126166],[9.5,151896],[10,228493],[10.5,203910],[11,133255],[11.5,44561],[12,53599],[12.5,60166],[13,87030],[13.5,81521],[14,115344],[14.5,123801],[15,91562],[15.5,30321],[16,6362],[16.5,3917],[17,4697],[17.5,3027],[18,198],[18.5,52],[19,10],[19.5,1]], TOT=2834500;
+const hx=v=>70+(v-2)/18.5*890, hy=n=>270-Math.log10(n)/6*240;
+const hd=document.createElement('div');$('hist').append(hd);tip($('hist'));
+function hist(){const p=+$('hp').value;let s='<svg class="wide" viewBox="0 0 1000 330" role="img" aria-label="每拍穩定所需時間的分布：多數在 6 到 15 奈秒，超過 18 奈秒的極少">';
+  [[0,'1'],[1,'10'],[2,'100'],[3,'1,000'],[4,'1 萬'],[5,'10 萬'],[6,'100 萬']].forEach(a=>{const y=hy(10**a[0]);s+=`<line class="grid" x1="70" x2="960" y1="${y}" y2="${y}"/><text class="tick" x="62" y="${y+4}" text-anchor="end">${a[1]}</text>`;});
+  for(let v=2;v<=20;v+=2)s+=`<text class="tick" x="${hx(v)}" y="290" text-anchor="middle">${v}</text>`;
+  let bad=0;HB.forEach(b=>{const x=hx(b[0])+1,w=hx(.5+2)-hx(2)-2,y=b[1]===1?hy(1.35):hy(b[1]),k=b[0]>=p;if(k)bad+=b[1];s+=`<rect class="hb${k?' bad':''}" x="${x}" y="${y}" width="${w}" height="${270-y}"/><rect class="hit" x="${x-1}" y="20" width="${w+2}" height="250" data-t="${b[0].toFixed(1)} 到 ${(b[0]+.5).toFixed(1)} ns：${nf(b[1])} 拍"/>`;});
+  const L=(v,t,a,y)=>`<text class="lbl" x="${hx(v)+(a==='end'?-8:8)}" y="${y}" text-anchor="${a}">${t}</text>`;
+  s+=`<line class="tgt" x1="${hx(p)}" x2="${hx(p)}" y1="20" y2="270"/>${L(p,'時脈 '+p.toFixed(1),'end',32)}<line class="edge" x1="${hx(19.82)}" x2="${hx(19.82)}" y1="80" y2="270"/>${L(19.82,'STA 19.82','end',92)}<text class="lbl" x="515" y="316" text-anchor="middle">這一拍要多久才穩定（ns）</text><text class="lbl" x="70" y="14">拍數</text></svg>`;
+  hd.innerHTML=s;$('ho').textContent=p.toFixed(1)+' ns = '+(1000/p).toFixed(0)+' MHz';
+  $('hs').textContent=bad?`283 萬拍裡有 ${nf(bad)} 拍來不及，平均每 ${nf(Math.round(TOT/bad))} 拍錯一次。`:'283 萬拍全部來得及，還剩 0.18 ns 到 STA 算出的上限。';}
+$('hp').oninput=hist;hist();
+/* S_3 */
+const CQ=.4,SU=.3,HO=.05;
+function wave(){const [T,mx0,mn0,k]=[0,1,2,3].map(i=>+$('p'+i).value),mn=mn0,mx=Math.max(mx0,mn0),s1=T+k-CQ-mx-SU,s2=CQ+mn-HO-k,end=Math.max(T+k,CQ+mx)+1,x=v=>150+v/end*800,sg=v=>(v<0?'−':'＋')+Math.abs(v).toFixed(2)+' ns';
+  [T,mx,mn,k].forEach((v,i)=>$('q'+i).textContent=v.toFixed(i===3?2:1)+' ns'+(i===0?' = '+Math.round(1000/v)+' MHz':''));
+  const E=(v,y,t,a)=>`<line class="edge" x1="${x(v)}" x2="${x(v)}" y1="${y}" y2="${y+34}"/><text class="sub" x="${x(v)+(a?6:0)}" y="${y+(a?14:-5)}" text-anchor="${a?'start':'middle'}">${t}</text>`;
+  $('wv').innerHTML=`<svg class="wide" viewBox="0 0 1000 235" role="img" aria-label="時間軸：資料變動的區間，以及終點暫存器前後兩次時脈">
+  <text class="lbl" x="10" y="48">起點時脈</text><line class="base" x1="150" x2="950" y1="60" y2="60"/>${E(0,26,'出發')}
+  <text class="lbl" x="10" y="118">資料在變動</text><line class="base" x1="150" x2="950" y1="130" y2="130"/><rect class="c1" x="${x(CQ+mn)}" y="100" width="${Math.max(3,x(CQ+mx)-x(CQ+mn))}" height="28" rx="3"/>
+  <text class="lbl" x="10" y="198">終點時脈</text><line class="base" x1="150" x2="950" y1="210" y2="210"/>${E(k,176,'這次收上一筆',1)}${E(T+k,176,'這次收這一筆',0)}
+  <rect class="win" x="${x(Math.max(0,k-SU))}" y="92" width="${x(k+HO)-x(Math.max(0,k-SU))}" height="118"/><rect class="win" x="${x(T+k-SU)}" y="92" width="${x(T+k+HO)-x(T+k-SU)}" height="118"/>
+  <text class="sub" x="150" y="230">紅色區間內資料不能變動</text></svg>`;
+  $('s1').textContent=sg(s1)+(s1<0?'　違規':'　過關');$('s2').textContent=sg(s2)+(s2<0?'　違規':'　過關');
+  $('sm').textContent=s1<-1e-9&&s2<-1e-9?'兩種都違規：最長的太長，最短的又太短。':s1<-1e-9?'資料太慢。把週期拉長 '+(-s1).toFixed(2)+' ns 就會過。':s2<-1e-9?'資料太快，蓋掉了上一筆。現在去拉週期：hold 餘裕一點都不會變。':'兩種都過關。';}
+[0,1,2,3].forEach(i=>$('p'+i).oninput=()=>{pre(null);if(i===1&&+$('p1').value<+$('p2').value)$('p2').value=$('p1').value;if(i===2&&+$('p2').value>+$('p1').value)$('p1').value=$('p2').value;wave();});
+function pre(b){$('sp').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));}
+$('sp').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.v.split(',').forEach((v,i)=>$('p'+i).value=v);pre(b);wave();};
+pre($('sp').firstElementChild);wave();
+/* S_5 實測：[歪斜 ±ns, 功能路徑平均違規, 掃描鏈平均違規] */
+const SK=[[0,0,0],[.05,0,0],[.1,0,0],[.15,0,0],[.2,0,.42],[.25,.22,2.13],[.3,1.13,4.55],[.4,5.8,8.33],[.5,13,11.58]];
+(()=>{const x=v=>70+v/.5*760,y=v=>250-v/14*220;let s='<svg class="wide" viewBox="0 0 1000 310" role="img" aria-label="時脈歪斜越大，hold 違規越多；掃描鏈較早開始違規">';
+  for(let v=0;v<=12;v+=4)s+=`<line class="grid" x1="70" x2="830" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="62" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  [0,.1,.2,.3,.4,.5].forEach(v=>s+=`<text class="tick" x="${x(v)}" y="270" text-anchor="middle">${v?'±'+v.toFixed(1):'0'}</text>`);
+  [[2,'f1','p1'],[1,'f2','p2']].forEach(a=>{s+=`<path class="${a[1]}" d="M${SK.map(r=>x(r[0])+','+y(r[a[0]])).join(' L')}"/>`;s+=SK.map(r=>`<circle class="pt ${a[2]}" cx="${x(r[0])}" cy="${y(r[a[0]])}" r="5"/>`).join('');});
+  SK.forEach(r=>s+=`<rect class="hit" x="${x(r[0])-19}" y="20" width="38" height="235" data-t="±${r[0].toFixed(2)} ns：掃描鏈 ${r[2].toFixed(1)} 處，功能路徑 ${r[1].toFixed(1)} 處"/>`);
+  s+=`<text class="lbl" x="845" y="${y(13)+4}">一般功能路徑</text><text class="lbl" x="845" y="${y(11.58)+8}">掃描鏈</text><text class="lbl" x="450" y="298" text-anchor="middle">每個暫存器的時脈隨機偏移（ns）</text><text class="lbl" x="70" y="14">平均違規數</text></svg>`;
+  const d=document.createElement('div');d.innerHTML=s;$('sk').append(d);tip($('sk'));})();
+/* S_7 */
+const G=(a,b,c,d)=>(a&b)|(c&d), VS=[['y = ~( ~(A & B) & ~(C & D) )',(a,b,c,d)=>1-((1-(a&b))&(1-(c&d)))],['y = (A & B) ^ (C & D)',(a,b,c,d)=>(a&b)^(c&d)],['y = (A | C) & (A | D) & (B | C) & (B | D)',(a,b,c,d)=>(a|c)&(a|d)&(b|c)&(b|d)]];
+let tv=1,seen=new Set();
+function toy(){$('tf').textContent='RTL ：y = (A & B) | (C & D)\n工具：'+VS[tv][0];$('tv').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===tv));let bad=0,h='';
+  for(let i=0;i<16;i++){const v=[i>>3&1,i>>2&1,i>>1&1,i&1],g=G(...v),r=VS[tv][1](...v),s=seen.has(i);if(s&&g!==r)bad++;h+=`<button type="button" data-i="${i}" class="${s?(g===r?'same':'diff'):''}">${v.join(' ')}<br>${s?g+' / '+r:'?'}</button>`;}
+  $('tc').innerHTML=h;const n=seen.size;$('ts').textContent=bad?`找到反例，不等價。試了 ${n} 格。求解器會把這組輸入交給你，讓你重現問題。`:n===16?'16 格全部相同，這才能說「等價」。寫法完全不同，功能一樣。':n?`試了 ${n} 格都相同。還有 ${16-n} 格沒試，現在還不能下結論。`:'點任一格開始。';}
+$('tv').onclick=e=>{const b=e.target.closest('button');if(b){tv=+b.dataset.v;seen.clear();toy();}};
+$('tc').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;seen.add(i);toy();$('tc').children[i].focus();}};
+$('ta').onclick=()=>{for(let i=0;i<16;i++)seen.add(i);toy();};$('tr').onclick=()=>{seen.clear();toy();};toy();
+</script>
+</body>
+</html>

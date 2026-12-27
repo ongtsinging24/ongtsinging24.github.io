@@ -502,7 +502,7 @@
       <li><strong>只看覆蓋率數字。</strong>把難測的故障從分母拿掉，數字也會變漂亮。要看排除清單。</li>
     </ul>
     <div class="callout"><p><strong>AI 在這一步能幫多少？</strong>插入掃描鏈和 ATPG 早就自動化了，本來就不靠人手寫。比較有空間的是分析失敗資料、調整壓縮與排程這類反覆嘗試的工作。難的仍是判斷：該假設哪些壞法、多少漏網率可以接受、測試時間值多少錢。</p></div>
-    <p>下一步是合成後檢查：確認插入測試電路後，時序仍然達標、功能沒有改變。完整的 13 個步驟見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉，上一步見〈<a href="logic_synthesis.html">邏輯合成</a>〉。</p>
+    <p>下一步是〈<a href="post_synthesis_checks.html">合成後檢查</a>〉：確認插入測試電路後，時序仍然達標、功能沒有改變。完整的 13 個步驟見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉，上一步見〈<a href="logic_synthesis.html">邏輯合成</a>〉。</p>
   </section>
 
   <section id="src">
@@ -512,7 +512,7 @@
       <li><strong>合成</strong>用 Yosys 0.72 與 sky130_fd_sc_hd 元件庫（典型製程角，25°C、1.8 V），沒有加時脈閘控，也沒有做速度最佳化，所以面積和上一篇各版本略有不同。</li>
       <li><strong>故障清單</strong>沒有合併等價故障，不含時脈、重置與掃描專用接腳。功能測試那幾列假設開機時所有暫存器都是 0，且每一拍都比對所有輸出腳，對功能測試有利。</li>
       <li><strong>故障模擬與 ATPG</strong>是為本頁自寫的程式，求解用 CaDiCaL。以 Icarus Verilog 12.0 對插入掃描鏈的網表做獨立覆核，抽查 200 個輸出端故障全部一致。商用工具的演算法與壓縮效果會更好。</li>
-      <li><strong>等價性</strong>是 20 萬拍隨機模擬比對，不是形式證明；我試過形式證明，在合理時間內沒跑完。</li>
+      <li><strong>等價性</strong>是 20 萬拍隨機模擬比對，不是形式證明；我試過形式證明，在合理時間內沒跑完；下一篇〈<a href="post_synthesis_checks.html">合成後檢查</a>〉換方法後已證完。</li>
       <li><strong>轉態故障</strong>採「擷取觸發」方式，兩拍之間外部輸入不變，只看暫存器、不看輸出腳。</li>
       <li><strong>功耗</strong>以每拍翻轉的接線數近似，沒有依電容加權，不是瓦數。<strong>速度代價</strong>取自元件庫的 setup time 表，輸入轉換時間 0.01 奈秒那一格，上升與下降兩種。</li>
       <li><strong>記憶體實驗</strong>為 16 個一位元的格子，每種故障在初始值全 0 與全 1 下都抓到才算。</li>
