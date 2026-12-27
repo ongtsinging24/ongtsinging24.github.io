@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DFT 插入｜加入測試電路</title>
+<meta name="description" content="晶片前段第 5 步：在電路裡加入測試電路，讓量產時能逐顆找出製造瑕疵。把內積電路植入 4,276 個故障，實測功能測試與掃描鏈各抓到多少；附可操作的掃描鏈、記憶體 March 測試、測試時間與漏網率試算。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6; --c1:#1C76B0; --c2:#B7791F;
+    --night:#6B5B95;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei";
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+      --night:#9C8CCB;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+    --night:#9C8CCB;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+  .verdict div{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--sheet);padding:14px 16px}
+  .verdict b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  .verdict span{font-size:15px;color:var(--muted)}
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.t{font-family:var(--mono);font-size:14px;white-space:nowrap}
+  td.num{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+  th.num{text-align:right}
+  td.up{color:var(--bull);font-weight:500}
+  td.dn{color:var(--bear);font-weight:500}
+  .mut{color:var(--muted)}
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  ul.pts,ol.pts{max-width:44em;padding-left:1.3em}
+  ul.pts li,ol.pts li{margin:6px 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;width:100%;height:auto}
+  .fig svg.wide{min-width:720px}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--sans);font-size:12px}
+  .fig svg text.hd{font-size:15px;font-weight:700}
+  .fig svg text.sub{fill:var(--muted);font-size:11px}
+  .fig svg text.mono{font-family:var(--mono);font-size:11px}
+  .fig svg text.ok{fill:var(--bull);font-weight:700}
+  .fig svg text.no{fill:var(--bear);font-weight:700}
+  .fig svg text.half{fill:var(--warn);font-weight:700}
+  .fig svg .box{fill:var(--sheet);stroke:var(--rule);stroke-width:1.2}
+  .fig svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+  .fig svg .arrh{fill:var(--muted)}
+  .fig svg .fe{fill:var(--accent)}
+  .fig svg .be{fill:var(--warn)}
+  .fig svg .back{stroke:var(--bear);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+  .fig svg .backh{fill:var(--bear)}
+  .fig svg text.bk{fill:var(--bear)}
+
+  ul.src{max-width:none;padding-left:1.3em;font-size:15px}
+  ul.src li{margin:4px 0;overflow-wrap:anywhere}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .verdict{grid-template-columns:1fr}
+    body{font-size:16px}
+  }
+
+  .verdict div:nth-child(2){border-top-color:var(--warn)}
+  .verdict div:nth-child(3){border-top-color:var(--night)}
+  section > p.formula{font-family:var(--mono);background:var(--soft);padding:10px 16px;border-left:4px solid var(--accent)}
+  section > p.cap{font-size:13px;color:var(--muted);max-width:none}
+  .fig svg .chip{fill:none;stroke:var(--muted);stroke-width:1.5}
+  .fig svg .off{fill:var(--sheet);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+  .fig svg .c1{fill:var(--c1)} .fig svg .c2{fill:var(--c2)} .fig svg .cn{fill:var(--muted)}
+  .plot{position:relative}
+  nav.toc ol{max-width:1280px;justify-content:center}
+  .fig svg text.tick{fill:var(--muted);font-size:12px} .fig svg text.lbl{font-size:13px}
+  .fig svg .grid,.fig svg .base{stroke:var(--rule);stroke-width:1}
+  .fig svg .roof{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .fig svg .ref{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+  .fig svg .pt{stroke:var(--paper);stroke-width:2}
+  .fig svg .p1,.fig svg .b1{fill:var(--c1)} .fig svg .p2{fill:var(--c2)}
+  .fig svg .hit{fill:transparent}
+  .tip{position:absolute;pointer-events:none;background:var(--sheet);border:1px solid var(--rule);padding:6px 10px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:2}
+  .ctl{display:grid;grid-template-columns:120px 1fr 190px;gap:14px;align-items:center;font-size:15px;margin:6px 0}
+  .ctl input{width:100%;accent-color:var(--accent)} .ctl output{font-family:var(--mono);font-size:14px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .presets button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .presets button[aria-pressed="true"]{background:var(--accent);color:var(--sheet);border-color:var(--accent)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:3px}
+  .legend .k1{background:var(--c1);border-radius:50%} .legend .k2{background:var(--c2);border-radius:50%}
+  .legend .kl{height:0;width:20px;border-top:2px solid var(--accent);vertical-align:4px;border-radius:0} .legend .kd{height:0;width:20px;border-top:2px dashed var(--muted);vertical-align:4px;border-radius:0}
+  .seg5{display:flex;gap:2px;height:28px} .seg5 div{border-radius:4px;color:#fff;font-size:13px;line-height:28px;padding-left:8px}
+  .seg5 div.s4{padding:0}
+  .s1{background:var(--c1)} .s2{background:var(--c2)} .s3{background:#6B5B95} .s4{background:#B23A3A} .s5{background:#6B7883}
+  .tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .tiles4 div{background:var(--sheet);border:1px solid var(--rule);padding:10px 14px} .tiles4 span{display:block;font-size:13px;color:var(--muted)} .tiles4 b{font-size:24px;line-height:1.3}
+  .tag{display:inline-block;font-size:13px;border:1px solid;padding:0 7px;margin-right:4px} .tag.ok{color:var(--bull)} .tag.bad{color:var(--bear)} .tag.mid{color:var(--warn)}
+  pre.sv{font-family:var(--mono);font-size:14px;line-height:1.6;background:var(--paper);border:1px solid var(--rule);padding:14px 16px;margin:14px 0;overflow-x:auto;tab-size:2}
+  pre.sv .k{color:var(--accent);font-weight:500} pre.sv .c{color:var(--muted)} pre.sv .n{color:var(--night)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} .two pre.sv{margin:0;font-size:13px}
+  .ph{margin:0 0 6px;font-weight:700;font-size:15px} .ph.bad{color:var(--bear)} .ph.ok{color:var(--bull)}
+  .pair > p{max-width:44em} .pair[hidden]{display:none} .pair h3{margin-top:14px}
+  td.bar{width:24%;min-width:120px;vertical-align:middle} td.bar i{display:block;height:14px;background:var(--c1);border-radius:0 4px 4px 0}
+  table.wave{font-size:14px} table.wave th{white-space:nowrap;font-weight:500} table.wave thead th,table.wave td{text-align:center} table.wave thead th:first-child{text-align:left}
+  table.wave td,table.wave th{vertical-align:middle} table.wave td{font-family:var(--mono);padding:5px 4px;border:1px solid var(--rule);color:var(--muted)} table.wave td.on{background:var(--soft);color:var(--ink);font-weight:500}
+  table.wave td.go{background:var(--bull);color:var(--sheet)} table.wave td.lost{background:var(--bear);color:var(--sheet)}
+  table.wave button{font:inherit;color:inherit;width:100%;min-width:34px;border:1px solid var(--accent);background:transparent;cursor:pointer;padding:2px 0} table.wave button:disabled{border-style:dashed;border-color:var(--muted);cursor:not-allowed}
+  table.bugs td.res{white-space:nowrap} table.bugs tr.new td{background:var(--soft)}
+  .tiles4 div.meter{height:8px;background:var(--soft);margin-top:6px;padding:0;border:0} .meter i{display:block;height:8px;background:var(--c1)}
+  .tiles4 small{font-size:13px;color:var(--muted);font-weight:400}
+  ul.bins{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px 14px;padding:0;margin:8px 0 0;font-size:14px} ul.bins li::before{content:"○ ";color:var(--muted)} ul.bins li.hit::before{content:"● ";color:var(--bull)} ul.bins li{color:var(--muted)} ul.bins li.hit{color:var(--ink)}
+  nav.toc ol{max-width:1400px} nav.toc a{padding:12px 8px}
+  .fig svg .wire{stroke:var(--muted);stroke-width:1.6;fill:none} .fig svg .scan{stroke:var(--accent);stroke-width:2.5;fill:none} .fig svg .scanh{fill:var(--accent)}
+  .fig svg .gate{fill:var(--sheet);stroke:var(--ink);stroke-width:1.4} .fig svg .ffb{fill:var(--soft);stroke:var(--accent);stroke-width:1.6}
+  .fig svg text.val{font-family:var(--mono);font-size:22px;font-weight:500} .fig svg text.bv{font-family:var(--mono);font-size:13px} .fig svg text.err{fill:var(--bear);font-weight:700}
+  .fig svg .ln{fill:none;stroke-width:2;stroke-linejoin:round} .fig svg .l1{stroke:var(--c1)} .fig svg .l2{stroke:var(--c2)} .fig svg .l3{stroke:var(--muted);stroke-dasharray:6 4}
+  .fig svg .cross{stroke:var(--muted);stroke-width:1}
+  .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px;margin:0 0 10px} .row .presets{margin:0}
+  .row select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink)}
+  .presets button:disabled{opacity:.45;cursor:not-allowed}
+  ul.flt{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:8px 0 0;font-family:var(--mono);font-size:13px} ul.flt li{border:1px solid var(--rule);padding:1px 9px;color:var(--muted)} ul.flt li.hit{border-color:var(--bull);color:var(--bull)} ul.flt li.hit::before{content:"✓ "}
+  .legend .kg{height:0;width:20px;border-top:2px dashed var(--muted);vertical-align:4px;border-radius:0;background:none}
+  .legend .kb1{background:var(--c1);height:3px;width:20px;vertical-align:3px} .legend .kb2{background:var(--c2);height:3px;width:20px;vertical-align:3px}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#what">在做什麼</a></li>
+    <li><a href="#fault">故障模型</a></li>
+    <li><a href="#hard">難在哪</a></li>
+    <li><a href="#scan">掃描鏈</a></li>
+    <li><a href="#atpg">ATPG</a></li>
+    <li><a href="#more">其他故障</a></li>
+    <li><a href="#mem">記憶體</a></li>
+    <li><a href="#time">測試時間</a></li>
+    <li><a href="#cost">代價</a></li>
+    <li><a href="#dppm">漏網率</a></li>
+    <li><a href="#chip">整顆晶片</a></li>
+    <li><a href="#done">交件檢查</a></li>
+    <li><a href="#src">資料說明</a></li>
+  </ol>
+</nav>
+<div class="wrap">
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">半導體設計</a> / DFT 插入</div>
+  <header>
+    <p class="eyebrow">Semiconductor · Front End 05</p>
+    <h1>DFT 插入：加入測試電路</h1>
+    <p class="lede">設計全對，做出來的晶片還是會有一部分是壞的。這一步在電路裡多放一些平常用不到的東西，讓工廠能在很短的時間內，逐顆找出壞在哪裡。</p>
+    <div class="verdict">
+      <div><b>測的是製造，不是設計</b><span>功能驗證只做一次，問「設計對不對」；量產測試每顆都做，問「這一顆做壞了沒有」</span></div>
+      <div><b>把暫存器串成一條</b><span>內部狀態變成可以直接寫入、直接讀出。66 組測試就抓到所有測得到的固定故障</span></div>
+      <div><b>滿分仍會漏</b><span>同一組滿分測試，換成「變慢」的故障只抓到 78%。抓什麼，取決於你假設它怎麼壞</span></div>
+    </div>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>DFT</dt><dd>Design for Test，可測試性設計：為了量產測試而加進晶片的電路</dd>
+      <dt>掃描鏈</dt><dd>scan chain，把暫存器頭尾相接成一長串，測試時可以一位一位推入與推出</dd>
+      <dt>ATPG</dt><dd>Automatic Test Pattern Generation，由工具自動算出測試資料</dd>
+      <dt>固定故障</dt><dd>stuck-at fault，假設某個接點永遠卡在 0 或 1</dd>
+      <dt>轉態故障</dt><dd>transition fault，假設某個接點變化太慢，來不及在一拍內完成</dd>
+      <dt>故障覆蓋率</dt><dd>fault coverage，測試抓得到的故障占全部假設故障的比例</dd>
+      <dt>BIST</dt><dd>Built-In Self-Test，內建自我測試：晶片自己產生測試、自己對答案</dd>
+      <dt>March 測試</dt><dd>依固定順序走過每個記憶體位址、邊讀邊寫的測試法</dd>
+      <dt>JTAG</dt><dd>Joint Test Action Group，IEEE 1149.1 標準的俗稱，用 4 支腳位進出晶片的測試埠</dd>
+      <dt>ATE</dt><dd>Automatic Test Equipment，測試機台，按使用時間計價</dd>
+      <dt>DPPM</dt><dd>Defective Parts Per Million，每百萬顆出貨裡有幾顆是壞的</dd>
+      <dt>SDC</dt><dd>Silent Data Corruption，靜默資料損毀：算錯了，但沒有任何錯誤訊息</dd>
+      <dt>ICG</dt><dd>Integrated Clock Gating cell，時脈閘控元件</dd>
+    </dl>
+  </section>
+
+  <section id="what">
+    <h2><span class="sid">S_1</span>這一步在做什麼</h2>
+    <p>輸入是合成好的網表，輸出是「加了測試電路的網表」和「一組測試資料」。平常使用時，這些電路不作用。</p>
+    <p>前面的功能驗證和這裡的測試，常被混在一起：</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>功能驗證（第 3 步）</th><th>量產測試</th></tr></thead>
+      <tbody>
+        <tr><td><strong>在問什麼</strong></td><td>設計符合規格嗎？</td><td>這一顆做得和設計一樣嗎？</td></tr>
+        <tr><td><strong>找到的是</strong></td><td>人寫錯的邏輯，每一顆都錯</td><td>灰塵、斷線、短路，只有少數幾顆錯</td></tr>
+        <tr><td><strong>對象</strong></td><td>電腦裡的模型</td><td>真的矽晶片</td></tr>
+        <tr><td><strong>做幾次</strong></td><td>投片前做到有信心為止</td><td>每一顆都要做，常常不只一次</td></tr>
+        <tr><td><strong>時間限制</strong></td><td>幾個月</td><td>每顆以秒計，機台時間就是錢</td></tr>
+        <tr><td><strong>看得到內部嗎</strong></td><td>每一條線都看得到</td><td>只摸得到外面的腳位</td></tr>
+      </tbody>
+    </table></div>
+    <p>最後一列是問題的根源。晶片裡有幾百萬到幾十億個接點，腳位卻只有幾百到幾千支。DFT 就是在解決「看不到、摸不到」。</p>
+    <h3>加進去的東西</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>測試電路</th><th>測什麼</th><th>本頁章節</th></tr></thead>
+      <tbody>
+        <tr><td><strong>掃描鏈</strong></td><td>一般邏輯閘與暫存器</td><td>S_4、S_5</td></tr>
+        <tr><td><strong>記憶體 BIST</strong></td><td>晶片內的 SRAM</td><td>S_7</td></tr>
+        <tr><td><strong>壓縮電路</strong></td><td>不測東西，用來縮短測試時間</td><td>S_8</td></tr>
+        <tr><td><strong>邊界掃描與 JTAG</strong></td><td>晶片腳位、焊接是否接好；也是進入其他測試電路的入口</td><td>S_11</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="fault">
+    <h2><span class="sid">S_2</span>故障模型：把「壞掉」變成數得出來的東西</h2>
+    <p>真實的瑕疵千奇百怪，沒辦法一一列舉。做法是假設幾種簡單的壞法，套到每一個接點上，再問測試抓得到幾個。最常用的是<strong>固定故障</strong>：這個接點永遠是 0，或永遠是 1。</p>
+    <p>要抓到一個固定故障，兩件事必須同時成立：</p>
+    <ol class="pts">
+      <li><strong>激發。</strong>讓那個接點「應該」是相反的值。懷疑它卡在 0，就要讓它應該是 1。</li>
+      <li><strong>傳播。</strong>讓錯誤一路傳到看得到的地方，中途不能被別的訊號蓋掉。</li>
+    </ol>
+    <h3>本頁的實驗對象</h3>
+    <p>沿用前幾篇的內積電路（握手緩衝、控制器、MAC），用〈<a href="logic_synthesis.html">邏輯合成</a>〉同一套 SkyWater 130 奈米元件庫合成。每個邏輯閘的每支輸入與輸出、每個暫存器的 D 與 Q、每支資料輸入腳，各假設卡 0 與卡 1：</p>
+    <div class="tiles4">
+      <div><span>邏輯閘</span><b>564</b></div><div><span>暫存器</span><b>59</b></div><div><span>要抓的固定故障</span><b>4,276</b></div><div><span>面積</span><b>5,456 <small>µm²</small></b></div>
+    </div>
+    <p>每次只植入一個故障，和好的電路跑同一組輸入，輸出有任何不同就算抓到。</p>
+  </section>
+
+  <section id="hard">
+    <h2><span class="sid">S_3</span>難在哪：摸不到，也看不到</h2>
+    <p>最直覺的想法是：把第 3 步的功能測試拿來測晶片就好。實測看看：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>從外部腳位跑功能測試</th><th class="num">拍數</th><th class="num">抓到的故障</th><th class="num">覆蓋率</th></tr></thead>
+      <tbody>
+        <tr><td>小正數、不中斷</td><td class="num">52,000</td><td class="num">2,291 / 4,276</td><td class="num">53.6%</td></tr>
+        <tr><td>隨機正負數</td><td class="num">52,000</td><td class="num">4,117 / 4,276</td><td class="num">96.3%</td></tr>
+        <tr><td><strong>再加邊界值與時序干擾</strong></td><td class="num">68,978</td><td class="num">4,208 / 4,276</td><td class="num"><strong>98.4%</strong></td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>老實說，在這顆小電路上，好的功能測試並不差。</strong>它只有 59 個暫存器，而且累加結果直接接到腳位，每一拍都看得到。真正的晶片沒這麼好的條件。</p>
+    <h3>把計數器加大，問題就出現了</h3>
+    <p>只改一個參數：每輪從 256 對改成 65,536 對。暫存器只多 8 個，但計數器的高位元要等很久才會動一次。</p>
+    <div class="fig">
+      <div class="row"><div class="presets" id="cv"><button type="button" data-c="0" aria-pressed="false">原版：每輪 256 對</button><button type="button" data-c="1" aria-pressed="true">放大：每輪 65,536 對</button></div></div>
+      <div class="legend"><span><i class="kb1"></i>掃描鏈＋自動產生的測試</span><span><i class="kb2"></i>功能測試（最完整的一級）</span><span id="lg3"><i class="kg"></i>功能測試（小正數）</span></div>
+      <div class="plot"><svg class="wide" id="ch" viewBox="0 0 1000 360" role="img" aria-label="故障覆蓋率隨測試拍數上升的曲線，比較掃描鏈與功能測試"></svg><div class="tip" id="tp" hidden></div></div>
+      <p class="cap" id="cn" aria-live="polite" style="font-size:15px"></p>
+      <p class="cap">橫軸是對數刻度。掃描鏈以單一條計算，每組測試要先推入整條鏈才看得到結果，所以曲線較晚起步。</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>放大版</th><th class="num">拍數</th><th class="num">覆蓋率</th></tr></thead>
+      <tbody>
+        <tr><td>功能測試，和掃描鏈用一樣多的時間</td><td class="num">5,711</td><td class="num">88.0%</td></tr>
+        <tr><td>功能測試，跑完整整一輪</td><td class="num">87,050</td><td class="num">95.7%</td></tr>
+        <tr><td><strong>掃描鏈，83 組測試</strong></td><td class="num">5,711</td><td class="num"><strong>99.9%</strong></td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>「摸不到」：</strong>要讓計數器走到最後一格，只能老實數 65,535 次。如果是 64 位元計數器，根本等不到。</li>
+      <li><strong>「看不到」：</strong>內部算錯了，要等錯誤流到腳位才會發現，途中可能被蓋掉。</li>
+      <li><strong>掃描鏈不受影響：</strong>想要計數器是 65,535，直接寫進去就好。</li>
+    </ul>
+  </section>
+
+  <section id="scan">
+    <h2><span class="sid">S_4</span>掃描鏈：把每個暫存器都變成可讀可寫</h2>
+    <p>做法意外簡單：每個暫存器的輸入前面加一個二選一開關。平常選「正常資料」，測試時選「前一個暫存器的輸出」。所有暫存器就串成一條長長的移位暫存器。</p>
+    <pre class="sv"><span class="k">always_ff</span> @(<span class="k">posedge</span> clk)
+  q &lt;= scan_en ? scan_in : d;      <span class="c">// scan_en = 0 時，和原本的暫存器完全一樣</span></pre>
+    <p>這段不用自己寫進 RTL。工具會在網表裡把一般暫存器換成元件庫裡的掃描版本，再把它們接起來。每組測試分三個動作：</p>
+    <ol class="pts">
+      <li><strong>掃入（scan_en = 1）：</strong>一拍推一位，把想要的狀態填滿整條鏈。</li>
+      <li><strong>擷取（scan_en = 0，只一拍）：</strong>讓邏輯閘照常算一次，結果存回暫存器。</li>
+      <li><strong>掃出（scan_en = 1）：</strong>一拍讀一位，和標準答案比。同時把下一組推進去，所以不浪費時間。</li>
+    </ol>
+    <h3>自己操作一次</h3>
+    <p>四個暫存器、三個邏輯閘。先選一個故障，再選要推入的四個位元，然後一拍一拍走。壞晶片和好晶片的值不同時，會以紅字標出。</p>
+    <div class="fig" id="toy">
+      <div class="row"><label>這顆晶片壞在 <select id="fs"></select></label>
+        <span>推入</span><div class="presets" id="bt"></div>
+        <div class="presets"><button type="button" id="st">下一拍</button><button type="button" id="al">跑完這一組</button><button type="button" id="rs">重來</button></div></div>
+      <svg class="wide" id="tv" viewBox="0 0 1000 340" role="img" aria-label="四個暫存器串成的掃描鏈與三個邏輯閘"></svg>
+      <p id="ts" aria-live="polite" style="font-size:15px;margin:8px 0"></p>
+      <p class="ph" style="margin-top:12px">跑完的測試累計能抓到幾個故障：<span id="tn"></span></p>
+      <ul class="flt" id="fl"></ul>
+      <p class="cap">共 14 個故障：7 個接點，各有卡 0、卡 1。試試看最少用幾組測試全部抓到。窮舉的答案是 3 組，例如 0010、1000、1101。A 到 D 的故障假設壞在「暫存器接到邏輯閘」那一段，不影響掃描鏈本身。</p>
+    </div>
+    <ul class="pts">
+      <li>選「G1 卡在 0」，推入 1100，抓得到。改推 1110 就抓不到：C = 1 讓 G2 不管怎樣都是 1，<strong>錯誤被蓋掉了</strong>。</li>
+      <li>推入 0000 也抓不到：G1 本來就該是 0，<strong>故障沒被激發</strong>。</li>
+    </ul>
+  </section>
+
+  <section id="atpg">
+    <h2><span class="sid">S_5</span>自動產生測試：反過來問「怎樣才會露餡」</h2>
+    <p>有了掃描鏈，每組測試都只是「給定輸入，過一次邏輯閘，看輸出」。工具就能對每個故障反推：哪一組輸入會讓好壞兩顆晶片的答案不同？這就是 ATPG。</p>
+    <p>我照這個流程做了一遍：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>步驟</th><th>結果</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td>1. 先丟 1,000 組隨機資料</td><td>抓到 4,173 個（97.6%）</td><td>好抓的先抓完，其中只有 92 組有貢獻</td></tr>
+        <tr><td>2. 剩下 103 個逐一求解</td><td>98 個有解，產生 98 組測試</td><td>每個故障寫成邏輯式，交給 SAT 求解器</td></tr>
+        <tr><td>3. 無解的</td><td><strong>5 個，證明測不到</strong></td><td>那些接線在邏輯上多餘，壞了也不影響任何結果</td></tr>
+        <tr><td>4. 壓縮</td><td><strong>66 組</strong>，仍抓到 4,271 個</td><td>打亂順序重跑，丟掉沒有新貢獻的</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tiles4">
+      <div><span>故障覆蓋率</span><b>99.88%</b></div><div><span>測得到的抓到幾成</span><b>100%</b></div><div><span>測試組數</span><b>66</b></div><div><span>電腦計算時間</span><b>不到 1 秒</b></div>
+    </div>
+    <ul class="pts">
+      <li><strong>全程不需要懂這顆電路在做什麼。</strong>功能測試要有人想到「連續 256 對 −128」；ATPG 只看網表。</li>
+      <li><strong>證明測不到，和還沒找到，是兩回事。</strong>前者可以從分母扣掉，後者不行。商用工具跑太久放棄的，要列為未解決。</li>
+      <li><strong>壞掉時還能反推位置。</strong>哪幾組失敗、哪幾個位元不同，可以縮小到少數幾個接點，工廠據此改善製程。</li>
+    </ul>
+    <h3>真的接起來驗一次</h3>
+    <p>上面是用我寫的故障模擬器算的。另外把 59 個暫存器真的換成掃描版、接成一條，用另一套模擬器逐位元推入推出：</p>
+    <ul class="pts">
+      <li>66 組測試共 4,019 拍，沒有出現未知值。</li>
+      <li>隨機挑 200 個故障植入網表，200 個都被抓到，和故障模擬器的預測一致。</li>
+      <li>關掉測試模式後，和原始 RTL 平行跑 20 萬拍隨機輸入，沒有任何一拍不同。</li>
+    </ul>
+  </section>
+
+  <section id="more">
+    <h2><span class="sid">S_6</span>固定故障滿分，還是不夠</h2>
+    <p>很多瑕疵不會讓接點卡死，只會讓它<strong>變慢</strong>：接線變細、接點接觸不良。慢慢測是好的，全速跑就錯。這要用轉態故障來抓：先放一個值，再切換，然後在一個正常時脈週期後立刻擷取。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>測試組</th><th class="num">組數</th><th class="num">固定故障</th><th class="num">轉態故障</th></tr></thead>
+      <tbody>
+        <tr><td>只針對固定故障產生</td><td class="num">66</td><td class="num"><span class="up">99.9%</span></td><td class="num"><strong>78.2%</strong></td></tr>
+        <tr><td>只針對轉態故障產生</td><td class="num">116</td><td class="num">98.7%</td><td class="num"><span class="up">95.7%</span>（測得到的全抓到）</td></tr>
+      </tbody>
+    </table></div>
+    <p>轉態故障有 184 個證明測不到。主要限制是第二拍的狀態必須由電路自己算出來，不能任意指定，而且我讓外部輸入在兩拍之間不變。</p>
+    <h3>越來越細的假設</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>故障模型</th><th>假設怎麼壞</th><th>特點</th></tr></thead>
+      <tbody>
+        <tr><td><strong>固定</strong></td><td>接點卡在 0 或 1</td><td>基本款，一定要做</td></tr>
+        <tr><td><strong>轉態</strong></td><td>單一接點變慢</td><td>要用全速時脈擷取</td></tr>
+        <tr><td><strong>路徑延遲</strong></td><td>整條路徑累積起來太慢</td><td>只挑最關鍵的路徑</td></tr>
+        <tr><td><strong>橋接</strong></td><td>相鄰兩條線短路</td><td>需要佈局資料，知道誰在誰旁邊</td></tr>
+        <tr><td><strong>元件內部（cell-aware）</strong></td><td>標準元件裡面的電晶體或接點壞掉</td><td>要先對元件庫逐顆做分析</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><p><strong>實際量產的證據：</strong>AMD 一款 32 奈米筆電處理器測了 80 萬顆，在原本的固定與轉態測試都通過之後，再加元件內部測試，又多抓出壞晶片，相當於每百萬顆少漏 885 顆。</p></div>
+    <h3>漏掉的會去哪裡</h3>
+    <p>Google 在 2021 年的論文說，每幾千台機器裡會有幾顆 CPU 核心偶爾算錯，而且沒有任何錯誤訊息。Meta 在 2022 年的論文給的數字是約千分之一；它更早的一個案例是，某顆 CPU 的第 59 號核心算 1.1 的 53 次方取整數，得到 0。這類 SDC 不全是出廠測試漏掉的，也有用久才出現的，但都指向同一件事：<strong>通過測試不等於沒有瑕疵</strong>。訓練 AI 模型動輒上萬顆晶片一起算，這種錯特別麻煩。</p>
+  </section>
+
+  <section id="mem">
+    <h2><span class="sid">S_7</span>記憶體：讓晶片自己測自己</h2>
+    <p>AI 晶片常有一大塊面積是 SRAM。它不用掃描鏈測，原因有兩個：裡面的儲存格不是暫存器，串不起來；而且它排得最密，會有「寫這一格，隔壁跟著變」的特殊壞法。</p>
+    <p>做法是在記憶體旁邊放一個小控制器，全速讀寫每個位址並自己比對。重點在<strong>走的順序</strong>。最常用的 March C−，每個位址共操作 10 次：</p>
+    <pre class="sv">↕ 寫0      <span class="c">// 全部清成 0，方向不拘</span>
+↑ 讀0 寫1  <span class="c">// 位址由小到大：確認是 0，改成 1</span>
+↑ 讀1 寫0
+↓ 讀0 寫1  <span class="c">// 位址由大到小，再來一次</span>
+↓ 讀1 寫0
+↕ 讀0      <span class="c">// 最後確認全是 0</span></pre>
+    <p>我用一塊 16 格的小記憶體，把每種壞法的所有組合都試過一遍：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>壞法</th><th class="num">共幾種</th><th class="num">全寫 0 讀、全寫 1 讀（4N）</th><th class="num">MATS+（5N）</th><th class="num">March C−（10N）</th></tr></thead>
+      <tbody>
+        <tr><td>某格卡在 0 或 1</td><td class="num">32</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
+        <tr><td>某格變不過去（0→1 或 1→0）</td><td class="num">32</td><td class="num">50%</td><td class="num">50%</td><td class="num">100%</td></tr>
+        <tr><td>位址解碼錯，存取到別格</td><td class="num">752</td><td class="num">4%</td><td class="num">100%</td><td class="num">100%</td></tr>
+        <tr><td>隔壁是某個值時，這格被強迫改變</td><td class="num">960</td><td class="num">63%</td><td class="num">75%</td><td class="num">100%</td></tr>
+        <tr><td>隔壁一變，這格跟著反轉</td><td class="num">480</td><td class="num">25%</td><td class="num">75%</td><td class="num">100%</td></tr>
+        <tr><td>隔壁一變，這格被設成固定值</td><td class="num">960</td><td class="num">13%</td><td class="num">38%</td><td class="num">100%</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>最直覺的測法幾乎沒測到位址。</strong>每格都寫一樣的值，存取到別格也看不出來。</li>
+      <li><strong>走兩個方向是關鍵。</strong>干擾可能來自前面或後面的位址。我把 March C− 改成全部由小到大走，最後一列就從 100% 掉到 50%。</li>
+      <li><strong>March C− 也不是萬能。</strong>上表是它本來就設計來抓的。更複雜的動態故障，要用更長的序列。</li>
+    </ul>
+    <h3>測到壞的，還能修</h3>
+    <p>大型記憶體通常多做幾條備用的行或列。BIST 找到壞的位址後，把它記進一次性熔絲，以後存取那裡就自動轉到備用的。<strong>所以記憶體的測試不只是篩選，還直接提高良率。</strong></p>
+  </section>
+
+  <section id="time">
+    <h2><span class="sid">S_8</span>測試時間：真正的戰場</h2>
+    <p class="formula">測試拍數 ≈ 測試組數 ×（最長那條鏈的長度 ＋ 1）＋ 最後一次掃出</p>
+    <p>本頁的電路用一條 59 級的鏈，需要 66 × 60 ＋ 59 ＝ 4,019 拍，其中 98% 花在推資料。切成 4 條，最長 15 級，就降到 1,071 拍。鏈越多越快，但每條都要一進一出兩支腳位，而腳位不夠用。</p>
+    <h3>壓縮：外面幾條，裡面幾百條</h3>
+    <p>每組測試真正重要的位元通常只占極少數，其他填什麼都行。所以可以在晶片裡放一個解壓縮電路，用少少的外部資料展開成大量內部短鏈；出口再放一個壓縮器，把結果合併成少數位元。拉動看看：</p>
+    <div class="fig">
+      <label class="ctl"><span>暫存器數</span><input type="range" id="q1" min="5" max="8" step="0.1" value="7"><output id="o1"></output></label>
+      <label class="ctl"><span>測試組數</span><input type="range" id="q2" min="3" max="5" step="0.1" value="4"><output id="o2"></output></label>
+      <label class="ctl"><span>外部鏈數</span><input type="range" id="q3" min="1" max="64" step="1" value="8"><output id="o3"></output></label>
+      <label class="ctl"><span>壓縮倍率</span><input type="range" id="q4" min="0" max="2.5" step="0.1" value="2"><output id="o4"></output></label>
+      <div class="tiles4"><div><span>每條內部鏈長度</span><b id="r1"></b></div><div><span>不壓縮的測試時間</span><b id="r2"></b></div><div><span>壓縮後</span><b id="r3"></b></div><div><span>內部鏈數</span><b id="r4"></b></div></div>
+      <p class="cap">假設推資料的時脈是 100 MHz，而且壓縮後組數不變；實際上壓縮越兇，組數通常會增加。預設值是示範用的假設，不是某顆真實晶片。</p>
+    </div>
+    <p>工具商 Siemens 宣稱壓縮常可達 100 倍以上，這是廠商說法。</p>
+  </section>
+
+  <section id="cost">
+    <h2><span class="sid">S_9</span>代價：面積、速度、功耗、安全</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>項目</th><th>本頁實測</th><th>怎麼處理</th></tr></thead>
+      <tbody>
+        <tr><td><strong>面積</strong></td><td>暫存器換成掃描版，總面積 5,456 → 5,826 µm²，<strong>多 6.8%</strong>；還沒算壓縮與 BIST 電路</td><td>暫存器占比越高，代價越大</td></tr>
+        <tr><td><strong>速度</strong></td><td>暫存器前多一個開關，資料要<strong>早到約 0.06 到 0.19 奈秒</strong>（可重置型，典型製程角）</td><td>合成時就要用掃描版暫存器估時序，不能事後才換</td></tr>
+        <tr><td><strong>推資料時的功耗</strong></td><td>平均每拍 31% 的接線在翻轉；全速運算時是 32%</td><td>分批推入、放慢時脈、把不重要的位元填成和前一位相同</td></tr>
+        <tr><td><strong>安全</strong></td><td>（未實測）</td><td>出貨後鎖住測試模式</td></tr>
+      </tbody>
+    </table></div>
+    <h3>功耗：教科書說會高很多，這裡卻一樣？</h3>
+    <p>文獻常說測試功耗明顯高於正常使用。我量到的幾乎相同，原因是這顆電路全速運算時本來就整顆在動。真正的晶片平常大多數區塊閒置或關掉時脈，測試卻讓它們<strong>全部同時</strong>翻轉，差距才拉開。供電被拉低時，好晶片也會被誤判成壞的。</p>
+    <h3>時脈閘控要留後門</h3>
+    <p>〈<a href="logic_synthesis.html">邏輯合成</a>〉用 ICG 省電，沒資料就關時脈。但推掃描鏈時每個暫存器都需要時脈，所以 ICG 要多一支「測試時強制打開」的輸入。漏接的話，那一段鏈就推不動。</p>
+    <h3>後門也是別人的門</h3>
+    <p>能讀出所有暫存器，就能讀出加密運算的中間值。2004 年就有研究用掃描鏈取出 DES 加密晶片的金鑰。常見對策是出貨前用熔絲關閉、要求認證，或進入測試模式時先清掉金鑰。</p>
+  </section>
+
+  <section id="dppm">
+    <h2><span class="sid">S_10</span>覆蓋率要多高才夠：漏網率試算</h2>
+    <p>測試沒抓到的壞晶片會被當成好的出貨。常用的 Williams–Brown 公式（1981）把良率、覆蓋率和漏網率連起來：</p>
+    <p class="formula">漏網率 ＝ 1 − 良率<sup>（1 − 覆蓋率）</sup></p>
+    <div class="fig">
+      <label class="ctl"><span>良率</span><input type="range" id="y1" min="20" max="98" step="1" value="60"><output id="y1o"></output></label>
+      <label class="ctl"><span>故障覆蓋率</span><input type="range" id="y2" min="0" max="3" step="0.05" value="2"><output id="y2o"></output></label>
+      <div class="tiles4" style="grid-template-columns:repeat(3,1fr)"><div><span>每百萬顆出貨有幾顆壞的（DPPM）</span><b id="d1"></b></div><div><span>1 萬顆的叢集裡約有</span><b id="d2"></b></div><div><span>要壓到 100 DPPM，覆蓋率需要</span><b id="d3"></b></div></div>
+    </div>
+    <ul class="pts">
+      <li><strong>90% 看起來高，其實很糟。</strong>良率 60% 時，每 20 顆出貨就約有 1 顆是壞的。</li>
+      <li><strong>晶片越大越吃虧。</strong>大晶片良率低，要達到同樣的品質，覆蓋率要更高。</li>
+      <li><strong>這是粗估。</strong>它假設故障互相獨立，而且真的瑕疵都像固定故障。S_6 已經看到，兩者並不相等。</li>
+    </ul>
+  </section>
+
+  <section id="chip">
+    <h2><span class="sid">S_11</span>從模組到整顆晶片</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>層級</th><th>多了什麼問題</th><th>做法</th></tr></thead>
+      <tbody>
+        <tr><td><strong>單一核心</strong></td><td>和鄰居連在一起，測它會受別人影響</td><td>邊界加一圈隔離電路，單獨測</td></tr>
+        <tr><td><strong>整顆晶片</strong></td><td>上百個一樣的核心，腳位不夠一次測</td><td>測試資料用共用匯流排送，相同的核心一起測</td></tr>
+        <tr><td><strong>封裝：多晶片、HBM</strong></td><td>一顆壞的會賠上整個封裝</td><td>封裝前先把每顆裸晶測好，封裝後再測晶片間的連線</td></tr>
+        <tr><td><strong>電路板</strong></td><td>焊點藏在晶片下面，看不到</td><td>邊界掃描：由晶片腳位送出 0 和 1，看對面收不收得到</td></tr>
+        <tr><td><strong>出貨之後</strong></td><td>用久了才壞</td><td>開機時或閒置時再跑一次 BIST；車用晶片常這樣做</td></tr>
+      </tbody>
+    </table></div>
+    <h3>壞了一塊，不一定要整顆丟掉</h3>
+    <p>AI 晶片由大量相同的核心組成。測試能精確指出壞的是哪一個，就可以關掉它，其他照賣。NVIDIA H100 的晶粒上有 144 個運算單元，產品只開 132 個；Cerebras 整片晶圓的 WSE-3 做了 97 萬個核心，啟用 90 萬個。<strong>沒有 DFT，就不知道該關哪一個，這種設計也就不成立。</strong></p>
+  </section>
+
+  <section id="done">
+    <h2><span class="sid">S_12</span>交件前檢查，與常見錯誤</h2>
+    <ol class="pts">
+      <li><strong>所有暫存器都在鏈上。</strong>不在的逐一說明原因。</li>
+      <li><strong>掃描鏈先自測。</strong>推一串 0011 進去，原樣出來才往下測。鏈本身斷了，後面的結果都沒有意義。</li>
+      <li><strong>測試時，時脈和重置由外部直接控制。</strong>不能由內部邏輯產生。</li>
+      <li><strong>固定與轉態覆蓋率達標。</strong>沒抓到的分成「證明測不到」與「還沒解決」。</li>
+      <li><strong>測試資料用門級網表重新模擬過。</strong>標準答案錯了，會把好晶片全部丟掉。</li>
+      <li><strong>每塊記憶體都有 BIST，</strong>大的還要有備用行列與修復流程。</li>
+      <li><strong>關掉測試模式後，功能與原本相同。</strong>這是下一步等價檢查的項目之一。</li>
+      <li><strong>推資料的功耗與總測試時間都算過。</strong></li>
+    </ol>
+    <h3>常見錯誤</h3>
+    <ul class="pts">
+      <li><strong>留到最後才想到。</strong>時序已經收好才換掃描暫存器，又要重來一輪。</li>
+      <li><strong>未知值流進壓縮器。</strong>沒初始化的記憶體輸出一個不確定的位元，合併之後會毀掉整組結果。要在源頭擋掉。</li>
+      <li><strong>兩級之間保持時間不足。</strong>掃描鏈相鄰暫存器中間沒有邏輯，資料跑太快，會一拍穿過兩級。這種錯放慢時脈也救不了。</li>
+      <li><strong>只看覆蓋率數字。</strong>把難測的故障從分母拿掉，數字也會變漂亮。要看排除清單。</li>
+    </ul>
+    <div class="callout"><p><strong>AI 在這一步能幫多少？</strong>插入掃描鏈和 ATPG 早就自動化了，本來就不靠人手寫。比較有空間的是分析失敗資料、調整壓縮與排程這類反覆嘗試的工作。難的仍是判斷：該假設哪些壞法、多少漏網率可以接受、測試時間值多少錢。</p></div>
+    <p>下一步是合成後檢查：確認插入測試電路後，時序仍然達標、功能沒有改變。完整的 13 個步驟見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉，上一步見〈<a href="logic_synthesis.html">邏輯合成</a>〉。</p>
+  </section>
+
+  <section id="src">
+    <h2><span class="sid">S_13</span>資料說明</h2>
+    <ul class="pts">
+      <li>整理時點 2026-12-27。電路是〈RTL 編寫〉的教學模組，不是真實產品；比例只適用這顆電路，不能推論到其他設計。</li>
+      <li><strong>合成</strong>用 Yosys 0.72 與 sky130_fd_sc_hd 元件庫（典型製程角，25°C、1.8 V），沒有加時脈閘控，也沒有做速度最佳化，所以面積和上一篇各版本略有不同。</li>
+      <li><strong>故障清單</strong>沒有合併等價故障，不含時脈、重置與掃描專用接腳。功能測試那幾列假設開機時所有暫存器都是 0，且每一拍都比對所有輸出腳，對功能測試有利。</li>
+      <li><strong>故障模擬與 ATPG</strong>是為本頁自寫的程式，求解用 CaDiCaL。以 Icarus Verilog 12.0 對插入掃描鏈的網表做獨立覆核，抽查 200 個輸出端故障全部一致。商用工具的演算法與壓縮效果會更好。</li>
+      <li><strong>等價性</strong>是 20 萬拍隨機模擬比對，不是形式證明；我試過形式證明，在合理時間內沒跑完。</li>
+      <li><strong>轉態故障</strong>採「擷取觸發」方式，兩拍之間外部輸入不變，只看暫存器、不看輸出腳。</li>
+      <li><strong>功耗</strong>以每拍翻轉的接線數近似，沒有依電容加權，不是瓦數。<strong>速度代價</strong>取自元件庫的 setup time 表，輸入轉換時間 0.01 奈秒那一格，上升與下降兩種。</li>
+      <li><strong>記憶體實驗</strong>為 16 個一位元的格子，每種故障在初始值全 0 與全 1 下都抓到才算。</li>
+      <li>AMD 數字取自論文作者在 Electronic Design 的文章；SDC 數字取自論文全文。H100 與 WSE-3 的數字來自 Cerebras 與其轉述，未另外查證。S_1、S_6、S_11 的分類表與 S_12 的清單是業界通用做法的整理，沒有逐項附來源。</li>
+    </ul>
+    <h3>來源與延伸閱讀</h3>
+    <ul class="src">
+      <li><a href="https://www.electronicdesign.com/home/article/21202673/reducing-defect-rates-with-cell-aware-testing">Reducing Defect Rates With Cell-Aware Testing，Electronic Design（AMD 32 奈米、80 萬顆的量產結果）</a></li>
+      <li><a href="https://research.google/pubs/pub50337/">Hochschild 等人（Google），Cores that don't count，HotOS 2021</a></li>
+      <li>Meta：<a href="https://arxiv.org/abs/2102.11245">Silent Data Corruptions at Scale，2021</a>、<a href="https://arxiv.org/abs/2203.08989">Detecting silent data corruptions in the wild，2022</a></li>
+      <li><a href="https://eprint.iacr.org/2004/083">Yang、Wu、Karri，Scan Based Side Channel Attack on Data Encryption Standard，2004</a></li>
+      <li><a href="https://www.bohrium.com/paper-details/defect-level-as-a-function-of-fault-coverage/811968602931462145-2507">Williams、Brown，Defect Level as a Function of Fault Coverage，IEEE Transactions on Computers，1981（摘要頁）</a></li>
+      <li><a href="https://ijeecs.iaescore.com/index.php/IJEECS/article/download/45654/19928">掃描推入功耗的文獻回顧，IJEECS，2026</a></li>
+      <li><a href="https://eda.sw.siemens.com/en-US/ic/tessent/test/testkompress">Siemens Tessent TestKompress（壓縮倍率，廠商說法）</a>、<a href="https://cerebras.ai/blog/100x-defect-tolerance-how-cerebras-solved-the-yield-problem">Cerebras：100x Defect Tolerance（核心數，廠商說法）</a></li>
+      <li><a href="https://ti.com/lit/an/scta028/scta028.pdf">Texas Instruments，IEEE 1149.1 與邊界掃描應用文件</a></li>
+      <li>工具：<a href="https://yosyshq.readthedocs.io/projects/yosys/en/latest/">Yosys</a>、<a href="https://github.com/steveicarus/iverilog">Icarus Verilog</a>、<a href="https://github.com/pysathq/pysat">PySAT</a>（皆免費）</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© <span id="y"></span> ongtsinging24</span>
+    <span><a href="./">回半導體設計分類</a> · <a href="../">回首頁</a></span>
+  </footer>
+</div>
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+const $ = id => document.getElementById(id);
+/* 曲線實測資料：s＝掃描測試逐組累計覆蓋率（%），n＝鏈長；f、b＝功能測試 [拍數, 覆蓋率] */
+const CV=[{"s":[35.97,55.5,67.49,73.43,77.85,81.31,84.24,86.88,88.7,90.04,91.32,92.4,93.36,94.13,94.78,95.23,95.63,96.0,96.38,96.7,96.94,97.15,97.33,97.52,97.71,97.87,98.04,98.18,98.29,98.41,98.5,98.6,98.69,98.76,98.83,98.9,98.97,99.04,99.11,99.18,99.23,99.28,99.32,99.37,99.39,99.42,99.44,99.46,99.49,99.51,99.53,99.56,99.58,99.6,99.63,99.65,99.67,99.7,99.72,99.74,99.77,99.79,99.81,99.84,99.86,99.88],"n":59,"f":[[1,0.84],[2,5.47],[3,5.78],[4,5.99],[5,28.98],[6,44.88],[7,45.39],[8,54.65],[9,63.7],[10,66.25],[12,68.12],[13,69.2],[15,71.35],[17,74.18],[19,75.12],[21,76.96],[24,78.2],[27,79.19],[31,79.58],[35,79.89],[39,80.33],[44,80.89],[50,89.57],[56,90.04],[64,90.2],[72,90.34],[81,90.41],[92,90.79],[104,90.86],[118,90.9],[133,91.11],[150,91.18],[170,91.21],[192,93.1],[216,93.12],[245,93.22],[276,93.36],[312,93.73],[353,96.19],[399,96.19],[451,96.19],[509,96.33],[576,96.68],[650,96.68],[735,97.08],[830,97.08],[938,97.08],[1060,97.64],[1198,97.64],[1354,97.64],[1530,97.66],[1729,97.66],[1954,97.78],[2208,97.78],[2495,97.78],[2819,97.78],[3185,97.78],[3600,97.78],[4068,98.18],[4596,98.25],[5194,98.25],[5869,98.25],[6632,98.36],[7494,98.39],[8468,98.39],[9569,98.39],[10813,98.39],[12219,98.39],[13808,98.39],[15603,98.39],[17631,98.39],[19923,98.39],[22513,98.39],[25440,98.39],[28747,98.39],[32484,98.41],[36707,98.41],[41479,98.41],[46871,98.41],[52964,98.41],[59849,98.41],[67630,98.41],[68978,98.41]],"b":[[1,0.84],[2,5.22],[3,5.22],[4,5.43],[5,25.42],[6,34.38],[7,37.0],[8,38.61],[9,38.84],[10,38.89],[12,40.62],[13,41.21],[15,43.29],[17,43.38],[19,43.5],[21,43.85],[24,44.62],[27,44.74],[31,45.04],[35,45.18],[39,46.4],[44,46.4],[50,46.4],[56,46.4],[64,46.4],[72,47.15],[81,47.19],[92,47.19],[104,47.31],[118,47.31],[133,48.9],[150,49.56],[170,49.58],[192,49.58],[216,49.7],[245,49.74],[276,52.32],[312,52.32],[353,52.32],[399,52.32],[451,52.32],[509,52.32],[576,52.69],[650,52.69],[735,52.69],[830,52.92],[938,52.92],[1060,52.97],[1198,52.97],[1354,53.04],[1530,53.04],[1729,53.06],[1954,53.06],[2208,53.06],[2495,53.06],[2819,53.06],[3185,53.06],[3600,53.06],[4068,53.06],[4596,53.06],[5194,53.06],[5869,53.06],[6632,53.06],[7494,53.06],[8468,53.58],[9569,53.58],[10813,53.58],[12219,53.58],[13808,53.58],[15603,53.58],[17631,53.58],[19923,53.58],[22513,53.58],[25440,53.58],[28747,53.58],[32484,53.58],[36707,53.58],[41479,53.58],[46871,53.58],[52000,53.58]]},{"s":[35.77,56.89,67.06,73.4,77.34,80.52,83.39,86.0,88.04,89.65,90.78,91.69,92.57,93.34,93.93,94.45,94.86,95.2,95.54,95.85,96.13,96.38,96.58,96.76,96.94,97.1,97.24,97.35,97.46,97.55,97.64,97.73,97.83,97.92,98.01,98.1,98.19,98.28,98.37,98.46,98.55,98.64,98.73,98.82,98.89,98.96,99.0,99.05,99.09,99.14,99.18,99.23,99.25,99.28,99.3,99.32,99.34,99.37,99.39,99.41,99.43,99.46,99.48,99.5,99.52,99.55,99.57,99.59,99.61,99.64,99.66,99.68,99.71,99.73,99.75,99.77,99.8,99.82,99.84,99.86,99.89,99.89,99.89],"n":67,"f":[[1,0.82],[2,5.32],[3,5.62],[4,5.82],[5,27.73],[6,42.8],[7,43.23],[8,52.67],[9,60.85],[10,63.07],[12,64.54],[13,65.43],[15,67.26],[17,69.91],[19,70.71],[21,72.5],[24,73.52],[27,74.29],[31,74.92],[35,75.1],[39,75.44],[44,75.83],[50,83.78],[56,84.21],[64,84.39],[72,84.55],[81,84.73],[92,85.14],[104,85.23],[118,85.25],[133,85.43],[150,85.5],[170,85.55],[192,86.0],[216,86.0],[245,86.09],[276,86.09],[312,86.18],[353,86.54],[399,86.54],[451,86.54],[509,86.57],[576,86.57],[650,86.59],[735,86.93],[830,87.0],[938,87.0],[1060,87.04],[1198,87.06],[1354,87.06],[1530,87.27],[1729,87.27],[1954,87.27],[2208,87.27],[2495,87.27],[2819,87.68],[3185,87.7],[3600,87.7],[4068,87.7],[4596,87.7],[5194,87.7],[5869,87.95],[6632,87.95],[7494,87.95],[8468,87.95],[9569,88.04],[10813,88.04],[12219,88.26],[13808,88.29],[15603,88.56],[17631,88.9],[19923,88.9],[22513,89.15],[25440,89.15],[28747,89.15],[32484,89.15],[36707,89.24],[41479,89.26],[46871,92.75],[52964,92.8],[59849,92.86],[67630,92.95],[76422,93.07],[86357,93.18],[87050,95.65]]}];
+const NOTE=['原版：掃描鏈 4,019 拍到 99.9%；功能測試在同樣拍數是 98.2%，再跑 17 倍的時間也停在 98.4%。','放大版：功能測試在 100 拍後幾乎停住，要等計數器高位元動起來才再上升。掃描鏈 5,711 拍就到 99.9%。'];
+const X=k=>60+Math.log10(k)/5*900, Y=v=>320-v/100*290;
+let cur=[];
+function chart(c){
+  const d=CV[c], L=d.n+1, sc=d.s.map((v,i)=>[(i+1)*L+d.n,v]);
+  cur=[{n:'掃描鏈',k:'l1',p:sc},{n:'功能測試（最完整）',k:'l2',p:d.f}]; if(d.b) cur.push({n:'功能測試（小正數）',k:'l3',p:d.b});
+  let h='';
+  [0,25,50,75,100].forEach(v=>h+=`<line class="grid" x1="60" x2="960" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="52" y="${Y(v)+4}" text-anchor="end">${v}%</text>`);
+  [1,10,100,1000,10000,100000].forEach(k=>h+=`<text class="tick" x="${X(k)}" y="340" text-anchor="middle">${k.toLocaleString('en-US')}</text>`);
+  h+='<text class="tick" x="960" y="357" text-anchor="end">測試拍數</text>';
+  cur.forEach(s=>h+=`<path class="ln ${s.k}" d="M${s.p.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' L')}"/>`);
+  h+='<g id="hv"></g><rect class="hit" x="60" y="20" width="900" height="300"/>';
+  $('ch').innerHTML=h; $('cn').textContent=NOTE[c]; $('lg3').hidden=!d.b;
+  document.querySelectorAll('#cv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===c));
+}
+$('cv').onclick=e=>{const b=e.target.closest('button'); if(b) chart(+b.dataset.c);};
+$('ch').onpointermove=e=>{
+  const r=$('ch').getBoundingClientRect(), x=(e.clientX-r.left)/r.width*1000; if(x<60||x>960) return $('ch').onpointerleave();
+  const k=Math.pow(10,(x-60)/900*5), at=s=>{let v=null; for(const p of s.p){ if(p[0]<=k) v=p[1]; else break; } return v;};
+  $('hv').innerHTML=`<line class="cross" x1="${x}" x2="${x}" y1="20" y2="320"/>`;
+  $('tp').innerHTML=`第 ${Math.round(k).toLocaleString('en-US')} 拍`+cur.map(s=>{const v=at(s), end=k>s.p[s.p.length-1][0]; return `<br>${s.n}：<b>${v===null?'還沒有結果':v.toFixed(1)+'%'}</b>${end?'（已跑完）':''}`;}).join('');
+  $('tp').hidden=false; const px=e.clientX-r.left; $('tp').style.left=(px>r.width*.6?px-$('tp').offsetWidth-14:px+14)+'px'; $('tp').style.top=(r.height*.42)+'px';
+};
+$('ch').onpointerleave=()=>{$('tp').hidden=true; if($('hv')) $('hv').innerHTML='';};
+chart(1);
+
+/* 掃描鏈小電路：A&B=G1、G1|C=G2、G2^D=G3；擷取 A<=NOT C、B<=G2、C<=G3、D<=A */
+const PTS=['A','B','C','D','G1','G2','G3'], FL=PTS.flatMap(p=>[[p,0],[p,1]]);
+function logic(q,f){const v=(n,x)=>f&&f[0]===n?f[1]:x, A=v('A',q[0]),B=v('B',q[1]),C=v('C',q[2]),D=v('D',q[3]),g1=v('G1',A&B),g2=v('G2',g1|C),g3=v('G3',g2^D);return {A,B,C,D,G1:g1,G2:g2,G3:g3,nx:[1-C,g2,g3,A]};}
+let bits=[1,1,0,0], fi=8, t=0, good, bad, og, ob, got=new Set();
+$('fs').innerHTML=FL.map((f,i)=>`<option value="${i}">${f[0]} 卡在 ${f[1]}</option>`).join(''); $('fs').value=fi;
+function reset(){t=0;good=['-','-','-','-'];bad=['-','-','-','-'];og=[];ob=[];view();}
+function step(){
+  if(t>=9) return;
+  if(t<4){const b=bits[3-t]; good=[b,...good.slice(0,3)]; bad=[b,...bad.slice(0,3)];}
+  else if(t===4){good=logic(good).nx; bad=logic(bad,FL[fi]).nx;}
+  else {og.push(good[3]); ob.push(bad[3]); good=['-',...good.slice(0,3)]; bad=['-',...bad.slice(0,3)];}
+  t++;
+  if(t===9) FL.forEach((f,i)=>{if(logic(bits,f).nx.join()!==logic(bits).nx.join()) got.add(i);});
+  view();
+}
+function view(){
+  const F=FL[fi], full=t===4, G=full?logic(good):null, B=full?logic(bad,F):null, xs=[60,300,540,780];
+  const pair=(g,b,x,y,c)=>g===b?`<text class="${c}" x="${x}" y="${y}" text-anchor="middle">${g}</text>`:`<text class="${c}" x="${x}" y="${y}" text-anchor="middle">${g} <tspan class="err" style="fill:var(--bear)">✗${b}</tspan></text>`;
+  let h='<defs><marker id="sh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="scanh" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>';
+  [['M120,220 V75 H209'],['M360,220 V160 H260 V121'],['M310,85 H449'],['M600,220 V160 H500 V121'],['M550,85 H689'],['M840,220 V160 H740 V121'],['M790,85 H880']].forEach(p=>h+=`<path class="wire" d="${p[0]}" marker-end="url(#ah)"/>`);
+  [[210,'AND','G1'],[450,'OR','G2'],[690,'XOR','G3']].forEach(g=>h+=`<rect class="gate" x="${g[0]}" y="50" width="100" height="70"/><text class="hd" x="${g[0]+50}" y="82" text-anchor="middle">${g[2]}</text><text class="sub" x="${g[0]+50}" y="102" text-anchor="middle">${g[1]}</text>`);
+  h+='<path class="scan" d="M6,255 H59" marker-end="url(#sh)"/><path class="scan" d="M180,255 H299" marker-end="url(#sh)"/><path class="scan" d="M420,255 H539" marker-end="url(#sh)"/><path class="scan" d="M660,255 H779" marker-end="url(#sh)"/><path class="scan" d="M900,255 H985" marker-end="url(#sh)"/><text class="sub" x="6" y="244">掃入</text><text class="sub" x="985" y="244" text-anchor="end">掃出</text>';
+  ['NOT C','G2','G3','A'].forEach((s,i)=>{h+=`<rect class="ffb" x="${xs[i]}" y="220" width="120" height="70"/><text class="mono" x="${xs[i]+8}" y="236">${'ABCD'[i]}</text>`+pair(good[i],bad[i],xs[i]+60,266,'val')+`<text class="sub" x="${xs[i]+60}" y="310" text-anchor="middle">擷取時存入 ${s}</text>`;});
+  if(full){[['A',150,68],['B',300,152],['C',540,152],['D',780,152],['G1',380,76],['G2',620,76],['G3',835,76]].forEach(p=>h+=pair(G[p[0]],B[p[0]],p[1],p[2],'bv'));}
+  const pos={A:[120,190],B:[360,190],C:[600,190],D:[840,190],G1:[330,85],G2:[570,85],G3:[810,85]}[F[0]];
+  h+=`<circle cx="${pos[0]}" cy="${pos[1]}" r="6" style="fill:var(--bear)"/><text class="no" x="${pos[0]+(F[0][0]==='G'?-4:10)}" y="${pos[1]+(F[0][0]==='G'?24:4)}">卡 ${F[1]}</text>`;
+  $('tv').innerHTML=h;
+  const T=$('ts'), out=a=>[...a].reverse().join('')||'';
+  if(t===0) T.textContent='準備好了。按「下一拍」開始掃入，或直接跑完。';
+  else if(t<4) T.textContent=`掃入第 ${t} / 4 拍。最先推進去的位元會走到最遠的 D。`;
+  else if(t===4) T.textContent=`掃入完成，A B C D = ${bits.join('')}。線上標出各接點的值。下一拍把結果擷取回暫存器。`;
+  else if(t===5) T.textContent=good.join()===bad.join()?'擷取完成。好壞兩顆存到的值一樣，這一組測試分不出來。':'擷取完成。紅字的位元不同，故障已經被抓進暫存器，剩下推出來看。';
+  else if(t<9) T.textContent=`掃出第 ${t-5} / 4 拍，最先出來的是 D。`;
+  else {const m=og.join()!==ob.join(), L=logic(bits)[F[0]]; T.innerHTML=(m?'<span class="tag ok">抓到</span>':'<span class="tag bad">漏掉</span>')+`好晶片應為 <span class="mono">${out(og)}</span>，這顆讀到 <span class="mono">${out(ob)}</span>（依 A B C D 順序）。`+(m?'':L===F[1]?`原因：${F[0]} 本來就該是 ${F[1]}，故障沒有被激發。`:'原因：故障有激發，但錯誤在傳到暫存器之前被蓋掉了。');}
+  $('st').disabled=$('al').disabled=t>=9;
+  $('bt').innerHTML=bits.map((b,i)=>`<button type="button" data-i="${i}" aria-label="${'ABCD'[i]} 目前是 ${b}，點選切換">${'ABCD'[i]} = ${b}</button>`).join('');
+  $('tn').textContent=got.size+' / 14';
+  $('fl').innerHTML=FL.map((f,i)=>`<li class="${got.has(i)?'hit':''}">${f[0]} 卡 ${f[1]}</li>`).join('');
+}
+$('fs').onchange=e=>{fi=+e.target.value;reset();};
+$('bt').onclick=e=>{const b=e.target.closest('button'); if(b){bits[+b.dataset.i]^=1;reset();}};
+$('st').onclick=step; $('al').onclick=()=>{while(t<9)step();}; $('rs').onclick=()=>{got.clear();reset();};
+reset();
+
+/* 測試時間 */
+const big=n=>n>=1e8?(n/1e8).toFixed(1)+' 億':n>=1e4?Math.round(n/1e4).toLocaleString('en-US')+' 萬':Math.round(n).toLocaleString('en-US');
+const sec=s=>s>=1?s.toFixed(s<10?2:0)+' 秒':s>=1e-3?(s*1e3).toFixed(1)+' 毫秒':(s*1e6).toFixed(0)+' 微秒';
+function tt(){const ff=Math.pow(10,+$('q1').value), n=Math.round(Math.pow(10,+$('q2').value)), c=+$('q3').value, z=Math.pow(10,+$('q4').value), T=k=>{const L=Math.ceil(ff/k);return (n*(L+1)+L)/1e8;}, k=Math.round(c*z);
+  $('o1').textContent=big(ff); $('o2').textContent=n.toLocaleString('en-US'); $('o3').textContent=c+' 條'; $('o4').textContent=(z<10?z.toFixed(1):Math.round(z))+' 倍';
+  $('r1').textContent=Math.ceil(ff/k).toLocaleString('en-US'); $('r2').textContent=sec(T(c)); $('r3').textContent=sec(T(k)); $('r4').textContent=k.toLocaleString('en-US');}
+['q1','q2','q3','q4'].forEach(i=>$(i).oninput=tt); tt();
+/* 漏網率 */
+function dl(){const y=+$('y1').value/100, u=Math.pow(10,-(+$('y2').value)-1)*(1), c=1-u, d=1-Math.pow(y,u), need=1-Math.log(1-1e-4)/Math.log(y);
+  $('y1o').textContent=Math.round(y*100)+'%'; $('y2o').textContent=(c*100).toFixed(c>.999?3:c>.99?2:1)+'%';
+  $('d1').textContent=Math.round(d*1e6).toLocaleString('en-US'); $('d2').innerHTML=(d*1e4<10?(d*1e4).toFixed(1):Math.round(d*1e4).toLocaleString('en-US'))+' <small>顆壞的</small>'; $('d3').textContent=(need*100).toFixed(3)+'%';}
+['y1','y2'].forEach(i=>$(i).oninput=dl); $('y2').value=1; dl();
+</script>
+</body>
+</html>

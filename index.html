@@ -22,7 +22,7 @@
 
   <nav class="catnav" aria-label="分類">
     <div class="finder">
-      <input id="q" type="search" placeholder="搜尋 60 篇文章：標題、內容、標籤…" autocomplete="off" aria-label="搜尋文章">
+      <input id="q" type="search" placeholder="搜尋 61 篇文章：標題、內容、標籤…" autocomplete="off" aria-label="搜尋文章">
       <span id="qn" class="qn"></span>
     </div>
     <div class="super">
@@ -64,10 +64,10 @@
       </div>
     </div>
     <div class="super">
-      <div class="super-head"><span class="eng">Semiconductor</span><h2>半導體</h2><span class="sn">7 篇</span></div>
+      <div class="super-head"><span class="eng">Semiconductor</span><h2>半導體</h2><span class="sn">8 篇</span></div>
       <div class="tiles">
         <a class="tile g-semi" href="#c-semi">
-          <span class="tn">半導體設計</span><span class="tc">6</span>
+          <span class="tn">半導體設計</span><span class="tc">7</span>
           <span class="td">晶片怎麼設計出來、由誰設計：前後段流程，以及大廠自研晶片的分工。</span>
         </a>
         <a class="tile g-supply" href="#c-supply">
@@ -108,7 +108,7 @@
     <a class="chip g-microwave" href="#c-microwave">射頻與通訊原理<span>5</span></a>
     <a class="chip g-it" href="#c-it">IT<span>3</span></a>
     <a class="chip g-utility" href="#c-utility">工具<span>2</span></a>
-    <a class="chip g-semi" href="#c-semi">半導體設計<span>6</span></a>
+    <a class="chip g-semi" href="#c-semi">半導體設計<span>7</span></a>
     <a class="chip g-supply" href="#c-supply">半導體供應鏈<span>1</span></a>
     <a class="chip g-outdoor" href="#c-outdoor">戶外<span>16</span></a>
     <a class="chip g-health" href="#c-health">保健<span>1</span></a>
@@ -224,7 +224,7 @@
 
     <section class="cat g-semi" id="c-semi">
       <div class="cat-head">
-        <div class="ch-l"><span class="ch-super">半導體</span><h2>半導體設計</h2><span class="count">6</span></div>
+        <div class="ch-l"><span class="ch-super">半導體</span><h2>半導體設計</h2><span class="count">7</span></div>
         <p class="ch-d">晶片怎麼設計出來、由誰設計：前後段流程，以及大廠自研晶片的分工。</p>
         <a class="more" href="semiconductor/">分類頁 →</a>
       </div>
@@ -234,6 +234,7 @@
         <li data-s="rtl 編寫 · 寫成可合成的程式碼 晶片前段第 2 步：怎麼把微架構規格寫成可合成的 rtl。從 tpu 的乘加單元寫起，看 = 與 &lt;= 的差別、鎖存器怎麼長出來、切管線、狀態機、valid／ready 握手、跨時脈。範例都實際合成量過閘數，附可操作的握手互動表。 rtl systemverilog 合成 管線 握手 互動圖 講義 半導體設計 半導體"><a href="semiconductor/rtl_coding.html" title="晶片前段第 2 步：怎麼把微架構規格寫成可合成的 RTL。從 TPU 的乘加單元寫起，看 = 與 &lt;= 的差別、鎖存器怎麼長出來、切管線、狀態機、valid／ready 握手、跨時脈。範例都實際合成量過閘數，附可操作的握手互動表。"><span class="rt">RTL 編寫 · 寫成可合成的程式碼</span><span class="rk">講義</span></a></li>
         <li data-s="功能驗證 · 模擬比對規格 晶片前段第 3 步：怎麼確認 rtl 符合規格。把前一篇的乘加電路植入 10 個 bug，實測基本測試、隨機、邊界值、效能檢查各抓到幾個；示範程式碼覆蓋率 100% 仍漏掉 bug、斷言如何提早報錯、形式驗證能證明什麼。附可操作的抓蟲實驗表。 驗證 測試平台 覆蓋率 斷言 形式驗證 互動圖 講義 半導體設計 半導體"><a href="semiconductor/functional_verification.html" title="晶片前段第 3 步：怎麼確認 RTL 符合規格。把前一篇的乘加電路植入 10 個 bug，實測基本測試、隨機、邊界值、效能檢查各抓到幾個；示範程式碼覆蓋率 100% 仍漏掉 bug、斷言如何提早報錯、形式驗證能證明什麼。附可操作的抓蟲實驗表。"><span class="rt">功能驗證 · 模擬比對規格</span><span class="rk">講義</span></a></li>
         <li data-s="邏輯合成 · rtl 轉邏輯閘 晶片前段第 4 步：工具怎麼把 rtl 變成邏輯閘。用 skywater 130 奈米開源元件庫實際合成同一個內積電路 192 次，看面積與速度如何交換、時序報告怎麼讀、製程角與接線為何讓時脈砍半、切管線何時反而更省面積，並證明網表與 rtl 等價。附可操作的取捨曲線。 邏輯合成 標準元件 時序 製程角 等價檢查 互動圖 講義 半導體設計 半導體"><a href="semiconductor/logic_synthesis.html" title="晶片前段第 4 步：工具怎麼把 RTL 變成邏輯閘。用 SkyWater 130 奈米開源元件庫實際合成同一個內積電路 192 次，看面積與速度如何交換、時序報告怎麼讀、製程角與接線為何讓時脈砍半、切管線何時反而更省面積，並證明網表與 RTL 等價。附可操作的取捨曲線。"><span class="rt">邏輯合成 · RTL 轉邏輯閘</span><span class="rk">講義</span></a></li>
+        <li data-s="dft 插入 · 加入測試電路 晶片前段第 5 步：在電路裡加入測試電路，讓量產時能逐顆找出製造瑕疵。把內積電路植入 4,276 個故障，實測功能測試與掃描鏈各抓到多少；附可操作的掃描鏈、記憶體 march 測試、測試時間與漏網率試算。 dft 掃描鏈 atpg 記憶體自測 良率 互動圖 講義 半導體設計 半導體"><a href="semiconductor/dft_insertion.html" title="晶片前段第 5 步：在電路裡加入測試電路，讓量產時能逐顆找出製造瑕疵。把內積電路植入 4,276 個故障，實測功能測試與掃描鏈各抓到多少；附可操作的掃描鏈、記憶體 March 測試、測試時間與漏網率試算。"><span class="rt">DFT 插入 · 加入測試電路</span><span class="rk">講義</span></a></li>
         <li data-s="自研 ai 晶片的三種模式 · 誰自己做、誰找博通 google、amazon、microsoft、meta、openai、spacex 的自研 ai 晶片各走哪一種模式、協助者是誰（博通、邁威爾、聯發科、世芯、創意），並以 apple m 系列當全自研對照。附 ai 加速器五層光譜（通用 gpu 到固定功能 asic）、自主程度軸、可篩選的各家速查與 2026-12-22 收盤報價快照。 自研晶片 asic tpu 博通 設計服務 速查 半導體設計 半導體"><a href="semiconductor/ai_custom_chip_models.html" title="Google、Amazon、Microsoft、Meta、OpenAI、SpaceX 的自研 AI 晶片各走哪一種模式、協助者是誰（博通、邁威爾、聯發科、世芯、創意），並以 Apple M 系列當全自研對照。附 AI 加速器五層光譜（通用 GPU 到固定功能 ASIC）、自主程度軸、可篩選的各家速查與 2026-12-22 收盤報價快照。"><span class="rt">自研 AI 晶片的三種模式 · 誰自己做、誰找博通</span><span class="rk">速查</span></a></li>
       </ul>
     </section>
