@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平面與電源規劃｜定尺寸、鋪電源</title>
+<meta name="description" content="晶片後段第 1 步：晶片要多大、記憶體放哪裡、電怎麼送到每個元件。用 SkyWater 130 奈米的公開參數實測：記憶體擺錯線長加倍、晶片邊長加倍壓降變 4 倍、電壓少 12.5% 電路慢 49%。附可操作的擺放比較、壓降地圖與瞬間壓降波形。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6; --c1:#1C76B0; --c2:#B7791F;
+    --night:#6B5B95;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei";
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+      --night:#9C8CCB;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+    --night:#9C8CCB;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+  .verdict div{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--sheet);padding:14px 16px}
+  .verdict b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  .verdict span{font-size:15px;color:var(--muted)}
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.t{font-family:var(--mono);font-size:14px;white-space:nowrap}
+  td.num{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+  th.num{text-align:right}
+  td.up{color:var(--bull);font-weight:500}
+  td.dn{color:var(--bear);font-weight:500}
+  .mut{color:var(--muted)}
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  ul.pts,ol.pts{max-width:44em;padding-left:1.3em}
+  ul.pts li,ol.pts li{margin:6px 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;width:100%;height:auto}
+  .fig svg.wide{min-width:720px}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--sans);font-size:12px}
+  .fig svg text.hd{font-size:15px;font-weight:700}
+  .fig svg text.sub{fill:var(--muted);font-size:11px}
+  .fig svg text.mono{font-family:var(--mono);font-size:11px}
+  .fig svg text.ok{fill:var(--bull);font-weight:700}
+  .fig svg text.no{fill:var(--bear);font-weight:700}
+  .fig svg text.half{fill:var(--warn);font-weight:700}
+  .fig svg .box{fill:var(--sheet);stroke:var(--rule);stroke-width:1.2}
+  .fig svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+  .fig svg .arrh{fill:var(--muted)}
+  .fig svg .fe{fill:var(--accent)}
+  .fig svg .be{fill:var(--warn)}
+  .fig svg .back{stroke:var(--bear);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+  .fig svg .backh{fill:var(--bear)}
+  .fig svg text.bk{fill:var(--bear)}
+
+  ul.src{max-width:none;padding-left:1.3em;font-size:15px}
+  ul.src li{margin:4px 0;overflow-wrap:anywhere}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .verdict{grid-template-columns:1fr}
+    body{font-size:16px}
+  }
+
+  .verdict div:nth-child(2){border-top-color:var(--warn)}
+  .verdict div:nth-child(3){border-top-color:var(--night)}
+  section > p.formula{font-family:var(--mono);background:var(--soft);padding:10px 16px;border-left:4px solid var(--accent)}
+  section > p.cap{font-size:13px;color:var(--muted);max-width:none}
+  .fig svg .chip{fill:none;stroke:var(--muted);stroke-width:1.5}
+  .fig svg .off{fill:var(--sheet);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+  .fig svg .c1{fill:var(--c1)} .fig svg .c2{fill:var(--c2)} .fig svg .cn{fill:var(--muted)}
+  .plot{position:relative}
+  nav.toc ol{max-width:1280px;justify-content:center}
+  .fig svg text.tick{fill:var(--muted);font-size:12px} .fig svg text.lbl{font-size:13px}
+  .fig svg .grid,.fig svg .base{stroke:var(--rule);stroke-width:1}
+  .fig svg .roof{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .fig svg .ref{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+  .fig svg .pt{stroke:var(--paper);stroke-width:2}
+  .fig svg .p1,.fig svg .b1{fill:var(--c1)} .fig svg .p2{fill:var(--c2)}
+  .fig svg .hit{fill:transparent}
+  .tip{position:absolute;pointer-events:none;background:var(--sheet);border:1px solid var(--rule);padding:6px 10px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:2}
+  .ctl{display:grid;grid-template-columns:120px 1fr 190px;gap:14px;align-items:center;font-size:15px;margin:6px 0}
+  .ctl input{width:100%;accent-color:var(--accent)} .ctl output{font-family:var(--mono);font-size:14px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .presets button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .presets button[aria-pressed="true"]{background:var(--accent);color:var(--sheet);border-color:var(--accent)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:3px}
+  .legend .k1{background:var(--c1);border-radius:50%} .legend .k2{background:var(--c2);border-radius:50%}
+  .legend .kl{height:0;width:20px;border-top:2px solid var(--accent);vertical-align:4px;border-radius:0} .legend .kd{height:0;width:20px;border-top:2px dashed var(--muted);vertical-align:4px;border-radius:0}
+  .seg5{display:flex;gap:2px;height:28px} .seg5 div{border-radius:4px;color:#fff;font-size:13px;line-height:28px;padding-left:8px}
+  .seg5 div.s4{padding:0}
+  .s1{background:var(--c1)} .s2{background:var(--c2)} .s3{background:#6B5B95} .s4{background:#B23A3A} .s5{background:#6B7883}
+  .tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .tiles4 div{background:var(--sheet);border:1px solid var(--rule);padding:10px 14px} .tiles4 span{display:block;font-size:13px;color:var(--muted)} .tiles4 b{font-size:24px;line-height:1.3}
+  .tag{display:inline-block;font-size:13px;border:1px solid;padding:0 7px;margin-right:4px} .tag.ok{color:var(--bull)} .tag.bad{color:var(--bear)} .tag.mid{color:var(--warn)}
+  pre.sv{font-family:var(--mono);font-size:14px;line-height:1.6;background:var(--paper);border:1px solid var(--rule);padding:14px 16px;margin:14px 0;overflow-x:auto;tab-size:2}
+  pre.sv .k{color:var(--accent);font-weight:500} pre.sv .c{color:var(--muted)} pre.sv .n{color:var(--night)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} .two pre.sv{margin:0;font-size:13px}
+  .ph{margin:0 0 6px;font-weight:700;font-size:15px} .ph.bad{color:var(--bear)} .ph.ok{color:var(--bull)}
+  .pair > p{max-width:44em} .pair[hidden]{display:none} .pair h3{margin-top:14px}
+  td.bar{width:24%;min-width:120px;vertical-align:middle} td.bar i{display:block;height:14px;background:var(--c1);border-radius:0 4px 4px 0}
+  table.wave{font-size:14px} table.wave th{white-space:nowrap;font-weight:500} table.wave thead th,table.wave td{text-align:center} table.wave thead th:first-child{text-align:left}
+  table.wave td,table.wave th{vertical-align:middle} table.wave td{font-family:var(--mono);padding:5px 4px;border:1px solid var(--rule);color:var(--muted)} table.wave td.on{background:var(--soft);color:var(--ink);font-weight:500}
+  table.wave td.go{background:var(--bull);color:var(--sheet)} table.wave td.lost{background:var(--bear);color:var(--sheet)}
+  table.wave button{font:inherit;color:inherit;width:100%;min-width:34px;border:1px solid var(--accent);background:transparent;cursor:pointer;padding:2px 0} table.wave button:disabled{border-style:dashed;border-color:var(--muted);cursor:not-allowed}
+  .fig svg .dot{fill:var(--muted);opacity:.45} .fig svg .f1{fill:none;stroke:var(--c1);stroke-width:2} .fig svg .f2{fill:none;stroke:var(--c2);stroke-width:2}
+  .fig svg .tgt{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4} .fig svg .ring{fill:none;stroke:var(--ink);stroke-width:2}
+  .legend .kc{border-radius:0;height:0;width:20px;vertical-align:4px;border-top:2px solid var(--c1)} .legend .kc.b{border-color:var(--c2)} .legend .kg{background:var(--muted);opacity:.5;border-radius:50%}
+  .tiles4 small{font-size:13px;color:var(--muted);font-weight:400;display:block;line-height:1.5}
+  .tiles2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0} .tiles2 div{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--c1);padding:10px 14px} .tiles2 div+div{border-left-color:var(--c2)} .tiles2 span{display:block;font-size:13px;color:var(--muted)} .tiles2 b{font-size:22px}
+  .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px;margin:0 0 10px} .row .presets{margin:0}
+  .fig svg .hb{fill:var(--c1)} .fig svg .hb.bad{fill:var(--bear)} .fig svg .edge{stroke:var(--ink);stroke-width:2} .fig svg .win{fill:var(--bear);opacity:.16}
+  .fig svg .wire{stroke:var(--ink);stroke-width:1.6;fill:none} .fig svg .gate{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6}
+  .cells{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0} .cells button{font:inherit;font-family:var(--mono);font-size:13px;line-height:1.5;padding:6px 2px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .cells button:hover{border-color:var(--accent)} .cells button.same{border-color:var(--bull);background:var(--soft)} .cells button.diff{background:var(--bear);border-color:var(--bear);color:var(--sheet);font-weight:500}
+  .say{min-height:1.8em;font-size:15px;margin:8px 0 0}
+  .fig svg .vdd{fill:var(--c1)} .fig svg .vss{fill:var(--c2)} .fig svg .cell{fill:var(--soft);stroke:var(--rule)}
+  .lay{display:grid;grid-template-columns:minmax(0,480px) 1fr;gap:24px;align-items:start} .lay canvas{width:100%;height:auto;display:block;border:1px solid var(--rule)} .lay .tiles2{grid-template-columns:1fr}
+  #irc{cursor:crosshair;touch-action:manipulation} .ramp{height:12px;border:1px solid var(--rule)} .rl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#what">在做什麼</a></li>
+    <li><a href="#size">定尺寸</a></li>
+    <li><a href="#shape">形狀</a></li>
+    <li><a href="#macro">大型區塊</a></li>
+    <li><a href="#why">為何特別</a></li>
+    <li><a href="#grid">電源網格</a></li>
+    <li><a href="#ir">壓降</a></li>
+    <li><a href="#fix">怎麼補</a></li>
+    <li><a href="#dyn">瞬間</a></li>
+    <li><a href="#time">對時序</a></li>
+    <li><a href="#back">背面</a></li>
+    <li><a href="#done">交件檢查</a></li>
+    <li><a href="#src">資料說明</a></li>
+  </ol>
+</nav>
+<div class="wrap">
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">半導體設計</a> / 平面與電源規劃</div>
+  <header>
+    <p class="eyebrow">Semiconductor · Back End 07</p>
+    <h1>平面與電源規劃：定尺寸、鋪電源</h1>
+    <p class="lede">後段的第一步。電路第一次有了形狀：晶片多大、記憶體放哪、電從哪裡進來。框畫好之後，後面每一步都只能在框裡努力。</p>
+    <div class="verdict">
+      <div><b>擺法比工具重要</b><span>電路、面積、程式都一樣，只改 4 塊記憶體的擺法，總線長最多差一倍</span></div>
+      <div><b>越大，中間越缺電</b><span>從四邊供電，邊長加倍，壓降變 4 倍。大晶片只能從整面進電</span></div>
+      <div><b>電壓就是速度</b><span>電壓少 12.5%，同一個電路慢 49%。電源沒鋪好，前面的時序報告都不算數</span></div>
+    </div>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>平面規劃</dt><dd>floorplan，決定晶片多大、大型區塊放哪、接腳在哪一邊</dd>
+      <dt>標準元件</dt><dd>standard cell，邏輯閘與暫存器這類小元件，等高、排成一列一列</dd>
+      <dt>大型區塊</dt><dd>macro，事先做好、不能拆開的大塊，最常見的是記憶體</dd>
+      <dt>SRAM</dt><dd>Static Random-Access Memory，晶片內的靜態記憶體</dd>
+      <dt>使用率</dt><dd>utilization，元件面積占可用面積的比例；其餘留給接線與後續修改</dd>
+      <dt>線長</dt><dd>本頁指估計值：每條接線用「能框住所有端點的矩形」的長加寬來算（HPWL）</dd>
+      <dt>PDN</dt><dd>Power Delivery Network，電源網路，把電從晶片外送到每個元件</dd>
+      <dt>VDD／VSS</dt><dd>電源／接地，每個元件兩個都要接</dd>
+      <dt>IR drop</dt><dd>壓降：電流（I）流過有電阻（R）的金屬，電壓就變低</dd>
+      <dt>EM</dt><dd>Electromigration，電遷移：電流密度太高，長期把金屬原子推走，最後斷線</dd>
+      <dt>去耦電容</dt><dd>decoupling capacitor，放在元件旁邊的小蓄水池，應付瞬間用電</dd>
+    </dl>
+  </section>
+
+  <section id="what">
+    <h2><span class="sid">S_1</span>這一步在做什麼</h2>
+    <p>前六步的產出是一張「誰接誰」的清單，沒有形狀。這一步第一次在白紙上畫框，決定四件事：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>決定什麼</th><th>要回答的問題</th><th>定錯了會怎樣</th></tr></thead>
+      <tbody>
+        <tr><td><strong>尺寸與形狀</strong></td><td>元件占多少？空地留多少？</td><td>太小繞不完線，太大每顆都多花錢</td></tr>
+        <tr><td><strong>大型區塊的位置</strong></td><td>記憶體放哪、開口朝哪？</td><td>接線繞遠路，時序怎麼調都不過</td></tr>
+        <tr><td><strong>接腳的位置</strong></td><td>訊號從哪一邊進出？</td><td>和隔壁模組接不順</td></tr>
+        <tr><td><strong>電源網路</strong></td><td>金屬多寬、多密、從哪裡進電？</td><td>中間的元件電壓不夠，變慢甚至算錯</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>它花的時間不長，影響卻最大。</strong>後面的佈局、時脈、繞線都在這個框裡做；框畫錯，後面再努力也只能補一部分。</p>
+    <p>本頁沿用<a href="post_synthesis_checks.html">上一步檢查過的網表</a>（623 個元件），再配上 SkyWater 130 奈米製程公開的金屬電阻與電流上限，把每個決定實際算一遍。</p>
+  </section>
+
+  <section id="size">
+    <h2><span class="sid">S_2</span>定尺寸：先決定要留多少空地</h2>
+    <p class="formula">核心面積 ＝ 元件總面積 ÷ 使用率</p>
+    <p>元件面積是合成給的，5,833 µm²。使用率由你決定。我寫了一個簡單的擺放程式，每種使用率各跑四次：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>使用率</th><th class="num">核心邊長 µm</th><th class="num">核心面積 µm²</th><th></th><th class="num">總線長 mm</th></tr></thead>
+      <tbody>
+        <tr><td>40%</td><td class="num">121</td><td class="num">14,583</td><td class="bar"><i style="width:100%"></i></td><td class="num">7.26</td></tr>
+        <tr><td>50%</td><td class="num">108</td><td class="num">11,666</td><td class="bar"><i style="width:80%"></i></td><td class="num">6.52</td></tr>
+        <tr><td>60%</td><td class="num">99</td><td class="num">9,722</td><td class="bar"><i style="width:67%"></i></td><td class="num">5.89</td></tr>
+        <tr><td>70%</td><td class="num">91</td><td class="num">8,333</td><td class="bar"><i style="width:57%"></i></td><td class="num">5.30</td></tr>
+        <tr><td>80%</td><td class="num">85</td><td class="num">7,291</td><td class="bar"><i style="width:50%"></i></td><td class="num">4.73</td></tr>
+        <tr><td>90%</td><td class="num">81</td><td class="num">6,481</td><td class="bar"><i style="width:44%"></i></td><td class="num">4.54</td></tr>
+      </tbody>
+    </table></div>
+    <p>越擠越省，線也越短，那為什麼不直接用 90%？因為<strong>後面每一步都還要塞東西進來</strong>：</p>
+    <ul class="pts">
+      <li>時脈樹要插緩衝器，修時序要換大顆元件，修 hold 要加延遲元件（<a href="post_synthesis_checks.html">上一步</a>光這項就多 1.2%）。</li>
+      <li>去耦電容也要空位，見 S_9。</li>
+      <li>接線需要通道。局部太擠時，工具會繞不過去，而且往往到繞線那一步才發現。</li>
+    </ul>
+    <p>所以起步常抓 60% 上下，開源流程對這個製程的預設擺放密度就是 0.60。先進製程與規則的運算陣列可以更高。</p>
+    <h3>有時候，尺寸不是元件決定的</h3>
+    <p>這個電路有 54 支訊號腳。如果單獨做成一顆晶片，假設再加 10 支電源腳、每支沿著四邊占 80 µm，每邊要排 16 支，光是邊長就要 1.28 mm，面積是核心的 <strong>約 170 倍</strong>。這叫<strong>受限於接腳</strong>；大晶片則相反，受限於核心。小電路幾乎都是併進大晶片，很少單獨投片。</p>
+  </section>
+
+  <section id="shape">
+    <h2><span class="sid">S_3</span>形狀與接腳：同樣面積，線長差很多</h2>
+    <p>使用率固定 60%，面積完全相同，只改形狀或接腳：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>改什麼</th><th class="num">總線長 mm</th><th></th><th class="num">和基準比</th></tr></thead>
+      <tbody>
+        <tr><td><strong>基準</strong>：正方形，接腳依功能順序繞一圈</td><td class="num">5.89</td><td class="bar"><i style="width:65%"></i></td><td class="num">-</td></tr>
+        <tr><td>長寬比 2：1</td><td class="num">5.77</td><td class="bar"><i style="width:63%"></i></td><td class="num">−2%</td></tr>
+        <tr><td>長寬比 4：1</td><td class="num">6.87</td><td class="bar"><i style="width:75%"></i></td><td class="num dn">＋17%</td></tr>
+        <tr><td>長寬比 8：1</td><td class="num">9.12</td><td class="bar"><i style="width:100%"></i></td><td class="num dn">＋55%</td></tr>
+        <tr><td>正方形，接腳全擠在同一邊</td><td class="num">7.13</td><td class="bar"><i style="width:78%"></i></td><td class="num dn">＋21%</td></tr>
+        <tr><td>正方形，接腳順序打亂</td><td class="num">8.33</td><td class="bar"><i style="width:91%"></i></td><td class="num dn">＋41%</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>不必堅持正方形，但別太長。</strong>2：1 沒有差別（在誤差內），4：1 開始變差。</li>
+      <li><strong>接腳順序和形狀一樣重要。</strong>同一組匯流排的 8 支腳散在四邊，每條線都要橫越晶片。順序一改，線長就差四成，電路一個字都沒動。</li>
+      <li><strong>線長不只是線長。</strong>線越長，電容越大，越慢也越耗電。</li>
+    </ul>
+  </section>
+
+  <section id="macro">
+    <h2><span class="sid">S_4</span>大型區塊：放錯位置，線長加倍</h2>
+    <p>AI 晶片的面積常有一大塊是記憶體。我把同一個運算單元複製 16 份，配 4 塊真實尺寸的 1 KB 記憶體（480 × 398 µm，開源的 SkyWater SRAM），放進 1 平方毫米。光是 4 塊記憶體就占了 76%。</p>
+    <p>晶片大小、電路、擺放程式全部相同，<strong>只改記憶體怎麼放</strong>。選一種看看，藍點是運算元件，橘色邊是記憶體的資料開口：</p>
+    <div class="fig">
+      <div class="row"><div class="presets" id="lb"><button type="button" data-k="A">靠邊，開口朝內</button><button type="button" data-k="B">集中在中央</button><button type="button" data-k="C">靠邊，開口朝外</button><button type="button" data-k="D">平均散開</button></div></div>
+      <div class="lay"><canvas id="lc" width="960" height="960" role="img" aria-label="四種記憶體擺法的元件分布圖"></canvas>
+      <div><div class="tiles2"><div><span>總線長（兩次平均）</span><b id="l1"></b></div><div><span>每條記憶體資料線平均</span><b id="l2"></b></div></div><p id="l3" aria-live="polite"></p></div></div>
+      <p class="cap">每 9 個元件畫 1 個。圖是兩次中較好的一次。</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>擺法</th><th class="num">總線長 mm</th><th></th><th class="num">和最好的比</th></tr></thead>
+      <tbody>
+        <tr><td><strong>靠邊，開口朝內</strong></td><td class="num up">114</td><td class="bar"><i style="width:50%"></i></td><td class="num">-</td></tr>
+        <tr><td>集中在中央，開口朝外</td><td class="num">145</td><td class="bar"><i style="width:64%"></i></td><td class="num dn">＋27%</td></tr>
+        <tr><td>靠邊，開口朝外</td><td class="num">175</td><td class="bar"><i style="width:77%"></i></td><td class="num dn">＋54%</td></tr>
+        <tr><td>平均散開，開口都朝下</td><td class="num">226</td><td class="bar"><i style="width:100%"></i></td><td class="num dn">約兩倍</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>邏輯元件要有一塊完整的空地。</strong>散開擺看起來平均，其實把空地切成窄條，同一個運算單元被拆到好幾邊。</li>
+      <li><strong>方向放反，代價和位置放錯差不多。</strong>同樣的位置，只把開口轉向外側，線長就多五成。而且實際情況更糟：線不能直接穿過記憶體，要繞過去，這裡沒算。</li>
+      <li><strong>記憶體之間要留通道。</strong>太窄，線和緩衝器都塞不進去；太寬又浪費。</li>
+    </ul>
+    <div class="callout"><p><strong>這件事能交給 AI 嗎？</strong>Google 在 2021 年的 Nature 論文說，強化學習能在 6 小時內排出不輸人的結果，並用在 TPU 上。UCSD 團隊重做後認為，傳統的模擬退火與人工擺放仍然較好，花的資源也少得多；Google 則反駁對方沒有照原本的方法訓練。爭論到現在還沒結束。可以確定的是，人和工具目前都要反覆試好幾版。</p></div>
+  </section>
+
+  <section id="why">
+    <h2><span class="sid">S_5</span>為什麼電源要特別規劃</h2>
+    <p>訊號線一次只送一點點電荷，電源線卻要一直供應所有元件。用真實產品估一下電流有多大：</p>
+    <div class="tiles4"><div><span>NVIDIA H100 最大功耗</span><b>700 W</b><small>官方規格</small></div><div><span>晶片面積</span><b>814 mm²</b><small>約 28.5 mm 見方</small></div><div><span>如果核心電壓 0.8 V</span><b>約 875 A</b><small>電壓是我的假設；電流 ＝ 功耗 ÷ 電壓</small></div><div><span>平均每平方毫米</span><b>約 1.1 A</b><small>假設全部用在這顆晶粒，偏高估</small></div></div>
+    <p>家裡一個插座迴路通常是 15 到 20 安培。這顆晶片要在一張郵票大小的地方，送進大約 50 個迴路的電流，而且每個角落的電壓都不能差太多。</p>
+    <p>電壓越低越麻煩：同樣的功耗，電壓減半，電流就加倍，可以容忍的誤差卻也減半。</p>
+  </section>
+
+  <section id="grid">
+    <h2><span class="sid">S_6</span>電源網格長什麼樣子</h2>
+    <p>做法是用最上面的厚金屬鋪成大網，再一層一層往下接，最後到每一列元件上下兩條細軌：</p>
+    <div class="fig">
+      <div class="legend"><span><i style="background:var(--c1)"></i>VDD（電源）</span><span><i style="background:var(--c2)"></i>VSS（接地）</span></div>
+      <svg class="wide" viewBox="0 0 1000 290" role="img" aria-label="電源網格俯視示意：元件列上下有細軌，上方有直向與橫向的粗電源條交錯"><rect class="cell" x="70" y="44" width="34" height="44"/><rect class="cell" x="116" y="44" width="41" height="44"/><rect class="cell" x="162" y="44" width="39" height="44"/><rect class="cell" x="208" y="44" width="37" height="44"/><rect class="cell" x="254" y="44" width="35" height="44"/><rect class="cell" x="300" y="44" width="42" height="44"/><rect class="cell" x="346" y="44" width="40" height="44"/><rect class="cell" x="392" y="44" width="38" height="44"/><rect class="cell" x="438" y="44" width="36" height="44"/><rect class="cell" x="484" y="44" width="34" height="44"/><rect class="cell" x="530" y="44" width="41" height="44"/><rect class="cell" x="576" y="44" width="39" height="44"/><rect class="cell" x="80" y="96" width="39" height="44"/><rect class="cell" x="126" y="96" width="37" height="44"/><rect class="cell" x="172" y="96" width="35" height="44"/><rect class="cell" x="218" y="96" width="42" height="44"/><rect class="cell" x="264" y="96" width="40" height="44"/><rect class="cell" x="310" y="96" width="38" height="44"/><rect class="cell" x="356" y="96" width="36" height="44"/><rect class="cell" x="402" y="96" width="34" height="44"/><rect class="cell" x="448" y="96" width="41" height="44"/><rect class="cell" x="494" y="96" width="39" height="44"/><rect class="cell" x="540" y="96" width="37" height="44"/><rect class="cell" x="586" y="96" width="35" height="44"/><rect class="cell" x="70" y="148" width="35" height="44"/><rect class="cell" x="116" y="148" width="42" height="44"/><rect class="cell" x="162" y="148" width="40" height="44"/><rect class="cell" x="208" y="148" width="38" height="44"/><rect class="cell" x="254" y="148" width="36" height="44"/><rect class="cell" x="300" y="148" width="34" height="44"/><rect class="cell" x="346" y="148" width="41" height="44"/><rect class="cell" x="392" y="148" width="39" height="44"/><rect class="cell" x="438" y="148" width="37" height="44"/><rect class="cell" x="484" y="148" width="35" height="44"/><rect class="cell" x="530" y="148" width="42" height="44"/><rect class="cell" x="576" y="148" width="40" height="44"/><rect class="cell" x="80" y="200" width="40" height="44"/><rect class="cell" x="126" y="200" width="38" height="44"/><rect class="cell" x="172" y="200" width="36" height="44"/><rect class="cell" x="218" y="200" width="34" height="44"/><rect class="cell" x="264" y="200" width="41" height="44"/><rect class="cell" x="310" y="200" width="39" height="44"/><rect class="cell" x="356" y="200" width="37" height="44"/><rect class="cell" x="402" y="200" width="35" height="44"/><rect class="cell" x="448" y="200" width="42" height="44"/><rect class="cell" x="494" y="200" width="40" height="44"/><rect class="cell" x="540" y="200" width="38" height="44"/><rect class="cell" x="586" y="200" width="36" height="44"/><rect class="vdd" x="60" y="36" width="580" height="7" opacity=".85"/><rect class="vss" x="60" y="88" width="580" height="7" opacity=".85"/><rect class="vdd" x="60" y="140" width="580" height="7" opacity=".85"/><rect class="vss" x="60" y="192" width="580" height="7" opacity=".85"/><rect class="vdd" x="60" y="244" width="580" height="7" opacity=".85"/><rect class="vdd" x="130" y="20" width="16" height="250" opacity=".55"/><rect class="vss" x="270" y="20" width="16" height="250" opacity=".55"/><rect class="vdd" x="410" y="20" width="16" height="250" opacity=".55"/><rect class="vss" x="550" y="20" width="16" height="250" opacity=".55"/><rect class="vdd" x="50" y="70" width="600" height="22" opacity=".45"/><rect class="vss" x="50" y="180" width="600" height="22" opacity=".45"/>
+        <text class="hd" x="690" y="86">第 5 層：橫向粗條</text><text class="sub" x="690" y="105">最厚、電阻最低，從這裡進電</text>
+        <text class="hd" x="690" y="156">第 4 層：直向粗條</text><text class="sub" x="690" y="175">把電分散到各處</text>
+        <text class="hd" x="690" y="226">第 1 層：元件列的細軌</text><text class="sub" x="690" y="245">最後幾微米，直接接到每個元件</text>
+        <path class="arr" d="M684,81 H652"/><path class="arr" d="M684,151 H568"/><path class="arr" d="M684,248 H642"/>
+      </svg>
+      <p class="cap">示意圖，未依比例。兩條同色粗條交會處，用垂直的導孔連接。</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>SkyWater 130 奈米</th><th class="num">厚度 µm</th><th class="num">電阻（每方塊）</th><th class="num">電流上限（每 µm 寬）</th><th>開源流程的電源設定</th></tr></thead>
+      <tbody>
+        <tr><td>第 1 層金屬</td><td class="num">0.35</td><td class="num">0.125 Ω</td><td class="num">2.8 mA</td><td>寬 0.48 µm，跟著元件列</td></tr>
+        <tr><td>第 4 層金屬</td><td class="num">0.80</td><td class="num">0.047 Ω</td><td class="num">6.8 mA</td><td>寬 1.6 µm，每 27.1 µm 一組</td></tr>
+        <tr><td>第 5 層金屬</td><td class="num">1.20</td><td class="num">0.0285 Ω</td><td class="num">10.2 mA</td><td>寬 1.6 µm，每 27.2 µm 一組</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>越上層越厚，越適合送電。</strong>第 5 層的電阻不到第 1 層的四分之一。</li>
+      <li><strong>電源和訊號搶同一批金屬。</strong>照這個設定，VDD 加 VSS 占掉第 5 層約 12%，那些位置就不能走訊號。</li>
+    </ul>
+  </section>
+
+  <section id="ir">
+    <h2><span class="sid">S_7</span>壓降：晶片越大，中間越缺電</h2>
+    <p>用上面的真實電阻值，每平方毫米耗電 0.1 瓦、電壓 1.8 伏，解出整片網格每一點的電壓。先看最傳統的做法：電從晶片四邊進來。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>晶片邊長</th><th class="num">總電流</th><th class="num">四邊供電：中央壓降</th><th></th><th class="num">整面供電：最大壓降</th></tr></thead>
+      <tbody>
+        <tr><td>1 mm</td><td class="num">0.06 A</td><td class="num">2 mV</td><td class="bar"><i style="width:1%"></i></td><td class="num">約 1 mV</td></tr>
+        <tr><td>2 mm</td><td class="num">0.22 A</td><td class="num">10 mV</td><td class="bar"><i style="width:4%"></i></td><td class="num">約 1 mV</td></tr>
+        <tr><td>5 mm</td><td class="num">1.4 A</td><td class="num">61 mV</td><td class="bar"><i style="width:25%"></i></td><td class="num">約 1 mV</td></tr>
+        <tr><td>7 mm</td><td class="num">2.7 A</td><td class="num dn">119 mV</td><td class="bar"><i style="width:49%"></i></td><td class="num">約 1 mV</td></tr>
+        <tr><td>10 mm</td><td class="num">5.6 A</td><td class="num dn">245 mV</td><td class="bar"><i style="width:100%"></i></td><td class="num">約 1 mV</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">只算 VDD 這一側；接地側還有一份差不多大的，元件實際少掉的是兩者相加。整面供電假設每 0.2 mm 有一個凸塊。常見的目標是總共不超過電壓的 5% 左右，1.8 V 就是 90 mV。</p>
+    <ul class="pts">
+      <li><strong>邊長加倍，壓降變 4 倍。</strong>電流多了，路也遠了，兩個一起乘。</li>
+      <li><strong>大晶片一定要從正上方進電。</strong>整片佈滿凸塊（覆晶封裝），每個元件離電源都很近，壓降就和晶片大小無關。</li>
+      <li><strong>照這個網格，H100 等級的晶片不可能從四邊供電。</strong>硬套進去算，中央要掉約 38 伏，是供電電壓的近 50 倍。</li>
+    </ul>
+    <h3>自己鋪一次</h3>
+    <p>拉動條件，或直接在圖上<strong>點一下，把耗電大戶移到那裡</strong>（占 4% 面積、用掉 25% 的電）：</p>
+    <div class="fig">
+      <div class="lay"><div><canvas id="irc" width="576" height="576" role="img" aria-label="晶片各處壓降的分布圖，顏色越濃壓降越大"></canvas><div class="ramp" id="rp" style="margin-top:8px"></div><div class="rl"><span>0 mV</span><span id="rm"></span></div></div>
+      <div>
+        <div class="row"><div class="presets" id="fd"><button type="button" data-f="0" aria-pressed="true">四邊供電</button><button type="button" data-f="1" aria-pressed="false">整面凸塊（12 × 12）</button></div></div>
+        <div class="row"><div class="presets" id="hs"><button type="button" data-h="0" aria-pressed="false">耗電平均</button><button type="button" data-h="1" aria-pressed="true">有耗電大戶</button></div></div>
+        <p style="margin:10px 0 0"><label for="g1">晶片邊長</label> <output class="mono" id="h1"></output><br><input type="range" id="g1" min="1" max="10" step="0.5" value="5" style="width:100%;accent-color:var(--accent)"></p>
+        <p style="margin:6px 0 0"><label for="g2">耗電密度</label> <output class="mono" id="h2"></output><br><input type="range" id="g2" min="0.02" max="0.5" step="0.01" value="0.1" style="width:100%;accent-color:var(--accent)"></p>
+        <p style="margin:6px 0 0"><label for="g3">電源條寬度</label> <output class="mono" id="h3"></output><br><input type="range" id="g3" min="0.8" max="6.4" step="0.2" value="1.6" style="width:100%;accent-color:var(--accent)"></p>
+        <div class="tiles2"><div><span>最大壓降（VDD 側）</span><b id="i1"></b></div><div><span>含接地側，占 1.8 V</span><b id="i2"></b></div></div>
+        <p class="say" id="i3" aria-live="polite"></p>
+      </div></div>
+      <p class="cap">在瀏覽器裡用 48 × 48 的網格即時求解，和上表的精細解略有出入。</p>
+    </div>
+  </section>
+
+  <section id="fix">
+    <h2><span class="sid">S_8</span>補救：加寬、加入口、搬家</h2>
+    <p>以 5 mm 見方、四邊供電、壓降 61 mV 為起點，三種補法各有代價：</p>
+    <h3>一、加寬電源條</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>每條寬度</th><th class="num">占掉第 5 層金屬</th><th class="num">中央壓降</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>0.8 µm</td><td class="num">6%</td><td class="num dn">122 mV</td><td class="bar"><i style="width:100%"></i></td></tr>
+        <tr><td><strong>1.6 µm（起點）</strong></td><td class="num">12%</td><td class="num">61 mV</td><td class="bar"><i style="width:50%"></i></td></tr>
+        <tr><td>3.2 µm</td><td class="num">24%</td><td class="num">30 mV</td><td class="bar"><i style="width:25%"></i></td></tr>
+        <tr><td>6.4 µm</td><td class="num">47%</td><td class="num">15 mV</td><td class="bar"><i style="width:12.5%"></i></td></tr>
+      </tbody>
+    </table></div>
+    <p>寬度加倍，壓降減半，很單純。但第 5 層有一半給了電源，訊號就沒路走。</p>
+    <h3>二、把耗電大戶搬到靠近電源的地方</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>25% 的電集中在 4% 的面積，放在</th><th class="num">最大壓降</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>正中央</td><td class="num dn">107 mV</td><td class="bar"><i style="width:100%"></i></td></tr>
+        <tr><td>靠邊</td><td class="num">64 mV</td><td class="bar"><i style="width:60%"></i></td></tr>
+        <tr><td>角落</td><td class="num up">49 mV</td><td class="bar"><i style="width:46%"></i></td></tr>
+        <tr><td>（對照）耗電完全平均</td><td class="num">61 mV</td><td class="bar"><i style="width:57%"></i></td></tr>
+      </tbody>
+    </table></div>
+    <p>不花任何金屬，壓降差一倍以上。<strong>所以平面規劃和電源要一起想</strong>，不能先擺好再來鋪電。</p>
+    <h3>三、增加進電的入口</h3>
+    <p>前面假設四邊整圈都能進電。實際上是一個一個的接點，附近的金屬會特別擠：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>四邊共幾個入口</th><th class="num">最大壓降</th><th class="num">第 5 層最擠處的電流</th><th>上限 10.2 mA/µm</th></tr></thead>
+      <tbody>
+        <tr><td>8</td><td class="num dn">175 mV</td><td class="num">47.8 mA/µm</td><td><span class="tag bad">超過 4.7 倍</span></td></tr>
+        <tr><td>16</td><td class="num dn">109 mV</td><td class="num">26.1 mA/µm</td><td><span class="tag bad">超過 2.6 倍</span></td></tr>
+        <tr><td>32</td><td class="num">81 mV</td><td class="num">15.1 mA/µm</td><td><span class="tag bad">超過 1.5 倍</span></td></tr>
+        <tr><td>64</td><td class="num">69 mV</td><td class="num">8.5 mA/µm</td><td><span class="tag ok">合格</span></td></tr>
+        <tr><td>128</td><td class="num">64 mV</td><td class="num">4.6 mA/µm</td><td><span class="tag ok">合格</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><p><strong>壓降和電遷移是兩個不同的問題。</strong>32 個入口時，壓降 81 mV 看起來還行，電流密度卻已經超標。這種晶片出廠測試會過，用了幾個月或幾年後，金屬慢慢被電流推走才斷掉。溫度越高，壽命掉得越快。</p></div>
+  </section>
+
+  <section id="dyn">
+    <h2><span class="sid">S_9</span>瞬間壓降：突然全速運轉的那一刻</h2>
+    <p>上面算的是平均電流。真正危險的常是<strong>一瞬間</strong>：運算陣列本來閒著，下一拍全部啟動，電流在幾奈秒內跳上去。電從電路板來，封裝的電感會拖慢它，這段空檔只能靠晶片上的去耦電容撐。</p>
+    <div class="fig">
+      <label class="ctl"><span>電流突然增加</span><input type="range" id="d1" min="0.2" max="3" step="0.1" value="1"><output id="e1"></output></label>
+      <label class="ctl"><span>去耦電容</span><input type="range" id="d2" min="0" max="2" step="0.05" value="0.7"><output id="e2"></output></label>
+      <div class="plot" id="dw"></div>
+      <p class="say" id="d3" aria-live="polite"></p>
+      <p class="cap">示意模型：封裝電感 0.05 nH、電阻 10 mΩ、供電 1.8 V，數值為示範而設。虛線是 −5%。</p>
+    </div>
+    <ul class="pts">
+      <li><strong>電容加 4 倍，下陷大約減半。</strong>所以要盡早留位置，最後才想補，已經沒有空地。</li>
+      <li><strong>電容要放在用電的旁邊。</strong>放遠了，電流還是得走過有電阻的金屬。</li>
+      <li><strong>也可以從用電那邊下手。</strong>讓運算單元分批啟動，不要同一拍全部醒來。</li>
+    </ul>
+  </section>
+
+  <section id="time">
+    <h2><span class="sid">S_10</span>壓降會吃掉上一步留的餘裕</h2>
+    <p>電壓低，電晶體就慢。同一份網表、同樣溫度，用元件庫的兩個電壓各算一次最慢路徑：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>慢製程角、100°C</th><th class="num">最慢路徑</th><th></th><th class="num">20 ns 時脈的餘裕</th></tr></thead>
+      <tbody>
+        <tr><td>1.60 V</td><td class="num">19.41 ns</td><td class="bar"><i style="width:67%"></i></td><td class="num up">＋0.34 ns</td></tr>
+        <tr><td>1.40 V</td><td class="num">28.95 ns</td><td class="bar"><i style="width:100%"></i></td><td class="num dn">−9.20 ns</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>電壓少 12.5%，電路慢了 49%。</strong>用這兩點內插，1.60 V 附近每少 10 mV，大約慢 2%。換算起來：</p>
+    <div class="tiles4"><div><span>上一步辛苦留下的餘裕</span><b>0.34 ns</b><small>換了一顆元件才救回來</small></div><div><span>能承受的壓降</span><b>約 7 到 9 mV</b><small>電源與接地合計</small></div><div><span>5 mm、四邊供電的壓降</span><b>約 122 mV</b><small>電源與接地合計</small></div><div><span>會讓最慢路徑變慢</span><b>約 28%</b><small>時脈就要跟著降</small></div></div>
+    <p>實務上不會等到這裡才發現。1.60 V 這個製程角本來就是把 1.80 V 先扣掉一段，預留給供電誤差與壓降；<strong>電源網路的任務，就是保證實際壓降不超過那段預留</strong>。超過了，前面所有的時序報告都不算數。</p>
+  </section>
+
+  <section id="back">
+    <h2><span class="sid">S_11</span>背面供電：把電源搬到晶片另一面</h2>
+    <p>電源和訊號擠在晶片正面同一疊金屬裡，電源常要占掉至少 20% 的繞線資源。先進製程的解法是把電源搬到晶片背面，從電晶體下方直接供電：</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>做法</th><th>公開的數字</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Intel PowerVia</strong></td><td>背面供電，用垂直導孔接到電晶體層</td><td>測試晶片：頻率高 6% 以上，功率損失少 30%，部分區域的元件填充率達 95%</td></tr>
+        <tr><td><strong>台積電 A16（Super Power Rail）</strong></td><td>背面電源直接接到電晶體的源極與汲極</td><td>和 N2P 比：同電壓快 8% 到 10%，或同速度省電 15% 到 20%，密度最多 1.10 倍</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>都是廠商自己公布的數字</strong>，比較基準不同，不能直接互比。</li>
+      <li><strong>最受惠的是大而耗電的晶片。</strong>AI 加速器電流大、線又密，正好兩個問題都有。</li>
+      <li><strong>代價是散熱與製程難度。</strong>晶圓要磨得很薄、翻面再加工，電晶體的熱也更難散出去。</li>
+      <li><strong>時程：</strong>台積電 2026 年的說法是 A16 在 2026 年完成量產準備，實際放量看客戶，預計 2027 年。</li>
+    </ul>
+  </section>
+
+  <section id="done">
+    <h2><span class="sid">S_12</span>交件前檢查，與常見錯誤</h2>
+    <ol class="pts">
+      <li><strong>使用率留了多少？</strong>時脈樹、修時序、去耦電容的空間都算進去了嗎？</li>
+      <li><strong>每個大型區塊的開口都朝向要連接的邏輯嗎？</strong>之間的通道走得過去嗎？</li>
+      <li><strong>接腳順序和隔壁模組對得上嗎？</strong></li>
+      <li><strong>每一列元件都接到電源與接地嗎？</strong>記憶體上方和窄通道最容易漏。</li>
+      <li><strong>壓降在預算內嗎？</strong>電源與接地兩側都算了，也看過最耗電的情境？</li>
+      <li><strong>每一段金屬和導孔的電流都低於上限嗎？</strong></li>
+      <li><strong>試擺過一次嗎？</strong>快速跑一輪佈局，看擁擠和時序，再決定要不要改框。</li>
+    </ol>
+    <h3>常見錯誤</h3>
+    <ul class="pts">
+      <li><strong>為了省面積，一開始就塞到 85%。</strong>到繞線才發現走不通，整個後段重來。</li>
+      <li><strong>先擺好，最後才鋪電源。</strong>耗電大戶已經在正中央，只剩加寬金屬這條路。</li>
+      <li><strong>用平均功耗算壓降。</strong>晶片當掉的那一刻，通常不是平均的那一刻。</li>
+      <li><strong>只看壓降，不看電流密度。</strong>一個當下就會錯，一個幾年後才會錯。</li>
+    </ul>
+    <p>下一步是佈局：把每個標準元件擺進這個框。完整的 13 個步驟見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉，上一步見〈<a href="post_synthesis_checks.html">合成後檢查</a>〉。</p>
+  </section>
+
+  <section id="src">
+    <h2><span class="sid">S_13</span>資料說明</h2>
+    <ul class="pts">
+      <li>整理時點 2026-12-27。電路是同系列的教學用內積電路，不是真實產品。</li>
+      <li><strong>擺放</strong>是自己寫的模擬退火程式，只到粗略擺放：沒有對齊元件列，也沒有真的繞線，線長是矩形估計。時脈、重置、測試致能三條線不計。S_2、S_3 每種跑 4 次取平均，8：1 那組的變動最大（標準差約 12%）。商用工具的絕對數字會更好，請看相對差異。</li>
+      <li><strong>S_4 的陣列</strong>是為示範組出來的：每塊記憶體的 32 條資料線接到 4 個運算單元，另一組輸入從左側進來，運算結果沒有往外接。記憶體尺寸與開口位置取自公開的版圖檔。每種跑 2 次，四種的排序兩次都相同；差距包含位置與開口方向兩個因素。</li>
+      <li><strong>電源</strong>只解第 4、5 層的 VDD 網格，沒算導孔、第 1 層細軌與封裝的電阻，所以偏樂觀。耗電密度 0.1 W/mm² 是我設的。電流上限取自製程檔，條件是 90°C。</li>
+      <li><strong>H100 的 38 伏</strong>是把每平方毫米 1.1 A、邊長 28.5 mm 套進同一張 130 奈米網格的推算，只為說明尺度；真實產品的金屬與封裝完全不同。</li>
+      <li><strong>S_10</strong> 沿用上一篇自寫的時序程式。中間的電壓是假設延遲隨電壓呈指數變化內插的，線性內插得到 7 mV，指數得到 9 mV。</li>
+      <li>5% 的壓降目標、使用率慣例、S_1 與 S_12 的清單是業界通用做法的整理，沒有逐項附來源。</li>
+    </ul>
+    <h3>來源與延伸閱讀</h3>
+    <ul class="src">
+      <li><a href="https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/tree/master/flow/platforms/sky130hd">OpenROAD-flow-scripts：sky130hd 平台檔（金屬電阻、電流上限、電源網格、擺放密度預設）</a>、<a href="https://openroad-flow-scripts.readthedocs.io/en/latest/user/FlowVariables.html">參數說明</a></li>
+      <li><a href="https://github.com/efabless/sky130_sram_macros">SkyWater 130 奈米 SRAM 版圖</a>、<a href="https://github.com/efabless/skywater-pdk-libs-sky130_fd_sc_hd">標準元件庫（含 1.40 V 與 1.60 V）</a></li>
+      <li><a href="https://arxiv.org/abs/2302.11014v3">Cheng、Kahng 等人，An Updated Assessment of Reinforcement Learning for Macro Placement</a>、<a href="https://arxiv.org/html/2411.10053v1">Google 團隊的反駁：That Chip Has Sailed</a></li>
+      <li><a href="https://www.nvidia.com/en-us/data-center/h100.html">NVIDIA H100 規格</a>、<a href="https://www.theregister.com/2022/03/22/nvidias_h100_gpu/">The Register：H100 晶粒面積</a></li>
+      <li><a href="https://spectrum.ieee.org/backside-power-delivery-2661088734">IEEE Spectrum：Intel PowerVia 測試結果</a></li>
+      <li><a href="https://www.trendforce.com/news/2024/05/07/news-more-complex-than-intels-tsmcs-super-powerrail-elevating-chip-performance-through-advanced-power-delivery/">TrendForce：A16 Super Power Rail 與正面電源占用的資源</a>、<a href="https://www.tomshardware.com/tech-industry/semiconductors/tsmc-unveils-process-technology-roadmap-through-2029-a12-a13-n2u-announced-a16-slips-to-2027">Tom's Hardware：台積電 2026 年的 A16 時程</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© <span id="y"></span> ongtsinging24</span>
+    <span><a href="./">回半導體設計分類</a> · <a href="../">回首頁</a></span>
+  </footer>
+</div>
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+const $ = id => document.getElementById(id), css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const press=(box,b)=>box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+/* S_4 實測擺放：b 記憶體框、p 資料開口、c 元件座標（每 9 個取 1，x,y 交錯）、w 總線長 mm、a 每條記憶體資料線平均 µm */
+const LAY={"A":{"w":114,"a":185,"b":[[0,602,480,1000],[520,602,1000,1000],[0,0,480,398],[520,0,1000,398]],"p":[[140,603],[166,603],[189,603],[216,603],[240,603],[266,603],[289,603],[316,603],[660,603],[686,603],[709,603],[736,603],[760,603],[786,603],[809,603],[836,603],[140,397],[166,397],[189,397],[216,397],[240,397],[266,397],[289,397],[316,397],[660,397],[686,397],[709,397],[736,397],[760,397],[786,397],[809,397],[836,397]],"c":[543,559,458,560,457,571,475,580,478,580,480,580,480,560,504,559,458,560,470,559,480,580,478,560,502,559,522,580,552,580,561,559,475,560,521,559,472,559,478,559,506,580,455,559,439,585,540,555,460,559,459,560,483,579,480,560,540,554,478,559,460,578,500,580,521,580,459,559,492,580,521,580,459,559,481,560,460,559,500,580,478,559,476,575,482,558,522,580,473,564,515,576,520,579,518,578,512,559,542,573,562,559,557,581,551,578,552,580,520,561,551,578,552,580,562,559,558,580,555,562,562,560,562,560,543,560,439,571,444,582,521,580,513,559,561,568,543,560,540,555,67,520,82,502,60,522,58,502,58,500,61,499,101,503,79,505,80,505,83,501,59,522,58,502,64,481,101,501,82,439,100,501,92,503,69,516,59,506,100,501,59,522,99,528,40,455,101,498,83,504,58,521,61,480,101,501,101,501,82,504,56,500,64,480,92,497,58,504,63,480,100,497,39,478,101,498,101,497,101,499,58,499,101,498,51,478,92,496,40,479,76,476,79,478,80,477,80,477,83,440,78,440,81,476,81,476,82,441,81,477,78,440,79,440,84,440,83,440,82,440,83,440,81,444,55,480,97,524,61,480,79,477,81,441,80,443,39,454,80,581,106,581,114,580,81,581,122,579,80,580,156,560,155,560,80,581,95,581,106,580,122,580,156,560,99,544,140,518,156,557,79,580,95,581,121,580,122,562,146,561,142,582,80,580,81,581,80,581,115,580,78,580,78,580,81,570,82,580,121,580,78,579,78,580,105,574,155,558,78,563,78,562,78,561,114,560,119,554,80,579,119,554,101,557,79,566,109,551,79,559,80,557,98,544,101,539,138,520,140,518,136,527,99,544,144,521,139,519,142,522,142,522,140,518,138,520,139,518,144,521,136,521,144,519,97,576,140,561,106,539,142,521,136,521,156,560,320,560,320,567,342,560,375,561,339,546,352,579,421,555,339,554,419,557,320,568,319,582,340,581,353,579,381,579,420,580,418,555,337,558,320,560,319,580,346,581,339,546,337,560,369,573,420,554,336,560,318,580,359,580,368,573,421,554,337,559,343,580,374,581,420,554,319,559,376,581,348,540,360,581,377,581,319,568,376,580,347,548,379,580,349,570,361,540,361,541,362,552,381,560,361,541,379,554,400,581,420,581,412,579,419,581,420,582,398,582,400,558,419,581,418,580,420,582,420,581,400,574,400,574,400,574,326,562,328,590,379,581,405,560,420,580,418,555,702,570,698,580,697,580,724,580,724,580,741,582,756,582,758,554,784,548,699,582,700,582,724,580,720,559,762,578,719,558,800,581,720,559,714,563,716,581,732,581,757,582,697,559,699,584,784,540,717,559,712,581,720,559,784,540,783,540,721,560,719,580,749,581,720,558,722,561,749,581,761,581,715,572,762,582,721,562,761,578,721,560,741,578,722,562,762,572,723,562,760,564,763,567,758,561,722,559,800,582,800,582,801,563,798,579,800,582,776,559,799,562,801,567,801,560,800,567,801,567,800,582,801,582,800,582,695,560,698,591,762,580,762,559,799,580,784,544,784,542,721,503,703,521,700,521,689,521,682,520,666,529,667,559,721,501,721,503,700,521,689,520,679,522,663,531,643,547,639,581,720,503,720,503,709,520,689,520,677,522,694,499,722,529,668,559,720,501,707,520,682,520,660,523,719,499,721,498,721,506,720,498,660,523,722,503,674,519,660,523,722,501,659,519,721,498,716,499,716,499,693,518,721,499,658,519,714,507,659,519,660,518,640,518,661,518,640,519,639,582,640,564,642,544,640,522,640,518,641,544,643,547,639,580,640,582,642,580,639,582,639,582,645,574,691,541,721,527,660,522,640,518,640,574,645,574,668,560,280,562,264,560,252,559,247,559,239,559,263,580,264,581,279,538,258,578,263,577,248,559,238,559,281,552,195,581,180,568,280,538,259,579,262,576,270,558,238,559,281,558,282,582,280,582,261,581,257,579,249,558,237,568,220,575,264,580,258,580,248,558,280,537,256,580,238,557,258,580,264,580,237,557,264,580,238,560,258,580,238,576,217,556,220,564,251,581,220,574,238,581,220,581,220,581,220,582,188,549,180,571,218,581,219,581,195,581,188,580,180,570,180,570,179,559,179,551,179,559,180,568,188,542,281,553,280,580,233,580,220,581,181,570,187,542,281,538,340,501,329,503,337,499,313,520,330,480,310,518,279,456,321,504,323,511,338,501,340,496,338,478,313,520,298,481,303,421,280,451,319,503,341,501,340,496,340,478,279,458,339,523,310,482,310,520,319,504,340,495,323,477,311,482,279,456,319,503,339,480,311,520,279,458,335,495,308,476,280,458,329,476,299,512,334,480,308,460,318,501,307,460,317,498,298,509,317,498,300,501,299,503,298,507,298,480,294,418,304,420,294,434,301,420,300,423,293,420,294,441,295,434,301,423,304,420,303,420,293,425,303,421,293,420,319,522,340,523,302,465,294,434,301,419,279,456,376,419,376,419,359,440,361,438,364,440,360,461,400,498,378,419,376,419,359,419,359,440,359,459,378,419,385,471,378,503,391,521,379,422,376,426,359,434,360,445,380,418,359,431,386,461,400,499,379,422,363,438,359,462,380,420,402,499,382,420,360,436,382,466,380,418,376,431,371,464,380,418,364,440,381,466,375,440,380,478,383,423,386,471,383,423,400,466,385,440,385,424,400,455,385,425,385,426,390,518,380,521,380,502,379,520,384,521,380,521,379,502,379,521,379,503,380,514,379,513,390,519,390,510,390,510,358,458,341,417,379,481,388,494,380,521,400,498,662,420,596,418,579,431,579,442,578,442,596,460,603,420,613,460,598,419,598,420,580,434,603,420,592,461,618,458,680,428,660,420,603,420,615,446,598,420,603,420,614,459,574,457,571,417,661,452,598,420,596,420,593,457,608,420,661,453,611,420,595,430,600,461,614,460,603,420,597,450,615,461,604,420,611,419,603,420,597,448,615,419,600,441,621,419,621,454,602,427,621,441,620,448,621,443,624,425,659,427,660,419,681,429,679,425,680,427,626,420,678,425,680,428,660,419,680,429,661,420,659,420,659,420,662,420,576,461,571,417,615,461,625,420,660,423,661,420,660,453,241,441,229,423,240,460,228,460,220,459,221,458,222,419,240,434,237,436,228,424,240,460,228,460,201,455,217,420,158,461,221,419,231,420,241,439,231,461,218,420,240,461,245,418,139,460,219,420,238,434,242,461,200,459,216,419,215,420,237,434,225,459,200,460,228,419,231,461,201,460,219,420,200,461,217,419,214,421,215,420,230,461,213,420,200,461,218,420,200,462,197,443,198,441,197,437,198,437,158,460,167,452,195,438,195,437,158,460,195,438,168,451,167,454,158,459,158,459,158,460,158,460,159,460,200,462,243,418,200,460,198,441,166,454,160,459,137,461,440,443,439,460,441,460,439,420,461,456,440,418,915,481,915,481,440,442,438,443,440,445,460,461,914,478,479,438,920,460,914,478,440,424,439,446,448,461,466,445,462,465,418,417,439,419,438,419,440,434,448,459,439,420,439,420,439,419,440,421,460,460,440,420,441,419,442,452,916,482,439,419,440,419,440,419,463,460,481,462,440,433,481,463,451,450,444,420,482,458,447,426,448,431,480,435,481,439,918,449,921,461,910,437,479,438,920,451,921,460,917,437,917,438,920,461,921,457,920,461,921,455,920,449,900,448,440,420,472,440,481,451,918,438,920,449,915,480,520,440,522,442,524,436,548,480,520,419,540,466,548,500,520,420,543,500,526,441,540,437,541,450,540,466,519,482,520,519,547,500,520,433,519,440,540,441,540,463,520,418,524,440,538,477,548,500,520,433,540,442,539,465,538,476,548,500,519,434,540,446,537,481,548,500,519,442,538,479,520,417,540,466,538,481,519,443,537,480,518,421,519,482,519,445,522,417,518,419,518,434,518,478,519,419,518,480,528,521,520,521,520,518,520,521,520,521,527,521,519,513,520,521,519,520,520,521,519,520,540,521,540,518,540,518,524,438,551,416,520,483,520,520,520,520,548,500,738,454,729,426,723,426,752,422,752,422,756,420,769,420,758,475,765,499,729,420,729,420,752,422,740,461,780,422,740,460,781,501,740,460,739,441,728,420,755,420,771,420,738,460,744,418,758,500,740,455,719,425,740,461,757,501,758,500,740,459,719,420,768,420,740,460,741,459,768,419,780,419,738,437,780,419,740,448,780,422,741,461,762,421,741,449,781,422,745,448,778,423,780,422,768,443,743,462,777,500,780,496,779,471,781,478,778,500,778,467,779,470,781,473,778,468,781,474,780,472,779,500,779,500,778,500,732,440,736,412,780,420,772,452,780,480,759,499,759,498,887,504,900,517,900,520,892,524,888,526,856,523,841,556,881,499,888,505,900,520,900,522,874,525,856,521,826,519,821,524,878,499,878,499,900,512,900,523,868,525,842,499,840,496,839,556,883,499,901,513,889,541,860,528,879,500,880,500,884,506,881,498,860,528,880,500,883,542,859,527,882,500,876,543,880,499,876,499,876,499,898,524,875,500,876,542,878,507,879,544,859,530,859,521,859,532,856,520,820,520,819,523,839,519,854,520,856,520,839,518,826,518,820,525,819,520,827,520,820,520,820,519,834,522,837,500,838,496,861,538,857,520,818,540,833,522,840,556,846,420,835,419,826,419,820,419,822,420,860,436,860,441,640,478,860,418,847,422,820,419,818,432,798,456,689,475,664,482,640,479,860,432,848,421,836,420,819,433,825,440,820,403,853,416,860,434,859,425,829,419,819,441,819,455,860,441,860,431,828,419,640,479,860,444,826,427,861,442,860,442,822,433,860,442,830,422,862,442,840,430,821,459,821,458,860,446,821,460,854,454,822,464,820,462,820,462,663,481,660,480,819,463,821,464,688,475,688,476,662,478,662,479,662,480,661,478,664,480,664,482,659,481,798,457,819,417,818,460,820,463,660,478,660,481,640,479]},"B":{"w":145,"a":106,"b":[[20,500,500,898],[500,500,980,898],[20,102,500,500],[500,102,980,500]],"p":[[160,897],[186,897],[209,897],[236,897],[260,897],[286,897],[309,897],[336,897],[640,897],[666,897],[689,897],[716,897],[740,897],[766,897],[789,897],[816,897],[160,103],[186,103],[209,103],[236,103],[260,103],[286,103],[309,103],[336,103],[640,103],[666,103],[689,103],[716,103],[740,103],[766,103],[789,103],[816,103]],"c":[494,979,56,924,60,918,63,919,72,920,80,919,39,939,106,943,39,937,43,936,60,919,39,939,105,938,80,957,496,979,519,979,39,939,82,958,44,936,39,940,100,944,60,920,102,919,108,980,43,936,57,920,81,920,40,940,108,980,39,941,60,924,82,937,84,951,40,941,79,938,84,951,39,941,40,942,39,941,79,938,40,941,65,940,40,941,79,955,60,942,78,960,78,958,80,960,80,962,474,977,521,979,521,981,492,975,496,980,82,965,490,974,495,980,520,979,520,981,513,979,521,978,521,979,495,978,55,919,102,917,81,951,82,964,520,980,495,979,108,980,336,959,321,960,347,959,360,959,362,959,362,967,320,960,332,959,335,960,320,960,347,959,361,959,378,972,319,961,438,979,320,960,326,960,338,960,350,960,319,960,342,935,324,921,468,981,320,967,331,962,344,962,381,979,319,963,319,962,331,964,361,960,380,973,322,959,352,962,381,973,320,980,381,981,320,980,320,963,319,964,355,972,320,963,365,981,326,981,381,981,359,984,361,982,359,982,359,983,445,980,427,980,362,981,358,982,438,979,362,982,427,980,428,980,445,979,445,979,441,979,441,979,445,980,379,946,323,926,381,979,361,982,426,980,445,981,468,980,300,931,300,918,292,919,280,938,259,929,282,940,242,97,241,97,300,931,300,918,298,920,260,920,240,98,280,976,238,982,241,98,279,934,301,920,279,919,259,932,258,910,266,918,279,939,280,940,300,934,288,918,279,939,279,941,281,940,285,942,266,919,278,939,279,942,301,922,242,96,279,941,279,941,280,942,276,935,260,960,294,960,261,961,296,941,279,945,281,970,280,950,280,953,279,968,280,981,238,967,239,981,251,976,280,976,240,982,240,981,245,981,244,981,239,981,240,980,240,981,240,982,238,967,236,956,300,925,259,920,280,970,245,981,238,967,240,97,379,922,381,920,382,928,412,941,381,940,414,920,483,940,382,940,482,940,374,920,378,920,401,921,415,920,440,919,457,926,482,939,380,929,380,922,379,919,408,920,379,940,346,932,420,920,483,941,382,930,380,920,420,920,420,920,484,940,383,929,400,919,424,920,483,940,384,920,427,920,391,941,420,920,440,921,384,919,427,920,401,943,441,919,398,918,400,941,402,942,402,943,424,921,402,942,427,943,469,942,464,921,457,941,464,920,464,922,468,933,455,943,464,920,457,927,464,921,463,925,469,943,470,943,470,943,351,927,352,917,441,920,455,943,466,920,483,939,789,921,770,919,770,920,759,940,759,940,776,944,780,955,778,960,781,984,760,929,760,930,759,941,797,921,779,964,800,919,821,982,797,921,784,918,760,933,760,942,781,960,771,919,754,916,781,984,788,920,771,922,801,920,781,985,780,984,796,922,761,932,773,944,801,919,801,922,765,944,781,960,782,922,781,960,786,920,779,964,802,922,764,939,801,922,778,963,802,924,781,960,778,964,802,955,802,920,817,983,821,982,819,969,821,979,820,983,821,958,819,969,819,974,820,968,820,974,819,974,820,982,820,983,820,982,777,919,739,916,782,960,804,954,820,978,781,984,779,984,852,920,874,930,877,931,877,919,878,920,901,919,939,916,839,934,853,920,873,919,875,919,879,918,901,919,945,941,953,938,840,938,839,936,868,941,878,928,886,918,836,918,838,916,940,917,842,934,871,940,880,920,901,918,840,940,842,941,860,932,839,941,902,918,839,935,889,920,902,918,839,936,900,921,840,941,841,940,840,940,879,941,847,941,900,922,863,940,901,929,899,940,899,942,899,940,906,942,938,937,960,939,924,941,906,942,904,942,924,941,944,941,954,938,938,937,938,940,939,937,939,937,938,941,842,918,841,917,902,918,902,942,960,938,939,942,939,917,622,932,619,923,600,918,599,919,598,920,602,958,602,960,580,98,620,950,605,939,599,918,596,921,588,902,555,950,539,939,580,97,600,957,609,939,621,929,596,921,614,919,637,914,654,916,601,955,603,952,604,926,594,921,579,920,600,961,601,957,604,926,581,97,599,962,598,926,601,962,599,961,593,922,597,961,602,930,601,962,599,940,576,923,576,930,598,962,578,941,594,952,577,944,578,949,578,949,543,922,539,942,576,960,578,960,554,952,541,949,540,944,539,943,540,927,540,927,540,927,539,939,545,921,588,902,623,916,579,921,577,942,540,944,544,922,580,97,678,919,688,921,676,922,699,920,677,940,700,919,742,978,697,920,696,920,677,922,660,926,674,944,702,919,711,950,699,983,740,977,696,919,676,920,660,928,675,942,743,979,723,921,699,946,702,923,694,922,659,927,678,956,700,943,742,980,695,922,660,941,702,918,743,980,659,929,695,960,743,980,674,953,702,927,659,942,694,960,699,922,695,961,700,932,702,927,700,933,700,931,702,929,703,929,720,952,726,982,700,983,708,977,717,982,700,984,726,980,712,971,709,977,699,985,700,982,699,982,727,976,699,984,726,979,698,919,726,920,696,961,708,977,724,982,742,979,161,54,161,56,158,75,154,70,142,72,136,81,123,902,148,42,161,55,161,60,157,75,137,82,148,40,111,78,79,58,90,80,153,57,161,57,162,67,142,80,148,40,160,67,116,77,120,903,151,57,162,68,129,80,160,67,120,902,146,40,161,65,117,81,147,40,161,57,120,80,140,39,151,70,116,81,162,58,111,79,139,48,111,77,139,51,117,71,138,55,137,39,117,66,136,38,136,39,90,80,82,68,79,56,80,62,82,73,82,68,79,57,79,61,79,57,79,58,79,59,88,78,93,80,93,80,160,76,181,88,100,80,91,57,80,63,120,902,140,964,206,932,196,928,189,918,188,919,172,931,221,919,150,939,214,931,207,929,195,917,221,926,150,925,163,947,161,981,141,971,221,928,161,960,207,927,221,925,158,940,174,910,222,909,138,940,207,928,204,940,174,931,220,921,138,940,221,927,197,940,170,941,160,943,215,941,176,940,159,942,215,941,221,924,215,941,177,940,221,929,189,944,217,921,168,949,197,943,180,961,168,960,175,960,189,961,143,965,141,971,142,981,162,975,162,980,186,961,162,975,162,980,140,973,142,981,139,970,141,971,141,971,140,965,175,911,222,911,160,946,190,961,139,983,140,964,139,939,222,41,220,57,250,50,259,60,261,42,260,41,221,61,222,42,232,42,220,58,250,51,260,60,268,41,219,61,401,40,220,62,221,54,233,41,251,41,220,60,234,62,268,69,420,40,221,61,220,42,246,39,281,38,219,61,219,61,220,42,255,56,276,41,218,56,251,39,276,39,220,60,262,35,220,60,220,61,220,60,250,37,220,61,258,19,219,49,260,36,261,18,260,20,264,19,263,19,400,40,402,38,268,29,264,19,400,41,268,28,402,38,402,38,400,41,399,41,402,41,402,40,396,42,271,62,265,63,280,39,259,18,400,37,395,40,421,40,299,81,298,68,299,59,320,65,319,37,320,65,358,19,358,20,299,80,298,80,300,70,314,40,358,19,342,44,362,82,360,20,319,80,298,75,300,51,320,34,298,61,317,96,320,64,321,66,318,80,299,51,321,66,320,66,319,60,320,81,314,39,322,66,321,66,301,60,356,19,320,60,320,60,319,60,314,37,327,20,323,79,326,20,316,55,325,59,341,33,326,59,326,59,342,50,342,40,362,74,362,82,354,73,342,44,358,80,362,82,358,79,357,80,362,82,361,81,362,83,361,82,362,75,363,60,312,65,322,42,341,37,358,80,362,75,358,20,481,81,479,81,493,80,532,63,500,81,507,47,544,60,500,80,545,59,480,81,480,57,494,51,508,46,483,20,544,19,544,60,490,81,482,81,480,59,502,45,502,80,499,81,522,60,545,60,490,80,480,58,503,44,522,61,546,59,491,81,480,53,503,32,547,58,480,81,503,19,501,80,492,43,501,19,479,76,503,19,501,78,484,19,479,64,502,79,502,78,500,77,482,36,502,78,502,36,539,47,545,21,537,19,545,21,545,20,540,42,525,28,544,21,545,19,545,19,545,20,539,47,539,48,540,48,479,82,524,85,485,20,536,23,542,30,546,60,700,77,679,59,680,59,672,81,671,81,658,80,650,61,635,61,601,36,680,62,680,62,671,81,700,77,639,59,700,81,599,64,700,77,699,72,679,63,663,81,650,61,697,82,720,83,599,34,700,76,681,58,700,78,600,34,599,34,700,74,678,59,655,63,700,78,701,74,656,64,639,61,700,58,639,60,701,58,640,58,701,74,666,56,700,58,654,44,698,57,654,40,656,40,657,40,700,79,600,65,600,64,616,42,599,52,600,66,624,44,617,43,601,43,617,42,601,43,601,43,600,65,600,64,600,65,692,81,707,85,640,60,639,47,598,53,600,36,600,35,766,81,740,66,740,64,740,58,742,56,761,43,702,21,780,81,766,81,740,63,740,63,760,52,761,40,765,20,730,20,774,75,780,80,753,81,740,63,760,46,740,81,766,91,701,21,780,81,750,80,740,56,762,34,780,63,780,64,771,80,781,62,762,34,781,79,753,45,762,34,781,73,759,36,781,63,782,58,783,58,766,62,782,58,759,35,780,67,755,39,772,40,780,38,772,41,782,38,738,19,721,22,776,20,782,33,782,38,776,20,764,19,730,19,738,19,742,18,737,19,736,20,743,19,740,81,753,83,763,33,782,38,719,19,743,18,699,20,821,76,820,64,830,62,830,59,838,58,850,81,858,82,900,62,836,78,824,71,830,60,842,58,863,80,888,43,900,25,899,62,844,80,820,62,818,60,843,57,818,80,818,85,834,84,848,80,837,79,819,54,844,45,860,57,860,82,846,80,820,54,899,61,854,80,831,39,860,82,861,82,842,40,862,82,822,46,862,82,827,57,859,39,860,39,861,81,860,43,846,73,862,47,861,54,861,54,901,49,900,23,864,60,861,60,887,44,888,27,900,24,900,24,902,36,901,40,900,36,900,25,900,50,862,80,819,85,860,57,861,47,900,23,900,49,899,61]},"C":{"w":175,"a":639,"b":[[0,602,480,1000],[520,602,1000,1000],[0,0,480,398],[520,0,1000,398]],"p":[[140,999],[166,999],[189,999],[216,999],[240,999],[266,999],[289,999],[316,999],[660,999],[686,999],[709,999],[736,999],[760,999],[786,999],[809,999],[836,999],[140,1],[166,1],[189,1],[216,1],[240,1],[266,1],[289,1],[316,1],[660,1],[686,1],[709,1],[736,1],[760,1],[786,1],[809,1],[836,1]],"c":[180,541,118,580,116,579,124,580,135,564,141,561,99,562,169,559,100,560,100,558,125,580,100,561,170,559,144,540,155,519,181,536,99,562,126,524,100,557,99,560,140,553,135,560,144,585,181,558,100,560,117,580,144,562,98,561,181,559,99,553,118,580,142,554,140,535,102,557,141,558,140,535,102,557,98,551,102,557,139,557,99,544,121,562,99,540,144,540,118,561,120,534,141,539,137,540,118,527,170,532,180,533,166,518,155,518,155,519,119,522,154,518,155,518,180,532,167,519,180,536,180,536,180,536,179,540,128,559,146,583,141,536,118,523,171,519,180,541,179,560,250,580,246,580,261,562,259,560,270,560,281,561,220,576,253,581,255,580,246,580,261,562,260,560,519,561,220,576,573,582,234,581,241,580,260,581,261,561,233,579,253,558,217,580,559,556,235,580,252,581,263,569,521,560,220,577,220,577,252,580,267,559,519,559,242,581,263,561,519,559,234,581,520,560,234,581,220,578,229,580,276,566,220,577,522,566,241,582,520,557,523,581,521,582,522,582,522,582,580,580,558,579,524,580,522,581,576,580,523,580,558,580,559,580,580,581,579,581,579,581,580,582,575,579,342,560,217,580,521,560,522,581,559,581,574,578,560,553,217,480,216,476,216,473,240,481,221,455,242,480,278,418,278,419,216,481,215,480,216,478,216,456,278,419,213,432,260,443,278,418,224,479,200,480,216,461,221,452,230,439,241,504,241,480,241,481,218,480,202,459,241,479,241,480,242,478,230,481,212,454,242,479,242,481,200,474,277,417,242,478,241,478,242,478,200,453,199,440,219,481,199,440,203,459,241,479,199,436,233,479,231,478,219,436,212,433,261,433,260,444,249,439,213,432,260,442,261,443,255,441,256,441,260,443,261,436,260,443,260,443,261,433,256,419,231,479,225,442,199,436,256,441,260,433,280,419,314,540,316,520,298,537,320,581,299,539,321,561,320,585,299,539,324,583,317,519,320,518,318,543,324,562,345,548,380,563,320,584,300,537,314,540,321,519,320,554,300,539,274,540,325,566,320,584,300,537,322,519,325,556,325,566,320,585,300,537,321,519,339,563,320,584,321,533,341,562,298,540,329,551,340,568,322,531,341,563,299,539,342,552,326,536,297,541,305,540,308,539,341,549,306,540,346,539,379,581,379,560,379,560,380,560,380,560,380,566,372,556,380,561,379,563,379,560,380,562,380,581,379,581,378,581,274,535,320,574,343,565,375,557,381,560,319,585,674,580,700,580,700,581,701,558,699,558,691,541,681,543,657,537,640,514,701,580,701,580,701,558,666,580,680,538,661,577,638,520,666,580,681,579,701,580,701,543,679,540,690,548,699,581,640,499,674,580,694,580,666,580,640,499,640,499,664,581,702,580,698,539,665,578,658,581,700,539,680,539,687,580,680,539,678,579,680,539,659,581,700,560,658,576,680,539,659,574,678,540,681,540,661,554,658,576,640,517,641,526,639,544,639,529,639,517,646,548,641,544,639,543,639,544,640,542,638,543,639,517,638,518,640,517,701,540,686,600,680,538,657,555,640,530,640,502,640,499,501,578,500,601,500,600,489,599,485,597,462,578,418,540,486,561,502,578,490,601,491,600,479,580,461,578,431,559,421,568,486,563,486,562,501,581,491,600,474,580,492,540,507,622,418,541,486,562,501,588,485,597,460,579,482,558,485,557,501,578,481,557,460,579,486,561,476,588,460,579,487,561,456,581,480,557,475,556,475,555,485,581,477,558,456,583,475,565,458,581,458,576,458,559,458,576,458,559,423,578,420,561,435,558,457,559,457,559,436,558,431,558,421,568,423,578,423,582,423,578,424,578,421,582,495,540,504,617,460,579,458,559,418,561,420,582,416,538,793,460,780,453,796,451,795,439,798,438,800,480,798,482,879,437,797,472,793,463,795,439,801,437,811,453,849,442,858,419,880,438,800,473,793,458,780,452,801,436,780,469,781,501,802,500,799,480,798,476,794,439,805,436,820,420,799,482,800,477,794,439,880,437,811,478,800,438,808,479,807,482,805,436,807,481,795,448,807,481,801,452,825,437,825,438,818,477,822,447,821,462,822,448,822,450,822,449,861,442,860,420,823,460,822,461,848,442,854,441,860,420,860,420,857,430,858,431,857,428,858,419,863,443,810,452,789,490,814,420,822,447,860,420,863,443,880,437,818,568,820,570,830,571,819,543,841,561,818,542,161,459,820,548,820,560,830,573,840,573,840,556,818,541,835,521,178,484,162,461,820,548,829,570,840,573,841,561,161,459,816,583,842,518,817,539,820,547,841,573,845,549,842,518,161,459,820,547,841,560,819,539,162,458,840,566,848,520,162,458,848,555,817,537,841,556,856,521,820,559,856,521,830,556,819,536,832,555,824,539,821,535,820,533,823,520,159,477,184,483,160,489,160,480,161,486,160,477,179,493,160,489,161,485,184,482,183,484,161,477,178,484,159,477,811,560,841,582,860,520,160,489,159,479,160,460,303,448,307,458,300,480,300,473,299,478,316,480,379,472,311,440,303,450,299,459,300,481,309,480,312,439,341,480,382,495,365,500,301,446,299,451,299,475,300,481,312,439,300,440,341,476,380,473,300,446,301,473,318,480,299,445,379,473,311,440,299,473,335,481,314,438,301,452,320,480,321,438,300,478,336,481,302,473,340,480,322,446,340,481,322,446,342,482,326,452,325,440,342,480,326,440,325,440,366,499,377,502,382,494,383,501,371,502,376,502,381,494,382,501,382,495,382,501,382,501,366,500,367,495,367,496,301,461,293,431,340,480,358,488,380,502,378,474,596,516,516,503,519,496,519,487,536,482,541,480,534,521,546,479,520,513,526,509,521,485,535,520,522,478,561,479,583,521,602,520,532,520,560,488,530,509,536,520,548,480,493,498,506,477,588,482,520,509,519,503,545,480,535,521,588,482,537,520,519,502,554,480,561,481,527,516,551,481,561,481,527,515,538,522,528,516,552,483,539,521,544,501,541,521,562,482,542,510,561,503,562,489,560,500,560,520,569,517,602,521,598,520,573,522,584,521,559,520,572,522,585,521,601,521,598,520,600,521,600,522,600,522,596,516,494,485,510,477,561,480,560,520,601,518,596,516,587,480,432,480,444,479,419,500,439,501,441,502,441,502,451,480,442,480,441,488,444,480,419,500,438,502,450,501,458,480,684,501,452,480,442,480,432,490,420,501,460,479,434,481,417,476,289,511,453,479,442,486,420,501,461,506,460,480,460,480,443,486,435,503,453,503,450,480,420,504,453,503,460,480,459,522,461,481,462,480,461,482,432,505,461,480,464,520,452,480,458,522,466,504,480,502,481,503,481,503,680,502,682,498,482,502,482,503,682,500,482,502,683,498,684,498,680,502,679,502,682,500,682,501,669,501,403,494,418,477,461,505,480,502,683,500,668,500,280,510,439,424,439,420,440,416,460,442,463,409,460,441,488,460,488,460,440,424,439,423,439,420,459,412,488,460,498,407,509,440,488,460,461,437,439,422,440,413,479,401,472,461,402,406,460,442,460,442,459,425,439,416,460,442,461,441,461,441,460,431,461,412,460,443,460,441,444,416,488,462,461,442,461,442,461,441,461,406,501,400,459,420,501,400,461,412,462,440,502,400,462,429,462,429,500,412,501,399,501,435,508,441,521,422,498,406,521,438,509,441,521,422,521,423,508,441,506,439,507,441,512,440,500,435,497,439,440,440,481,420,501,400,521,424,501,435,488,459,119,472,100,463,108,480,58,487,119,480,81,469,56,559,119,478,57,549,99,460,99,459,78,458,80,470,58,490,59,519,56,560,118,478,119,472,100,460,79,467,121,478,120,471,81,483,56,559,120,476,100,458,79,468,81,483,57,560,118,479,77,458,78,482,57,560,100,473,73,482,121,481,75,467,69,482,99,472,73,482,120,483,58,485,91,480,121,484,116,485,120,485,82,501,117,485,82,502,61,540,60,523,60,518,60,522,61,523,61,539,64,512,61,523,60,519,61,523,61,522,62,541,63,540,63,541,103,457,125,452,59,484,59,515,59,534,56,560,563,427,580,436,581,436,560,443,560,442,534,442,418,438,414,442,380,440,581,444,581,444,560,442,562,416,410,440,562,417,359,421,562,416,560,429,581,444,542,444,420,440,566,444,582,410,381,441,560,421,580,434,560,419,381,441,380,441,560,417,580,444,529,441,559,417,559,418,530,441,421,441,577,430,421,441,561,425,410,439,560,417,547,440,559,422,409,440,559,424,400,428,401,437,401,420,560,417,367,420,356,421,341,419,340,420,362,420,369,418,341,420,340,420,341,420,340,420,340,420,362,420,362,420,365,420,560,444,581,414,410,441,399,420,340,421,379,440,381,441,752,499,739,505,738,507,739,522,741,523,755,541,740,571,755,500,752,499,740,521,740,499,740,524,754,543,782,569,782,580,760,500,756,499,739,498,740,504,748,528,717,518,767,470,742,571,757,500,740,500,740,525,760,540,768,499,760,501,754,500,768,499,760,541,755,499,744,526,760,540,756,500,762,540,769,499,780,500,780,501,745,513,770,503,764,539,761,506,760,540,772,539,780,539,772,538,780,540,777,580,780,583,781,550,780,540,780,539,781,550,781,569,781,581,776,580,770,570,777,580,777,580,764,569,720,518,758,470,761,541,780,540,780,582,764,569,739,571,721,422,720,420,721,419,721,419,721,418,720,458,717,461,640,454,722,441,717,438,722,419,714,420,679,449,672,433,639,419,640,454,721,459,716,434,720,420,715,418,698,450,742,416,750,416,719,455,721,446,718,420,698,418,683,422,712,461,720,451,718,419,640,454,717,461,711,419,720,463,708,462,699,418,708,462,710,430,715,461,704,440,680,423,680,431,709,461,680,440,699,446,679,441,681,443,681,443,640,421,640,419,679,440,680,442,672,433,666,425,641,420,641,420,640,421,642,420,639,421,638,419,639,424,677,449,724,418,687,422,680,441,641,420,640,424,640,454]},"D":{"w":226,"a":170,"b":[[13,534,493,932],[507,534,987,932],[13,68,493,466],[507,68,987,466]],"p":[[153,535],[180,535],[203,535],[229,535],[253,535],[280,535],[303,535],[329,535],[646,535],[673,535],[696,535],[722,535],[746,535],[773,535],[796,535],[822,535],[153,69],[180,69],[203,69],[229,69],[253,69],[280,69],[303,69],[329,69],[646,69],[673,69],[696,69],[722,69],[746,69],[773,69],[796,69],[822,69]],"c":[458,46,360,488,342,480,341,477,362,480,360,60,380,501,405,60,380,500,379,495,341,480,380,501,403,61,360,39,426,58,462,60,380,500,373,50,379,495,379,502,371,43,340,67,340,521,412,40,378,496,360,484,360,61,380,501,412,40,379,501,360,480,360,54,362,39,378,500,360,61,361,39,378,500,380,501,379,500,360,59,380,501,360,472,381,499,360,39,369,479,360,56,360,39,361,50,381,57,420,57,462,60,434,59,420,58,426,59,388,57,420,58,426,59,461,60,433,60,461,50,463,56,463,56,458,46,368,68,361,520,361,40,384,58,448,60,458,46,412,41,258,490,264,520,258,502,264,499,291,499,299,500,272,520,260,491,260,490,265,520,258,502,265,500,300,521,280,520,340,501,259,514,260,499,260,490,261,483,279,520,263,500,239,528,319,939,264,514,260,490,260,479,299,479,281,521,281,520,260,490,270,480,301,520,268,503,262,480,300,520,279,513,300,480,280,514,285,520,283,519,280,479,284,521,300,486,272,502,300,480,304,488,303,486,302,491,302,489,341,520,329,510,300,501,300,501,339,513,300,501,331,511,331,511,340,522,340,521,340,517,340,516,332,522,320,500,257,521,300,479,303,480,320,520,331,522,320,941,8,223,8,132,11,119,9,321,11,200,10,340,400,479,400,479,8,222,9,157,9,177,10,179,400,479,8,760,38,962,400,479,10,260,8,148,11,100,10,218,12,299,11,260,9,321,10,319,8,220,8,100,9,320,10,321,10,360,10,263,11,180,10,320,10,340,8,156,400,476,9,360,9,360,10,360,8,158,9,719,10,240,9,720,8,179,10,350,8,736,10,351,10,362,9,760,8,747,42,948,37,962,15,952,8,760,40,961,37,963,33,955,32,955,38,962,40,961,36,962,38,960,42,948,40,940,10,380,9,300,7,741,32,955,42,948,400,478,431,512,422,498,419,512,438,500,419,520,450,508,485,480,416,518,485,481,420,492,420,480,441,480,451,512,464,497,500,499,484,480,422,515,431,512,423,486,444,485,418,520,388,510,458,521,484,480,424,515,424,480,452,490,458,520,482,478,422,515,441,481,462,502,481,478,440,501,461,499,429,520,453,480,460,482,441,501,462,499,424,521,464,483,442,500,440,520,441,521,425,522,469,501,441,521,499,521,479,519,498,498,501,503,500,499,499,499,480,512,501,520,499,499,501,500,499,499,500,499,482,520,484,518,484,518,411,499,392,521,464,480,502,512,490,507,484,480,721,502,725,501,725,501,741,500,740,501,736,480,696,481,677,483,660,500,740,495,740,490,741,500,720,500,680,500,720,499,658,502,720,500,720,504,739,480,741,501,700,480,739,494,699,521,660,500,720,502,719,499,720,501,660,500,661,501,719,503,730,480,740,479,720,500,717,501,741,479,680,480,721,520,685,480,717,520,681,501,718,500,717,480,717,519,690,487,706,520,686,480,690,482,686,520,718,499,660,521,658,506,660,489,658,480,660,521,664,520,661,499,659,479,661,500,659,480,658,479,659,521,659,521,660,520,741,489,740,521,680,478,685,516,658,481,659,520,640,520,778,511,780,520,780,521,778,480,778,480,817,491,840,513,781,500,779,511,780,498,778,480,796,481,818,493,846,520,862,480,779,500,778,499,783,521,778,479,800,479,800,521,740,521,839,520,781,499,781,521,780,480,817,480,780,500,784,500,781,510,787,500,817,480,779,500,798,479,818,480,786,500,822,481,788,499,801,500,800,500,803,522,794,500,822,481,801,502,826,499,821,509,822,506,822,512,826,480,862,480,849,500,844,508,826,481,826,479,845,507,846,520,863,480,862,480,862,480,862,480,862,480,859,489,800,495,748,521,818,479,823,479,855,480,860,488,832,500,987,612,990,642,989,643,989,660,989,660,980,521,979,514,994,180,988,561,988,590,989,668,989,640,990,219,993,330,994,279,993,179,985,529,989,592,989,642,990,660,967,500,982,534,979,531,980,522,988,560,990,642,990,615,990,381,980,510,985,529,990,643,994,178,980,518,990,663,979,514,980,507,990,680,981,507,990,615,980,509,990,582,990,413,991,440,980,499,991,440,984,525,992,439,990,436,991,436,990,229,994,298,992,358,991,361,993,330,993,328,994,300,994,300,990,254,990,249,991,259,994,279,991,220,990,219,987,561,990,380,991,440,994,300,991,220,994,179,903,500,879,518,879,518,899,520,904,480,901,520,990,721,899,520,882,519,879,518,899,495,907,487,899,520,942,503,969,481,989,719,899,520,904,501,902,503,904,480,989,720,876,519,923,480,898,520,899,520,920,502,915,480,921,480,989,731,899,520,920,498,900,521,989,720,921,506,923,480,989,720,927,496,898,520,921,506,941,479,921,520,941,479,923,517,914,520,924,511,922,520,922,521,922,520,940,501,981,480,972,480,959,479,980,482,960,482,982,479,958,480,959,480,960,482,971,478,969,481,980,479,969,481,982,479,899,514,876,521,944,520,958,480,987,459,989,721,21,478,23,480,13,431,13,436,16,480,20,498,460,981,39,480,23,478,13,444,12,420,16,497,43,480,51,520,421,981,442,979,30,479,13,460,12,420,20,480,54,480,41,469,48,513,460,982,31,482,12,456,19,502,28,476,460,982,40,483,13,439,20,522,57,480,15,480,20,504,59,480,13,440,19,520,15,480,28,519,40,501,52,520,36,500,51,503,36,500,49,498,53,502,49,498,49,500,442,980,436,980,420,982,422,980,440,980,437,980,420,983,421,980,421,982,420,981,419,980,441,980,442,979,442,980,60,479,58,68,27,520,403,982,433,979,460,982,10,621,100,478,121,478,96,480,96,494,96,513,100,479,103,934,111,494,105,492,91,480,108,494,103,934,41,520,10,561,9,643,121,494,84,520,106,492,108,494,103,522,121,512,162,68,83,940,106,491,100,477,80,513,104,497,83,940,110,494,80,476,82,519,80,522,120,502,79,511,81,521,112,502,105,500,112,503,78,512,121,498,78,496,101,501,40,520,79,504,59,521,40,521,20,521,80,522,11,553,9,659,9,581,10,560,11,563,81,523,10,560,10,563,8,659,10,583,10,620,9,631,9,630,10,622,100,484,158,68,74,520,80,521,9,660,11,622,83,940,401,960,388,960,408,940,441,946,437,948,444,957,378,959,395,960,397,960,386,960,408,939,441,946,463,957,378,960,538,961,380,961,386,960,405,961,423,941,379,960,426,937,359,938,517,979,380,960,396,961,409,956,464,958,378,960,377,960,396,961,436,951,462,956,387,959,424,950,462,957,380,960,465,962,378,960,378,960,379,960,426,955,379,960,481,958,384,960,466,960,480,961,480,960,480,961,480,961,520,960,540,958,481,959,481,961,529,960,480,960,541,958,540,959,522,960,522,960,526,960,527,960,516,959,462,940,373,939,463,958,480,961,541,959,517,961,520,981,500,305,500,200,500,212,500,398,500,261,500,378,500,700,500,700,499,305,499,285,499,260,501,228,500,698,521,502,500,540,499,696,500,366,499,284,500,224,502,287,499,598,499,169,500,401,500,378,500,320,500,237,500,399,500,401,500,418,500,344,501,228,500,400,500,382,500,279,500,700,500,420,500,420,501,420,501,257,506,478,500,340,506,478,501,314,501,417,521,477,501,383,502,384,520,504,521,501,500,641,500,543,502,580,521,501,500,561,500,543,500,584,500,584,500,542,501,615,501,543,499,549,499,639,499,660,499,422,520,477,520,483,499,600,500,639,500,701,220,502,220,509,221,488,181,68,221,480,193,512,179,479,219,480,165,482,220,500,218,521,213,480,190,520,162,496,139,520,160,479,219,490,220,502,215,518,194,498,219,480,220,497,180,520,180,479,221,491,213,520,187,502,180,521,180,479,221,489,210,520,179,502,179,480,220,509,178,500,220,480,186,501,177,500,218,512,178,500,206,481,163,506,201,512,203,482,198,484,198,495,180,500,198,483,181,519,142,501,139,517,140,522,140,518,139,518,142,501,154,495,139,517,139,521,140,518,141,518,143,499,145,487,146,487,221,480,498,115,160,520,150,497,139,500,159,479,468,28,482,19,482,19,492,23,492,23,508,39,520,42,500,61,500,863,500,20,500,19,492,23,450,21,509,47,442,30,499,840,451,21,461,20,498,19,503,19,520,42,483,41,526,38,501,881,454,19,480,18,448,20,500,895,500,880,450,20,497,20,509,34,448,20,448,20,509,32,511,45,472,19,520,44,459,20,509,47,445,22,500,23,459,20,506,467,469,25,499,62,503,452,499,52,440,31,500,851,499,813,499,747,499,781,499,840,500,181,499,746,500,766,500,746,501,765,500,764,499,839,499,839,500,844,477,39,524,36,509,46,497,60,502,781,500,879,500,901,637,39,644,42,646,41,659,40,666,41,682,41,745,20,628,41,637,38,660,41,657,41,667,41,682,41,710,32,724,20,632,39,628,39,643,36,658,41,677,41,617,40,701,60,743,19,629,39,643,39,666,40,681,41,620,41,619,40,636,37,618,40,682,41,629,40,674,40,682,40,628,39,679,39,619,40,618,43,618,43,644,19,619,39,680,39,635,19,682,28,679,18,679,18,680,16,682,19,719,18,720,31,700,28,684,20,682,19,700,28,710,32,724,19,719,17,719,17,719,17,719,18,720,18,626,40,703,59,681,40,679,20,723,20,720,18,745,20,621,484,621,490,618,510,620,519,620,520,600,480,598,480,558,60,621,479,620,492,618,520,614,521,582,67,568,489,553,482,558,61,604,480,621,494,620,500,621,520,621,505,684,68,708,68,600,480,619,486,620,505,602,519,580,520,598,480,603,480,620,507,558,58,599,480,615,520,595,480,589,480,610,520,580,480,617,506,590,481,620,503,592,520,588,520,579,482,581,519,596,501,579,517,578,516,579,516,549,520,554,480,578,498,579,501,570,488,564,480,558,481,558,480,554,497,551,506,554,497,553,481,546,520,581,67,625,479,578,521,580,517,559,480,546,520,558,60]}};
+const LT={A:'中間留下一整條空地，運算元件緊貼著兩排開口。',B:'元件被記憶體隔成上下兩半，共用的輸入線要繞過整塊記憶體。',C:'空地一樣完整，元件也排得一樣緊，但資料要從晶片邊緣繞回來。',D:'空地被切成窄條，元件分散在細縫裡，同一個運算單元可能被拆成兩半。'};let lk='A';
+function lay(){const c=$('lc').getContext('2d'),d=LAY[lk],s=.96;c.clearRect(0,0,960,960);c.fillStyle=css('--paper');c.fillRect(0,0,960,960);
+  d.b.forEach((b,i)=>{c.fillStyle=css('--soft');c.strokeStyle=css('--muted');c.lineWidth=2;const a=[b[0]*s,960-b[3]*s,(b[2]-b[0])*s,(b[3]-b[1])*s];c.fillRect(...a);c.strokeRect(...a);c.fillStyle=css('--muted');c.font='26px sans-serif';c.textAlign='center';c.fillText('SRAM 1 KB',a[0]+a[2]/2,a[1]+a[3]/2+8);});
+  c.fillStyle=css('--c1');for(let i=0;i<d.c.length;i+=2)c.fillRect(d.c[i]*s-2,960-d.c[i+1]*s-2,4,4);
+  c.fillStyle=css('--c2');for(let i=0;i<d.p.length;i+=8){const q=d.p.slice(i,i+8),x0=Math.min(...q.map(p=>p[0])),x1=Math.max(...q.map(p=>p[0]));c.fillRect(x0*s,Math.max(0,Math.min(950,960-q[0][1]*s-5)),(x1-x0)*s,10);}
+  $('l1').textContent=d.w+' mm';$('l2').textContent=d.a+' µm';$('l3').textContent=LT[lk];}
+$('lb').onclick=e=>{const b=e.target.closest('button');if(b){lk=b.dataset.k;press($('lb'),b);lay();}};press($('lb'),$('lb').firstElementChild);
+/* S_7 電源網格：共軛梯度法解 48 x 48 */
+const N=48;let feed=0,hot=1,hx=.5,hy=.5;
+function solve(L,den,w){const gx=w/(.0285*27.2),gy=w/(.047*27.14),A=N*N,J=new Float64Array(A),fix=new Uint8Array(A);let sum=0;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,k=hot&&Math.abs((x+.5)/N-hx)<=.1&&Math.abs((y+.5)/N-hy)<=.1?8:1;J[i]=k;sum+=k;fix[i]=feed?(x%4===2&&y%4===2):(x===0||y===0||x===N-1||y===N-1);}
+  const tot=den*L*L/1.8;for(let i=0;i<A;i++)J[i]*=tot/sum;
+  const mul=(v,o)=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(fix[i]){o[i]=0;continue;}let s=0;if(x)s+=gx*(v[i]-v[i-1]);if(x<N-1)s+=gx*(v[i]-v[i+1]);if(y)s+=gy*(v[i]-v[i-N]);if(y<N-1)s+=gy*(v[i]-v[i+N]);o[i]=s;}};
+  const v=new Float64Array(A),r=J.map((j,i)=>fix[i]?0:j),p=r.slice(),q=new Float64Array(A);let rr=r.reduce((a,b)=>a+b*b,0),r0=rr;
+  for(let it=0;it<400&&rr>r0*1e-10;it++){mul(p,q);let pq=0;for(let i=0;i<A;i++)pq+=p[i]*q[i];const a=rr/pq;let n=0;for(let i=0;i<A;i++){v[i]+=a*p[i];r[i]-=a*q[i];n+=r[i]*r[i];}const b=n/rr;rr=n;for(let i=0;i<A;i++)p[i]=r[i]+b*p[i];}
+  return v;}
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+function irmap(){const L=+$('g1').value,den=+$('g2').value,w=+$('g3').value,v=solve(L,den,w),m=Math.max(...v),mv=m*1e3,c=$('irc').getContext('2d'),a=hex(css('--sheet')),b=hex(css('--c1')),z=576/N,top=Math.max(m,1e-9);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=v[y*N+x]/top;c.fillStyle='rgb('+a.map((q,i)=>Math.round(q+(b[i]-q)*t)).join(',')+')';c.fillRect(x*z,y*z,z+.5,z+.5);}
+  if(hot){c.strokeStyle=css('--ink');c.lineWidth=2;c.setLineDash([6,4]);c.strokeRect((hx-.1)*576,(hy-.1)*576,.2*576,.2*576);c.setLineDash([]);c.fillStyle=css('--ink');c.font='14px sans-serif';c.textAlign='center';c.fillText('耗電大戶',hx*576,(hy-.1)*576+(hy<.16?.2*576+16:-6));}
+  if(feed){c.fillStyle=css('--ink');for(let y=2;y<N;y+=4)for(let x=2;x<N;x+=4)c.fillRect((x+.5)*z-2,(y+.5)*z-2,4,4);}
+  $('rp').style.background='linear-gradient(90deg,'+css('--sheet')+','+css('--c1')+')';$('rm').textContent=mv.toFixed(mv<10?1:0)+' mV';
+  $('h1').textContent=L.toFixed(1)+' mm';$('h2').textContent=den.toFixed(2)+' W/mm²，共 '+(den*L*L).toFixed(1)+' W';$('h3').textContent=w.toFixed(1)+' µm，占第 5 層 '+(2*w/27.2*100).toFixed(0)+'%';
+  const pc=2*m/1.8*100;$('i1').textContent=mv.toFixed(mv<10?1:0)+' mV';$('i2').textContent=pc.toFixed(1)+'%';
+  $('i3').textContent=pc<=5?'在 5% 以內。':pc>=100?'算出來比供電電壓還大，代表這種供電方式根本行不通。':'超過 5%。可以加寬電源條、把大戶移向電源，或改成整面供電。';}
+['g1','g2','g3'].forEach(i=>$(i).oninput=irmap);
+$('fd').onclick=e=>{const b=e.target.closest('button');if(b){feed=+b.dataset.f;press($('fd'),b);irmap();}};
+$('hs').onclick=e=>{const b=e.target.closest('button');if(b){hot=+b.dataset.h;press($('hs'),b);irmap();}};
+$('irc').onclick=e=>{const r=$('irc').getBoundingClientRect(),q=v=>Math.min(.9,Math.max(.1,v));hx=q((e.clientX-r.left)/r.width);hy=q((e.clientY-r.top)/r.height);hot=1;press($('hs'),$('hs').lastElementChild);irmap();};
+/* S_9 */
+function droop(){const I=+$('d1').value,C=10**(+$('d2').value)*1e-9,Lp=5e-11,R=.01,dt=2e-12,n=10000;let v=1.8,i=0,mn=1.8,tm=0;const P=[];
+  for(let k=0;k<n;k++){const t=k*dt,ld=t<2e-9?0:Math.min(1,(t-2e-9)/5e-10)*I;i+=(1.8-R*i-v)/Lp*dt;v+=(i-ld)/C*dt;if(v<mn){mn=v;tm=t;}if(k%25===0)P.push([t*1e9,v]);}
+  const lo=Math.min(1.65,Math.floor(mn*20-1)/20),hi=Math.max(1.85,Math.ceil(Math.max(...P.map(p=>p[1]))*20)/20),x=t=>70+t/20*880,y=q=>20+(hi-q)/(hi-lo)*210,st=(hi-lo)>.6?.2:(hi-lo)>.3?.1:.05;let s='<svg class="wide" viewBox="0 0 1000 285" role="img" aria-label="電流突增後晶片電壓下陷再回彈的波形">';
+  for(let q=Math.ceil(lo/st-1e-9)*st;q<=hi+1e-9;q+=st)s+=`<line class="grid" x1="70" x2="950" y1="${y(q)}" y2="${y(q)}"/><text class="tick" x="62" y="${y(q)+4}" text-anchor="end">${q.toFixed(2)}</text>`;
+  for(let t=0;t<=20;t+=5)s+=`<text class="tick" x="${x(t)}" y="250" text-anchor="middle">${t}</text>`;
+  s+=`<line class="ref" x1="70" x2="950" y1="${y(1.71)}" y2="${y(1.71)}"/><path class="f1" d="M${P.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' L')}"/><circle class="pt p1" cx="${x(tm*1e9)}" cy="${y(mn)}" r="5"/><text class="lbl" x="${x(tm*1e9)+10}" y="${y(mn)+5}">最低 ${mn.toFixed(2)} V</text><text class="lbl" x="70" y="12">晶片上的電壓（V）</text><text class="lbl" x="510" y="275" text-anchor="middle">時間（ns）</text></svg>`;
+  $('dw').innerHTML=s;$('e1').textContent=I.toFixed(1)+' A';$('e2').textContent=(C*1e9).toFixed(C<1e-8?1:0)+' nF';const dv=(1.8-mn)*1e3;$('d3').textContent='最多下陷 '+dv.toFixed(0)+' mV（'+(dv/18).toFixed(1)+'%）。'+(dv<=90?'在 5% 以內。':'超過 5%：加電容，或讓電流分批上升。');}
+$('d1').oninput=$('d2').oninput=droop;droop();
+const all=()=>{lay();irmap();};all();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',all);
+</script>
+</body>
+</html>
