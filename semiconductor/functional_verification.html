@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>功能驗證｜模擬比對規格</title>
+<meta name="description" content="晶片前段第 3 步：怎麼確認 RTL 符合規格。把前一篇的乘加電路植入 10 個 bug，實測基本測試、隨機、邊界值、效能檢查各抓到幾個；示範程式碼覆蓋率 100% 仍漏掉 bug、斷言如何提早報錯、形式驗證能證明什麼。附可操作的抓蟲實驗表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6; --c1:#1C76B0; --c2:#B7791F;
+    --night:#6B5B95;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei";
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+      --night:#9C8CCB;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+    --night:#9C8CCB;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+  .verdict div{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--sheet);padding:14px 16px}
+  .verdict b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  .verdict span{font-size:15px;color:var(--muted)}
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.t{font-family:var(--mono);font-size:14px;white-space:nowrap}
+  td.num{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+  th.num{text-align:right}
+  td.up{color:var(--bull);font-weight:500}
+  td.dn{color:var(--bear);font-weight:500}
+  .mut{color:var(--muted)}
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  ul.pts,ol.pts{max-width:44em;padding-left:1.3em}
+  ul.pts li,ol.pts li{margin:6px 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;width:100%;height:auto}
+  .fig svg.wide{min-width:720px}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--sans);font-size:12px}
+  .fig svg text.hd{font-size:15px;font-weight:700}
+  .fig svg text.sub{fill:var(--muted);font-size:11px}
+  .fig svg text.mono{font-family:var(--mono);font-size:11px}
+  .fig svg text.ok{fill:var(--bull);font-weight:700}
+  .fig svg text.no{fill:var(--bear);font-weight:700}
+  .fig svg text.half{fill:var(--warn);font-weight:700}
+  .fig svg .box{fill:var(--sheet);stroke:var(--rule);stroke-width:1.2}
+  .fig svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+  .fig svg .arrh{fill:var(--muted)}
+  .fig svg .fe{fill:var(--accent)}
+  .fig svg .be{fill:var(--warn)}
+  .fig svg .back{stroke:var(--bear);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+  .fig svg .backh{fill:var(--bear)}
+  .fig svg text.bk{fill:var(--bear)}
+
+  ul.src{max-width:none;padding-left:1.3em;font-size:15px}
+  ul.src li{margin:4px 0;overflow-wrap:anywhere}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .verdict{grid-template-columns:1fr}
+    body{font-size:16px}
+  }
+
+  .verdict div:nth-child(2){border-top-color:var(--warn)}
+  .verdict div:nth-child(3){border-top-color:var(--night)}
+  section > p.formula{font-family:var(--mono);background:var(--soft);padding:10px 16px;border-left:4px solid var(--accent)}
+  section > p.cap{font-size:13px;color:var(--muted);max-width:none}
+  .fig svg .chip{fill:none;stroke:var(--muted);stroke-width:1.5}
+  .fig svg .off{fill:var(--sheet);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+  .fig svg .c1{fill:var(--c1)} .fig svg .c2{fill:var(--c2)} .fig svg .cn{fill:var(--muted)}
+  .plot{position:relative}
+  nav.toc ol{max-width:1280px;justify-content:center}
+  .fig svg text.tick{fill:var(--muted);font-size:12px} .fig svg text.lbl{font-size:13px}
+  .fig svg .grid,.fig svg .base{stroke:var(--rule);stroke-width:1}
+  .fig svg .roof{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .fig svg .ref{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+  .fig svg .pt{stroke:var(--paper);stroke-width:2}
+  .fig svg .p1,.fig svg .b1{fill:var(--c1)} .fig svg .p2{fill:var(--c2)}
+  .fig svg .hit{fill:transparent}
+  .tip{position:absolute;pointer-events:none;background:var(--sheet);border:1px solid var(--rule);padding:6px 10px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:2}
+  .ctl{display:grid;grid-template-columns:120px 1fr 190px;gap:14px;align-items:center;font-size:15px;margin:6px 0}
+  .ctl input{width:100%;accent-color:var(--accent)} .ctl output{font-family:var(--mono);font-size:14px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .presets button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .presets button[aria-pressed="true"]{background:var(--accent);color:var(--sheet);border-color:var(--accent)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:3px}
+  .legend .k1{background:var(--c1);border-radius:50%} .legend .k2{background:var(--c2);border-radius:50%}
+  .legend .kl{height:0;width:20px;border-top:2px solid var(--accent);vertical-align:4px;border-radius:0} .legend .kd{height:0;width:20px;border-top:2px dashed var(--muted);vertical-align:4px;border-radius:0}
+  .seg5{display:flex;gap:2px;height:28px} .seg5 div{border-radius:4px;color:#fff;font-size:13px;line-height:28px;padding-left:8px}
+  .seg5 div.s4{padding:0}
+  .s1{background:var(--c1)} .s2{background:var(--c2)} .s3{background:#6B5B95} .s4{background:#B23A3A} .s5{background:#6B7883}
+  .tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .tiles4 div{background:var(--sheet);border:1px solid var(--rule);padding:10px 14px} .tiles4 span{display:block;font-size:13px;color:var(--muted)} .tiles4 b{font-size:24px;line-height:1.3}
+  .tag{display:inline-block;font-size:13px;border:1px solid;padding:0 7px;margin-right:4px} .tag.ok{color:var(--bull)} .tag.bad{color:var(--bear)} .tag.mid{color:var(--warn)}
+  pre.sv{font-family:var(--mono);font-size:14px;line-height:1.6;background:var(--paper);border:1px solid var(--rule);padding:14px 16px;margin:14px 0;overflow-x:auto;tab-size:2}
+  pre.sv .k{color:var(--accent);font-weight:500} pre.sv .c{color:var(--muted)} pre.sv .n{color:var(--night)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} .two pre.sv{margin:0;font-size:13px}
+  .ph{margin:0 0 6px;font-weight:700;font-size:15px} .ph.bad{color:var(--bear)} .ph.ok{color:var(--bull)}
+  .pair > p{max-width:44em} .pair[hidden]{display:none} .pair h3{margin-top:14px}
+  td.bar{width:24%;min-width:120px;vertical-align:middle} td.bar i{display:block;height:14px;background:var(--c1);border-radius:0 4px 4px 0}
+  table.wave{font-size:14px} table.wave th{white-space:nowrap;font-weight:500} table.wave thead th,table.wave td{text-align:center} table.wave thead th:first-child{text-align:left}
+  table.wave td,table.wave th{vertical-align:middle} table.wave td{font-family:var(--mono);padding:5px 4px;border:1px solid var(--rule);color:var(--muted)} table.wave td.on{background:var(--soft);color:var(--ink);font-weight:500}
+  table.wave td.go{background:var(--bull);color:var(--sheet)} table.wave td.lost{background:var(--bear);color:var(--sheet)}
+  table.wave button{font:inherit;color:inherit;width:100%;min-width:34px;border:1px solid var(--accent);background:transparent;cursor:pointer;padding:2px 0} table.wave button:disabled{border-style:dashed;border-color:var(--muted);cursor:not-allowed}
+  table.bugs td.res{white-space:nowrap} table.bugs tr.new td{background:var(--soft)}
+  .tiles4 div.meter{height:8px;background:var(--soft);margin-top:6px;padding:0;border:0} .meter i{display:block;height:8px;background:var(--c1)}
+  .tiles4 small{font-size:13px;color:var(--muted);font-weight:400}
+  ul.bins{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px 14px;padding:0;margin:8px 0 0;font-size:14px} ul.bins li::before{content:"○ ";color:var(--muted)} ul.bins li.hit::before{content:"● ";color:var(--bull)} ul.bins li{color:var(--muted)} ul.bins li.hit{color:var(--ink)}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#what">在做什麼</a></li>
+    <li><a href="#plan">驗證計畫</a></li>
+    <li><a href="#tb">測試平台</a></li>
+    <li><a href="#lab">抓蟲實驗</a></li>
+    <li><a href="#rand">隨機的極限</a></li>
+    <li><a href="#cov">覆蓋率</a></li>
+    <li><a href="#sva">斷言</a></li>
+    <li><a href="#formal">形式驗證</a></li>
+    <li><a href="#scale">整顆晶片</a></li>
+    <li><a href="#done">何時收工</a></li>
+    <li><a href="#src">資料說明</a></li>
+  </ol>
+</nav>
+<div class="wrap">
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">半導體設計</a> / 功能驗證</div>
+  <header>
+    <p class="eyebrow">Semiconductor · Front End 03</p>
+    <h1>功能驗證：模擬比對規格</h1>
+    <p class="lede">驗證要回答的問題是：做出來的電路，和規格說的是同一件事嗎？本頁把前一篇的電路故意改壞 10 次，實測每種測試方法抓得到哪些、漏掉哪些。</p>
+    <div class="verdict">
+      <div><b>答案要另外算一份</b><span>照規格獨立寫參考模型，再和電路比對。照著 RTL 抄，錯也會一起抄</span></div>
+      <div><b>覆蓋率滿了，仍會漏</b><span>實測分支與翻轉覆蓋率都 100%，10 個 bug 還有 3 個沒穩定抓到</span></div>
+      <div><b>抽樣與證明是兩回事</b><span>模擬只說「試過的都對」；形式驗證能說「不可能錯」，但只限寫下來的性質</span></div>
+    </div>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>RTL</dt><dd>Register-Transfer Level，暫存器傳輸層級，描述電路行為的程式碼，見〈<a href="rtl_coding.html">RTL 編寫</a>〉</dd>
+      <dt>DUT</dt><dd>Design Under Test，待測物，也就是要驗證的那份 RTL</dd>
+      <dt>測試平台</dt><dd>testbench，包在 DUT 外面、負責餵資料和對答案的程式，不會變成硬體</dd>
+      <dt>參考模型</dt><dd>reference model，照規格另外寫的一份「標準答案產生器」</dd>
+      <dt>覆蓋率</dt><dd>coverage，測試走過多少程式碼、多少預定情境的比例</dd>
+      <dt>斷言</dt><dd>assertion，寫進程式的規則，每一拍自動檢查，違反就報錯</dd>
+      <dt>SVA</dt><dd>SystemVerilog Assertions，斷言的標準語法</dd>
+      <dt>形式驗證</dt><dd>formal verification，用數學方法窮盡所有輸入，證明某個性質永遠成立</dd>
+      <dt>UVM</dt><dd>Universal Verification Methodology，業界通用的測試平台架構與函式庫</dd>
+      <dt>種子</dt><dd>seed，亂數的起點；同一個種子會重現同一串隨機測試</dd>
+      <dt>MAC</dt><dd>Multiply-Accumulate，乘加運算</dd>
+      <dt>SRT</dt><dd>Sweeney–Robertson–Tocher，一種查表求商的除法演算法</dd>
+    </dl>
+  </section>
+
+  <section id="what">
+    <h2><span class="sid">S_1</span>這一步在做什麼</h2>
+    <p>輸入是規格和 RTL，輸出是「可以往下走」的證據。做法是讓同一組輸入走兩條路：一條經過 RTL，一條經過照規格寫的參考模型，最後比對兩份答案。</p>
+    <div class="fig">
+      <svg class="wide" viewBox="0 0 1000 300" role="img" aria-label="測試平台結構：同一份刺激同時送進待測 RTL 與參考模型，兩邊輸出送到比對器；規格同時決定刺激與參考模型">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="30" y="105" width="150" height="80"/><rect class="cn" x="30" y="105" width="150" height="4"/><text class="hd" x="105" y="142" text-anchor="middle">規格</text><text class="sub" x="105" y="165" text-anchor="middle">唯一的標準</text>
+        <rect class="box" x="260" y="105" width="150" height="80"/><rect class="c1" x="260" y="105" width="150" height="4"/><text class="hd" x="335" y="142" text-anchor="middle">刺激</text><text class="sub" x="335" y="165" text-anchor="middle">餵什麼輸入</text>
+        <rect class="box" x="500" y="30" width="200" height="80"/><rect class="c2" x="500" y="30" width="200" height="4"/><text class="hd" x="600" y="67" text-anchor="middle">待測 RTL</text><text class="sub" x="600" y="90" text-anchor="middle">設計工程師寫的</text>
+        <rect class="box" x="500" y="180" width="200" height="80"/><rect class="c1" x="500" y="180" width="200" height="4"/><text class="hd" x="600" y="217" text-anchor="middle">參考模型</text><text class="sub" x="600" y="240" text-anchor="middle">驗證工程師照規格寫的</text>
+        <rect class="box" x="800" y="105" width="160" height="80"/><rect class="c1" x="800" y="105" width="160" height="4"/><text class="hd" x="880" y="142" text-anchor="middle">比對</text><text class="sub" x="880" y="165" text-anchor="middle">不同就報錯</text>
+        <path class="arr" d="M180,145 H259" marker-end="url(#ah)"/>
+        <path class="arr" d="M410,135 H455 V70 H499" marker-end="url(#ah)"/><path class="arr" d="M410,155 H455 V220 H499" marker-end="url(#ah)"/>
+        <path class="arr" d="M700,70 H750 V135 H799" marker-end="url(#ah)"/><path class="arr" d="M700,220 H750 V155 H799" marker-end="url(#ah)"/>
+        <path class="arr" d="M105,185 V280 H600 V261" marker-end="url(#ah)"/>
+      </svg>
+      <p class="cap">藍色三塊是測試平台。參考模型的線從規格拉過來，不是從 RTL 拉過來，這是整張圖最重要的一點。</p>
+    </div>
+    <h3>為什麼要兩個人各讀一次規格</h3>
+    <p>如果設計者自己驗自己，對規格的誤解會同時出現在 RTL 和測試裡，兩邊一致，測試就通過。換一個人獨立讀規格，兩份理解不同時才會跳出來。<strong>比對失敗不一定是 RTL 錯，也可能是測試錯，或規格本來就有兩種讀法。</strong>三種都值得找到。</p>
+    <h3>花多少力氣</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Siemens／Wilson 產業調查</th><th class="num">數字</th><th>調查年份</th></tr></thead>
+      <tbody>
+        <tr><td>驗證占整個專案時間（平均）</td><td class="num">53%</td><td>2018</td></tr>
+        <tr><td>驗證工程師的時間花在除錯</td><td class="num">44%</td><td>2018</td></tr>
+        <tr><td>驗證與設計工程師人數（尖峰平均）</td><td class="num">約 1 : 1</td><td>2022；處理器類可到 5 : 1</td></tr>
+        <tr><td>設計工程師自己花在驗證的時間</td><td class="num">49%</td><td>2022</td></tr>
+        <tr><td>首次投片就成功的專案</td><td class="num">5%</td><td>2026；2024 年為 14.4%，2022 年約 24%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">不同年份的調查，不要混成同一年比較。首次投片失敗的原因不只有邏輯錯誤，也包含類比、功耗、時脈、韌體等。</p>
+  </section>
+
+  <section id="plan">
+    <h2><span class="sid">S_2</span>驗證計畫：先列出要問的問題</h2>
+    <p>還沒寫測試之前，先把規格的每一句拆成「怎麼測」和「怎樣算過」。待測物是前一篇三個模組接起來的內積電路：<strong>握手緩衝 → 控制器 → MAC</strong>，每輪收 256 對 8 位元數，輸出總和。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>規格怎麼說</th><th>要製造什麼情境</th><th>怎樣算過</th></tr></thead>
+      <tbody>
+        <tr><td><strong>a、b 是有號數</strong></td><td>正負各種組合，含 −128、127、0</td><td>總和與參考模型相同</td></tr>
+        <tr><td><strong>每輪重新累加</strong></td><td>連續跑兩輪以上</td><td>第二輪不受第一輪影響</td></tr>
+        <tr><td><strong>輸入可以斷斷續續</strong></td><td>隨機空拍</td><td>總和不變</td></tr>
+        <tr><td><strong>收不下時要擋住上游</strong></td><td>還沒 start 就先送資料</td><td>一筆不掉、一筆不重複</td></tr>
+        <tr><td><strong>執行中的 start 要忽略</strong></td><td>跑到一半再按一次 start</td><td>這一輪照常完成</td></tr>
+        <tr><td><strong>重置後回到初始狀態</strong></td><td>跑到一半重置</td><td>沒按 start 就不開工</td></tr>
+        <tr><td><strong>總和不會溢位</strong></td><td>256 對全是 −128 × −128</td><td>結果為 4,194,304</td></tr>
+        <tr><td><strong>滿載時每拍收一筆</strong></td><td>上游不停</td><td>約 256 拍完成一輪</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><p><strong>最貴的漏洞是沒列在這張表上的那一條。</strong>後面所有工具都只能回答你問過的問題。所以驗證計畫要找設計、軟體、架構的人一起審。</p></div>
+  </section>
+
+  <section id="tb">
+    <h2><span class="sid">S_3</span>測試平台：餵資料、算答案、比對</h2>
+    <p>下面是能直接跑的最小版本，三個部分對應 S_1 圖上的三塊藍色。</p>
+    <pre class="sv"><span class="k">module</span> tb;
+  <span class="k">logic</span> clk = 0, rst_n = 0, start = 0, in_valid = 0, in_ready, done;
+  <span class="k">logic</span> <span class="k">signed</span> [7:0]  a, b;
+  <span class="k">logic</span> <span class="k">signed</span> [31:0] acc;
+  <span class="k">int</span> expected = 0, errors = 0;
+
+  <span class="k">always</span> #5 clk = ~clk;
+  dot_top dut (.*);                       <span class="c">// 待測物</span>
+
+  <span class="c">// 參考模型：只看輸入腳位，自己算一份答案</span>
+  <span class="k">always</span> @(<span class="k">posedge</span> clk)
+    <span class="k">if</span> (in_valid &amp;&amp; in_ready) expected += a * b;
+
+  <span class="c">// 比對：done 那一拍，兩份答案必須相同</span>
+  <span class="k">always</span> @(<span class="k">posedge</span> clk)
+    <span class="k">if</span> (done) <span class="k">begin</span>
+      <span class="k">if</span> (acc != expected) <span class="k">begin</span>
+        errors++;
+        $display("錯：得到 %0d，應為 %0d", acc, expected);
+      <span class="k">end</span>
+      expected = 0;
+    <span class="k">end</span>
+
+  <span class="c">// 刺激：20 輪，每輪 256 對隨機數</span>
+  <span class="k">initial</span> <span class="k">begin</span>
+    <span class="k">repeat</span> (3) @(<span class="k">negedge</span> clk);
+    rst_n = 1;
+    <span class="k">repeat</span> (20) <span class="k">begin</span>
+      start = 1; @(<span class="k">negedge</span> clk); start = 0;
+      in_valid = 1;
+      <span class="k">repeat</span> (256) <span class="k">begin</span>
+        a = $urandom; b = $urandom;
+        @(<span class="k">negedge</span> clk);
+      <span class="k">end</span>
+      in_valid = 0;
+      <span class="k">repeat</span> (4) @(<span class="k">negedge</span> clk);
+    <span class="k">end</span>
+    $display("完成，錯誤 %0d 筆", errors);
+    $finish;
+  <span class="k">end</span>
+<span class="k">endmodule</span></pre>
+    <ul class="pts">
+      <li><strong>參考模型只看腳位。</strong>它不知道 DUT 裡有緩衝和狀態機，只知道「交件一筆就加一筆」。</li>
+      <li><strong>參考模型可以寫得很慢、很直白。</strong>它不用變成硬體，越簡單越不容易錯。大型專案常用 C++ 或 Python 寫。</li>
+      <li><strong>自動比對，不看波形。</strong>波形是出錯後找原因用的，靠人眼看波形判斷對錯，跑一萬輪就看不完。</li>
+      <li><strong>先確認它抓得到錯。</strong>測試一次就全過時，要先懷疑測試。最快的確認方法是故意把 RTL 改壞，看它會不會叫。</li>
+    </ul>
+    <p>實測：正確的 RTL 跑 20 輪，錯誤 0 筆。把 MAC 的 <code>signed</code> 拿掉，第一輪就報「得到 8895983，應為 -82449」。</p>
+    <h3>放大之後：UVM 只是把同樣的事分工</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>UVM 名稱</th><th>做什麼</th><th>在上面的程式裡</th></tr></thead>
+      <tbody>
+        <tr><td><strong>sequence</strong></td><td>決定要送什麼資料</td><td><code>$urandom</code> 那兩行</td></tr>
+        <tr><td><strong>driver</strong></td><td>把資料變成腳位上的 0 和 1</td><td>設定 <code>in_valid</code>、等時脈</td></tr>
+        <tr><td><strong>monitor</strong></td><td>旁聽腳位，把訊號還原成資料</td><td><code>if (in_valid &amp;&amp; in_ready)</code></td></tr>
+        <tr><td><strong>scoreboard</strong></td><td>記帳、對答案</td><td><code>expected</code> 與 <code>if (acc != expected)</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>拆開的好處是重用：同一個 AXI 匯流排的 driver 和 monitor，可以搬到下一個專案，也可以從單一模組搬到整顆晶片。只驗一個小模組時，不必用 UVM。</p>
+  </section>
+
+  <section id="lab">
+    <h2><span class="sid">S_4</span>抓蟲實驗：10 個 bug，5 級測試</h2>
+    <p>把電路改壞 10 次，每次只植入一個 bug。測試分五級，每一級包含前一級的檢查再加料。每格跑 100 個不同的隨機種子，每次 20 輪。點選切換：</p>
+    <div class="fig">
+      <div class="presets" id="lv">
+        <button type="button" data-l="1" aria-pressed="false">1 基本測試</button>
+        <button type="button" data-l="2" aria-pressed="false">2 隨機資料</button>
+        <button type="button" data-l="3" aria-pressed="true">3 加時序干擾</button>
+        <button type="button" data-l="4" aria-pressed="false">4 加邊界值</button>
+        <button type="button" data-l="5" aria-pressed="false">5 加效能檢查</button>
+      </div>
+      <p class="cap" id="ln" aria-live="polite" style="font-size:15px"></p>
+      <div class="tiles4">
+        <div><span>穩定抓到的 bug</span><b id="t1"></b><div class="meter"><i id="m1"></i></div></div>
+        <div><span>分支覆蓋率</span><b id="t2"></b><div class="meter"><i id="m2"></i></div></div>
+        <div><span>翻轉覆蓋率</span><b id="t3"></b><div class="meter"><i id="m3"></i></div></div>
+        <div><span>功能覆蓋率</span><b id="t4"></b><div class="meter"><i id="m4"></i></div></div>
+      </div>
+      <div class="tbl"><table class="bugs"><thead><tr><th>植入的 bug</th><th>真實專案裡像什麼</th><th class="num">100 次抓到</th><th>結果</th><th class="num">第幾拍發現</th></tr></thead><tbody id="bt"></tbody></table></div>
+      <p class="ph" style="margin-top:14px">功能覆蓋率的 12 個情境</p>
+      <ul class="bins" id="bn"></ul>
+      <p class="cap">有底色的列，是這一級才開始穩定抓到的。「第幾拍」是抓到時的中位數。沒有 bug 的原版在五級各跑 100 次，都沒有誤報。</p>
+    </div>
+    <ul class="pts">
+      <li><strong>基本測試只抓到 3 個。</strong>小正數、不中斷、不重置，等於只走最順的那條路。</li>
+      <li><strong>時序干擾抓到的 bug，換再多資料也抓不到。</strong>B6、B7、B8 和資料的值無關，只和「什麼時候」有關。</li>
+      <li><strong>B9 要湊齊 256 對極端值。</strong>均勻隨機永遠等不到，得有人先想到「最大總和是多少」。</li>
+      <li><strong>B10 的答案全對，只是慢一倍。</strong>不量時間，再多比對都會通過。</li>
+    </ul>
+  </section>
+
+  <section id="rand">
+    <h2><span class="sid">S_5</span>隨機的極限：有些角落等不到</h2>
+    <p>隨機測試的好處，是會試到你沒想過的組合。它的弱點是機率：</p>
+    <p class="formula">至少遇到一次的機率 ＝ 1 −（1 − p）<sup>n</sup>，要有 95% 把握約需 n ≈ 3 ÷ p 次</p>
+    <div class="tbl"><table>
+      <thead><tr><th>要遇到的情況</th><th class="num">每次的機率</th><th class="num">95% 把握要試</th><th>怎麼辦</th></tr></thead>
+      <tbody>
+        <tr><td>a、b 都是 −128（B5）</td><td class="num">1 / 65,536</td><td class="num">約 20 萬對</td><td>跑久一點，或直接列舉全部 65,536 種</td></tr>
+        <tr><td>Pentium 除法錯誤</td><td class="num">約 1 / 90 億</td><td class="num">約 270 億次</td><td>靠分析演算法，或形式驗證</td></tr>
+        <tr><td>256 對全是 −128（B9）</td><td class="num">1 / 2<sup>4096</sup></td><td class="num">等不到</td><td>直接寫一個測試</td></tr>
+      </tbody>
+    </table></div>
+    <p>B5 的理論值對得上實測：20 輪共 5,120 對，算出來遇到的機率是 7.5%，實測 100 個種子抓到 10 次。同一份測試換個種子就可能漏掉，所以業界每晚用大量不同種子重跑，稱為 regression。</p>
+    <h3>受限隨機：讓骰子偏向容易出事的地方</h3>
+    <p>第 4 級的做法是改骰子：五分之一的輪次全用 −128；五分之二的輪次有一半機會抽到 −128、127、0、−1；其餘維持均勻。B5 的抓到率就從 9% 變成 100%，中位數第 263 拍就發現，也就是第一輪。</p>
+    <div class="callout"><p><strong>真實案例：Pentium FDIV，1994 年。</strong>除法器的 SRT 查表少了幾格，隨機除法約 90 億次才錯一次。Intel 最後同意全面更換，代價 4.75 億美元。Intel 的說法是下載表格的腳本出錯，漏了 5 格；Ken Shirriff 在 2024 年拆解晶片後，認為是推導表格時的數學錯誤，實際漏了 16 格，其中 5 格會觸發錯誤。</p></div>
+  </section>
+
+  <section id="cov">
+    <h2><span class="sid">S_6</span>覆蓋率：測到哪裡了</h2>
+    <p>測試全過，可能是電路沒錯，也可能是沒測到。覆蓋率用來分辨這兩種情況，分成兩種：</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>程式碼覆蓋率</th><th>功能覆蓋率</th></tr></thead>
+      <tbody>
+        <tr><td><strong>在問什麼</strong></td><td>每一行、每個分支、每個位元都動過嗎？</td><td>驗證計畫列的情境都發生過嗎？</td></tr>
+        <tr><td><strong>怎麼來</strong></td><td>工具自動量</td><td>人工定義</td></tr>
+        <tr><td><strong>沒滿代表</strong></td><td>有電路從沒被測到，或那段碼根本用不到</td><td>有情境沒測到</td></tr>
+        <tr><td><strong>滿了代表</strong></td><td>每個零件都動過，不代表動得對</td><td>想到的都測過，不代表都想到了</td></tr>
+      </tbody>
+    </table></div>
+    <h3>實測：100% 還是漏</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>測試</th><th class="num">分支</th><th class="num">翻轉</th><th class="num">功能情境</th><th class="num">穩定抓到</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td>1 基本測試</td><td class="num">93%</td><td class="num">57%</td><td class="num">2 / 12</td><td class="num">3 / 10</td><td>翻轉率低，看得出高位元沒動過</td></tr>
+        <tr><td>2 隨機資料</td><td class="num">93%</td><td class="num up">100%</td><td class="num">6 / 12</td><td class="num">4 / 10</td><td>缺的那個分支是「收不下」</td></tr>
+        <tr><td><strong>3 加時序干擾</strong></td><td class="num up">100%</td><td class="num up">100%</td><td class="num dn">10 / 12</td><td class="num dn">7 / 10</td><td><strong>程式碼覆蓋率已滿，還有三個沒穩定抓到</strong></td></tr>
+        <tr><td>4 加邊界值</td><td class="num up">100%</td><td class="num up">100%</td><td class="num up">12 / 12</td><td class="num">9 / 10</td><td>功能覆蓋率也滿了，效能 bug 還在</td></tr>
+        <tr><td>5 加效能檢查</td><td class="num up">100%</td><td class="num up">100%</td><td class="num up">12 / 12</td><td class="num up">10 / 10</td><td>多的是檢查，不是情境</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>程式碼覆蓋率看不到「少寫的」。</strong>累加器少一個位元，沒有任何一行因此變成沒跑到。</li>
+      <li><strong>覆蓋率不管對錯。</strong>把比對那幾行刪掉，覆蓋率一點都不會變。第 4 級到第 5 級就是這個道理。</li>
+      <li><strong>正確用法是反過來看。</strong>低覆蓋率證明測試不夠；高覆蓋率不證明測試足夠。</li>
+      <li><strong>沒覆蓋到的要逐條交代。</strong>本例有一行怎樣都跑不到：<code>case</code> 的 <code>default</code>。狀態只有兩個，它是保險，記下理由後排除。</li>
+    </ul>
+  </section>
+
+  <section id="sva">
+    <h2><span class="sid">S_7</span>斷言：在出錯的那一拍就叫</h2>
+    <p>S_4 的 B6 是「緩衝滿了還繼續收」，舊資料被蓋掉。只看最後答案的測試，要等這一輪少一筆、永遠做不完，直到逾時才發現。斷言直接檢查規則本身：</p>
+    <pre class="sv">a_hold: <span class="k">assert</span> <span class="k">property</span> (@(<span class="k">posedge</span> clk) <span class="k">disable</span> <span class="k">iff</span> (!rst_n)
+  out_valid &amp;&amp; !out_ready |=&gt; out_valid &amp;&amp; $stable(out_data));</pre>
+    <p>讀法：這一拍有資料但對方沒收（<code>|=&gt;</code> 左邊），下一拍資料就必須還在，而且不能變。</p>
+    <div class="tiles4" style="grid-template-columns:repeat(3,1fr)">
+      <div><span>斷言報錯</span><b>第 268 拍</b></div><div><span>只看最後答案</span><b>第 2,606 拍</b></div><div><span>相差</span><b>2,338 拍</b></div>
+    </div>
+    <p class="cap">100 個種子的中位數，第 3 級測試。差距主要來自逾時門檻設在 2,000 拍；門檻設短可以縮小差距，但報出來的仍然只有「沒做完」，看不出是哪裡壞。</p>
+    <ul class="pts">
+      <li><strong>省下的是除錯時間。</strong>結果比對說「總和不對」，斷言說「緩衝在這一拍掉了資料」。驗證工程師花最多時間的正是找原因。</li>
+      <li><strong>設計者最適合寫。</strong>寫 RTL 時心裡的假設，當下就寫成斷言。</li>
+      <li><strong>斷言會跟著模組走。</strong>模組放進整顆晶片後，斷言還在裡面繼續檢查。</li>
+      <li><strong>小心沒觸發過的斷言。</strong>左邊條件從沒成立，它也算通過。S_4 第 1、2 級從不塞車，這條就等於沒檢查。</li>
+    </ul>
+  </section>
+
+  <section id="formal">
+    <h2><span class="sid">S_8</span>形式驗證：不抽樣，直接證明</h2>
+    <p>模擬是挑一些輸入來試。形式驗證把電路和性質都轉成邏輯式，由求解器找「有沒有任何輸入能違反它」。找到就給出反例；找不到，就是證明。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>要證明的性質</th><th>電路</th><th>結果</th><th class="num">耗時</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="3"><strong>握手緩衝不掉資料、不重複、不亂序</strong></td><td>原版</td><td><span class="tag ok">證明成立</span>任意長度、任意塞車方式</td><td class="num">0.5 秒</td></tr>
+        <tr><td>B6 一直收</td><td><span class="tag bad">找到反例</span>含重置只要 4 拍：連送兩筆、對方都不收</td><td class="num">0.5 秒</td></tr>
+        <tr><td>B10 吞吐量減半</td><td><span class="tag mid">證明成立</span>但電路還是慢，因為沒問速度</td><td class="num">0.5 秒</td></tr>
+        <tr><td rowspan="2"><strong>累加器 24 位元一定夠</strong></td><td>原版</td><td><span class="tag ok">證明成立</span>任意資料、任意時序</td><td class="num">0.8 秒</td></tr>
+        <tr><td>B5 乘積少一位元</td><td><span class="tag bad">找到反例</span>總和超出理論範圍</td><td class="num">0.9 秒</td></tr>
+      </tbody>
+    </table></div>
+    <p>前一篇說「24 位元就夠」，當時是用算的，這裡是證明的。同樣的證明改成 23 位元就不成立，S_4 的 B9 正是實際反例：最大總和 4,194,304，23 位元有號數最多只到 4,194,303，差 1。</p>
+    <h3>為什麼不全部用形式驗證</h3>
+    <ul class="pts">
+      <li><strong>狀態會爆炸。</strong>每多一個暫存器，可能的狀態就加倍。控制邏輯、握手、仲裁很適合；大型資料路徑和整顆晶片通常跑不完，要拆小或給提示。</li>
+      <li><strong>提示要人想。</strong>上面的累加器證明，我另外寫了「累加 n 筆後，總和必在 n × 最大值以內」這類輔助性質，工具才證得出來。</li>
+      <li><strong>只證明你寫下的性質。</strong>B10 就是例子。性質寫錯或輸入限制太嚴，也會得到漂亮但沒有意義的「成立」。</li>
+    </ul>
+    <p>規模大也有人做到：Intel 在 Core i7 的執行單元叢集以形式驗證為主，完全不做覆蓋率導向的模擬測試，投入約 20 人年。輸入少時還有更簡單的證明，就是全部列舉：8 × 8 位元乘法只有 65,536 種，不到 1 秒跑完，B5 唯一會錯的那一組 −128 × −128 立刻現形。64 個輸入位元就不行了，每秒 10 億組也要約 585 年。</p>
+  </section>
+
+  <section id="scale">
+    <h2><span class="sid">S_9</span>從模組到整顆晶片</h2>
+    <p>小模組測得快、測得深，但看不到模組之間的誤會。整顆晶片能跑真正的軟體，但慢到無法窮盡細節。所以要分層做：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>層級</th><th>主要在找什麼</th><th>常用方法</th></tr></thead>
+      <tbody>
+        <tr><td><strong>模組</strong></td><td>功能細節、邊界值、握手</td><td>受限隨機、斷言、形式驗證</td></tr>
+        <tr><td><strong>子系統</strong></td><td>模組互相誤解介面、互鎖、頻寬不足</td><td>重用模組層的 monitor 與 scoreboard</td></tr>
+        <tr><td><strong>整顆晶片</strong></td><td>位址配置、中斷、開機流程、電源切換</td><td>少量導向測試，跑真正的韌體</td></tr>
+        <tr><td><strong>軟硬體一起</strong></td><td>驅動程式、作業系統、真實工作負載</td><td>硬體模擬器（emulator）、FPGA 原型</td></tr>
+      </tbody>
+    </table></div>
+    <h3>速度差多少：同一顆處理器開機到 Linux</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>平台</th><th class="num">時間</th><th>看得到內部訊號嗎</th></tr></thead>
+      <tbody>
+        <tr><td>RTL 模擬（ModelSim）</td><td class="num">約 3 小時（推估）</td><td>全部看得到，隨時可停</td></tr>
+        <tr><td>硬體模擬器（Veloce）</td><td class="num">約 127 秒</td><td>大多看得到，機器昂貴</td></tr>
+        <tr><td>FPGA 板（50 MHz）</td><td class="num">約 30 秒</td><td>只看得到事先接出來的少數訊號</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">時間取自一篇 OpenRISC 論文，約 5,500 萬道指令的小型處理器；FPGA 的時間大多花在載入設定。現代 AI 晶片大得多，模擬更慢。第三欄是一般性整理。</p>
+    <div class="callout"><p><strong>模擬全過，仍有幾類錯看不到。</strong>跨時脈的亞穩態要靠 CDC 檢查；真實的延遲與時序要靠後面的時序分析；合成工具有沒有轉錯，要靠等價檢查。功能驗證只負責「邏輯是否符合規格」。</p></div>
+  </section>
+
+  <section id="done">
+    <h2><span class="sid">S_10</span>何時可以收工，與常見錯誤</h2>
+    <p>驗證沒有自然的終點，bug 數量永遠不會被證明是零。收工是一個風險決定，靠幾項證據一起看：</p>
+    <ol class="pts">
+      <li><strong>驗證計畫每一條都有對應的測試或證明。</strong>沒做的要寫明原因與誰同意。</li>
+      <li><strong>功能覆蓋率達標。</strong>缺口逐條說明。</li>
+      <li><strong>程式碼覆蓋率接近滿。</strong>沒到的每一段都審過，確認用不到才排除。</li>
+      <li><strong>大量種子連續多天沒有新失敗。</strong>發現 bug 的速度要真的降下來，而且測試仍在變化，不是重跑同一批。</li>
+      <li><strong>RTL 已經凍結。</strong>最後一次修改之後，完整重跑過。</li>
+      <li><strong>故意植入的 bug 抓得到。</strong>像 S_4 那樣驗一次測試平台本身。</li>
+      <li><strong>真正的韌體跑得起來。</strong>至少能開機、能跑一個代表性的工作。</li>
+    </ol>
+    <h3>常見錯誤</h3>
+    <ul class="pts">
+      <li><strong>照著 RTL 寫參考模型。</strong>兩邊一起錯，測試永遠會過。</li>
+      <li><strong>測試平台沒有逾時保護。</strong>做這頁實驗時就踩到：B2 讓電路提早收工，測試程式卻一直等它收資料，500 次裡有 12 次整個卡住、什麼都沒回報。沒有結果要當成失敗，不能當成沒事。</li>
+      <li><strong>失敗後換個種子重跑就過了，於是放行。</strong>種子就是重現的方法，要留下來查。</li>
+      <li><strong>修好 bug 沒把測試留下來。</strong>每個 bug 都該變成一條永久的檢查，防止它回來。</li>
+      <li><strong>只驗功能，不驗效能。</strong>B10 這類錯，往往到軟體上線才發現。</li>
+    </ul>
+    <div class="callout"><p><strong>AI 在這一步能幫多少？</strong>寫測試平台、補斷言、整理失敗紀錄，都有明確的格式，適合交給 AI。難的是「該問什麼」：覆蓋率滿了不等於夠，沒有一個分數能告訴它還漏了哪一條規格。讓同一個 AI 又寫 RTL 又寫參考模型，也會重演「自己驗自己」的問題。</p></div>
+    <p>下一步是邏輯合成，工具把驗證過的 RTL 轉成邏輯閘。完整的 13 個步驟見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉，上一步見〈<a href="rtl_coding.html">RTL 編寫</a>〉。</p>
+  </section>
+
+  <section id="src">
+    <h2><span class="sid">S_11</span>資料說明</h2>
+    <ul class="pts">
+      <li>整理時點 2026-12-26。待測物由〈RTL 編寫〉的 <code>pipe_reg</code>、<code>dot_ctrl</code>、<code>mac</code> 三個教學模組接成，不是真實產品。</li>
+      <li><strong>10 個 bug 是我挑的，</strong>用來對應不同的測試方法。「第 3 級抓到 7 成」只適用這一組，不能推論到其他設計。</li>
+      <li><strong>抓蟲實驗</strong>用 Icarus Verilog 12.0：11 個版本 × 5 級 × 100 個種子，共 5,500 次模擬。「穩定抓到」指 100 個種子全部抓到。測試平台比 S_3 的最小版多了時序干擾、逾時保護與「start 前最多只收一筆」的檢查。</li>
+      <li><strong>程式碼覆蓋率</strong>用 Verilator 5.020 量原版電路、單一種子；S_7 的斷言也用它確認過，原版不誤報、B6 會觸發。功能覆蓋率的 12 個情境由我定義，以 100 個種子都碰到才算。</li>
+      <li><strong>形式驗證</strong>用 Yosys 0.72 內建的 SAT 求解器做時序歸納法，單一時脈，從重置開始。緩衝以 8 位元遞增序號當資料，證明送出的順序與收進的一致。</li>
+      <li>B5 反例的檢查方式是「總和不得超出理論範圍」，不是直接比對乘積。</li>
+      <li>Siemens 調查數字取自各年度的官方部落格文章；Intel Core i7 的說法取自論文摘要，未讀全文。S_2、S_9 的分層表與 S_10 的清單是業界通用做法的整理，沒有逐項附來源。</li>
+    </ul>
+    <h3>來源與延伸閱讀</h3>
+    <ul class="src">
+      <li>Siemens／Wilson Research 功能驗證調查：<a href="https://blogs.sw.siemens.com/verificationhorizons/2026/09/08/the-2026-functional-verification-study/">2026 總覽</a>、<a href="https://blogs.sw.siemens.com/verificationhorizons/2023/01/09/part-12-the-2022-wilson-research-group-functional-verification-study/">2022 首次投片</a>、<a href="https://blogs.sw.siemens.com/verificationhorizons/2022/12/12/part-8-the-2022-wilson-research-group-functional-verification-study/">2022 人力</a>、<a href="https://blogs.sw.siemens.com/verificationhorizons/2019/01/29/part-8-the-2018-wilson-research-group-functional-verification-study/">2018 時間分配</a></li>
+      <li><a href="https://www.righto.com/2024/12/this-die-photo-of-pentium-shows.html">Ken Shirriff，Intel's $475 million error: the silicon behind the Pentium division bug，2024</a></li>
+      <li><a href="https://rd.springer.com/chapter/10.1007/978-3-642-02658-4_32">Kaivola 等人（Intel），Replacing Testing with Formal Verification in Intel Core i7 Processor Execution Engine Validation，CAV 2009</a></li>
+      <li><a href="https://arxiv.org/abs/1602.03095">OpenRISC System-on-Chip Design Emulation，2016（模擬、硬體模擬器、FPGA 的開機時間）</a></li>
+      <li>工具：<a href="https://github.com/steveicarus/iverilog">Icarus Verilog</a>、<a href="https://verilator.org/guide/latest/">Verilator</a>、<a href="https://yosyshq.readthedocs.io/projects/yosys/en/latest/">Yosys</a>（皆免費，可自己重做）</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© <span id="y"></span> ongtsinging24</span>
+    <span><a href="./">回半導體設計分類</a> · <a href="../">回首頁</a></span>
+  </footer>
+</div>
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+const $ = id => document.getElementById(id);
+/* 實測資料：hit＝100 個種子抓到幾次（第 1 到 5 級），at＝抓到時的拍數中位數 */
+const BUGS=[
+ {n:'每輪沒清零',w:'狀態沒初始化，第二次使用才錯',hit:[100,100,100,100,100],at:[524,524,612,609.5,609.5]},
+ {n:'控制器少算一筆',w:'差一錯誤',hit:[100,100,100,100,100],at:[262,262,262,262,262]},
+ {n:'沒資料也照算',w:'忘了看 valid',hit:[100,100,100,100,100],at:[262,262,262,262,262]},
+ {n:'MAC 漏寫 signed',w:'負數被當成大正數',hit:[0,100,100,100,100],at:[0,263,263,263,263]},
+ {n:'乘積少 1 位元',w:'只有 −128 × −128 會錯',hit:[0,10,9,100,100],at:[0,3656,6942,263,263]},
+ {n:'緩衝滿了還收',w:'反壓失效，掉資料',hit:[0,0,100,100,100],at:[0,0,267,267,267]},
+ {n:'重置漏了狀態機',w:'錯誤復原後行為怪異',hit:[0,0,100,100,100],at:[0,0,1304.5,1293,1293]},
+ {n:'執行中按 start 會重數',w:'軟體多寫一次暫存器就卡死',hit:[0,0,100,100,100],at:[0,0,2610,2607.5,2607.5]},
+ {n:'累加器只有 23 位元',w:'極端資料才溢位',hit:[0,0,0,100,100],at:[0,0,0,1541.5,1541.5]},
+ {n:'吞吐量減半',w:'答案全對，只是慢',hit:[0,0,0,0,100],at:[0,0,0,0,518]}];
+const LV=[null,
+ {t:'小正數、資料不中斷、連跑 20 輪。',br:[13,14],tg:[134,237]},
+ {t:'資料改成 −128 到 127 均勻隨機，其他不變。',br:[13,14],tg:[237,237]},
+ {t:'再加上隨機空拍、start 前就送資料、執行中按 start、跑到一半重置。',br:[14,14],tg:[237,237]},
+ {t:'再讓 −128、127、0、−1 更常出現，並有整輪都是 −128。',br:[14,14],tg:[237,237]},
+ {t:'情境不變，多檢查一件事：資料不中斷時，一輪要在 264 拍內完成。',br:[14,14],tg:[237,237]}];
+/* 每個情境從第幾級起 100 個種子都碰到 */
+const BINS=[['出現 −128',2],['出現 127',2],['出現 0',2],['一正一負相乘',2],['−128 × −128',4],['連續 256 對 −128',4],['連續兩輪以上',1],['上游空拍',1],['緩衝滿、擋住上游',3],['start 前先送資料',3],['執行中按 start',3],['執行中重置',3]];
+const pc=(a,b)=>Math.round(a/b*100);
+function draw(l){
+  const ok=BUGS.filter(b=>b.hit[l-1]===100).length, x=LV[l], bh=BINS.filter(b=>b[1]<=l).length;
+  $('ln').textContent=x.t;
+  const set=(i,h,p)=>{$('t'+i).innerHTML=h;$('m'+i).style.width=p+'%';};
+  set(1,ok+' <small>/ 10</small>',ok*10); set(2,pc(...x.br)+'% <small>'+x.br.join(' / ')+'</small>',pc(...x.br));
+  set(3,pc(...x.tg)+'% <small>'+x.tg.join(' / ')+'</small>',pc(...x.tg)); set(4,pc(bh,12)+'% <small>'+bh+' / 12</small>',pc(bh,12));
+  $('bt').innerHTML=BUGS.map((b,i)=>{const h=b.hit[l-1], isNew=h===100&&(l===1||b.hit[l-2]<100);
+    const r=h===100?'<span class="tag ok">抓到</span>':h?'<span class="tag mid">看運氣</span>':'<span class="tag bad">漏掉</span>';
+    return '<tr class="'+(isNew?'new':'')+'"><td><strong>B'+(i+1)+'</strong> '+b.n+'</td><td>'+b.w+'</td><td class="num">'+h+'</td><td class="res">'+r+'</td><td class="num">'+(h?Math.round(b.at[l-1]).toLocaleString('en-US'):'-')+'</td></tr>';}).join('');
+  $('bn').innerHTML=BINS.map(b=>'<li class="'+(b[1]<=l?'hit':'')+'">'+b[0]+'</li>').join('');
+  document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===l));
+}
+$('lv').onclick=e=>{const b=e.target.closest('button'); if(b) draw(+b.dataset.l);};
+draw(3);
+</script>
+</body>
+</html>
