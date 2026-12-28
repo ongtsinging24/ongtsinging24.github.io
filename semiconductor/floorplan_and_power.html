@@ -482,7 +482,7 @@
       <li><strong>用平均功耗算壓降。</strong>晶片當掉的那一刻，通常不是平均的那一刻。</li>
       <li><strong>只看壓降，不看電流密度。</strong>一個當下就會錯，一個幾年後才會錯。</li>
     </ul>
-    <p>下一步是佈局：把每個標準元件擺進這個框。完整的 13 個步驟見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉，上一步見〈<a href="post_synthesis_checks.html">合成後檢查</a>〉。</p>
+    <p>下一步是〈<a href="placement.html">佈局</a>〉：把每個標準元件擺進這個框。完整的 13 個步驟見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉，上一步見〈<a href="post_synthesis_checks.html">合成後檢查</a>〉。</p>
   </section>
 
   <section id="src">
@@ -494,6 +494,7 @@
       <li><strong>電源</strong>只解第 4、5 層的 VDD 網格，沒算導孔、第 1 層細軌與封裝的電阻，所以偏樂觀。耗電密度 0.1 W/mm² 是我設的。電流上限取自製程檔，條件是 90°C。</li>
       <li><strong>H100 的 38 伏</strong>是把每平方毫米 1.1 A、邊長 28.5 mm 套進同一張 130 奈米網格的推算，只為說明尺度；真實產品的金屬與封裝完全不同。</li>
       <li><strong>S_10</strong> 沿用上一篇自寫的時序程式。中間的電壓是假設延遲隨電壓呈指數變化內插的，線性內插得到 7 mV，指數得到 9 mV。</li>
+      <li>台積電 A16 的 2027 年時程引自報導標題與搜尋摘要，內文沒有完整讀到。</li>
       <li>5% 的壓降目標、使用率慣例、S_1 與 S_12 的清單是業界通用做法的整理，沒有逐項附來源。</li>
     </ul>
     <h3>來源與延伸閱讀</h3>
@@ -501,7 +502,7 @@
       <li><a href="https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/tree/master/flow/platforms/sky130hd">OpenROAD-flow-scripts：sky130hd 平台檔（金屬電阻、電流上限、電源網格、擺放密度預設）</a>、<a href="https://openroad-flow-scripts.readthedocs.io/en/latest/user/FlowVariables.html">參數說明</a></li>
       <li><a href="https://github.com/efabless/sky130_sram_macros">SkyWater 130 奈米 SRAM 版圖</a>、<a href="https://github.com/efabless/skywater-pdk-libs-sky130_fd_sc_hd">標準元件庫（含 1.40 V 與 1.60 V）</a></li>
       <li><a href="https://arxiv.org/abs/2302.11014v3">Cheng、Kahng 等人，An Updated Assessment of Reinforcement Learning for Macro Placement</a>、<a href="https://arxiv.org/html/2411.10053v1">Google 團隊的反駁：That Chip Has Sailed</a></li>
-      <li><a href="https://www.nvidia.com/en-us/data-center/h100.html">NVIDIA H100 規格</a>、<a href="https://www.theregister.com/2022/03/22/nvidias_h100_gpu/">The Register：H100 晶粒面積</a></li>
+      <li><a href="https://www.nvidia.com/en-us/data-center/h100.html">NVIDIA H100 規格</a>、<a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">NVIDIA 技術部落格：H100 晶粒面積</a></li>
       <li><a href="https://spectrum.ieee.org/backside-power-delivery-2661088734">IEEE Spectrum：Intel PowerVia 測試結果</a></li>
       <li><a href="https://www.trendforce.com/news/2024/05/07/news-more-complex-than-intels-tsmcs-super-powerrail-elevating-chip-performance-through-advanced-power-delivery/">TrendForce：A16 Super Power Rail 與正面電源占用的資源</a>、<a href="https://www.tomshardware.com/tech-industry/semiconductors/tsmc-unveils-process-technology-roadmap-through-2029-a12-a13-n2u-announced-a16-slips-to-2027">Tom's Hardware：台積電 2026 年的 A16 時程</a></li>
     </ul>

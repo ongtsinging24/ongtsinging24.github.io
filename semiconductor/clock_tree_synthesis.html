@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>時脈樹合成｜讓時脈同時到達</title>
+<meta name="description" content="晶片後段第 3 步（全流程第 9 步）：把時脈從一支接腳送到每一顆暫存器。用自寫程式實測：59 顆的小電路一顆緩衝器就夠，放大到 1,000 顆邊緣要 6.6 ns 才爬得上去；沒平衡的樹比不建樹差 16 倍；故意讓兩顆晚到，把 −0.108 ns 的違規變成 ＋0.141 ns；加入 5% 製程變異後，算出來的零時間差變成幾十到幾百 ps。附可切換的時脈樹圖與 setup／hold 滑桿。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6; --c1:#1C76B0; --c2:#B7791F;
+    --night:#6B5B95;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei";
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+      --night:#9C8CCB;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+    --night:#9C8CCB;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+  .verdict div{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--sheet);padding:14px 16px}
+  .verdict b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  .verdict span{font-size:15px;color:var(--muted)}
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.t{font-family:var(--mono);font-size:14px;white-space:nowrap}
+  td.num{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+  th.num{text-align:right}
+  td.up{color:var(--bull);font-weight:500}
+  td.dn{color:var(--bear);font-weight:500}
+  .mut{color:var(--muted)}
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  ul.pts,ol.pts{max-width:44em;padding-left:1.3em}
+  ul.pts li,ol.pts li{margin:6px 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;width:100%;height:auto}
+  .fig svg.wide{min-width:720px}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--sans);font-size:12px}
+  .fig svg text.hd{font-size:15px;font-weight:700}
+  .fig svg text.sub{fill:var(--muted);font-size:11px}
+  .fig svg text.mono{font-family:var(--mono);font-size:11px}
+  .fig svg text.ok{fill:var(--bull);font-weight:700}
+  .fig svg text.no{fill:var(--bear);font-weight:700}
+  .fig svg text.half{fill:var(--warn);font-weight:700}
+  .fig svg .box{fill:var(--sheet);stroke:var(--rule);stroke-width:1.2}
+  .fig svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+  .fig svg .arrh{fill:var(--muted)}
+  .fig svg .fe{fill:var(--accent)}
+  .fig svg .be{fill:var(--warn)}
+  .fig svg .back{stroke:var(--bear);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+  .fig svg .backh{fill:var(--bear)}
+  .fig svg text.bk{fill:var(--bear)}
+
+  ul.src{max-width:none;padding-left:1.3em;font-size:15px}
+  ul.src li{margin:4px 0;overflow-wrap:anywhere}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .verdict{grid-template-columns:1fr}
+    body{font-size:16px}
+  }
+
+  .verdict div:nth-child(2){border-top-color:var(--warn)}
+  .verdict div:nth-child(3){border-top-color:var(--night)}
+  section > p.formula{font-family:var(--mono);background:var(--soft);padding:10px 16px;border-left:4px solid var(--accent)}
+  section > p.cap{font-size:13px;color:var(--muted);max-width:none}
+  .fig svg .chip{fill:none;stroke:var(--muted);stroke-width:1.5}
+  .fig svg .off{fill:var(--sheet);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+  .fig svg .c1{fill:var(--c1)} .fig svg .c2{fill:var(--c2)} .fig svg .cn{fill:var(--muted)}
+  .plot{position:relative}
+  nav.toc ol{max-width:1280px;justify-content:center}
+  .fig svg text.tick{fill:var(--muted);font-size:12px} .fig svg text.lbl{font-size:13px}
+  .fig svg .grid,.fig svg .base{stroke:var(--rule);stroke-width:1}
+  .fig svg .roof{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .fig svg .ref{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+  .fig svg .pt{stroke:var(--paper);stroke-width:2}
+  .fig svg .p1,.fig svg .b1{fill:var(--c1)} .fig svg .p2{fill:var(--c2)}
+  .fig svg .hit{fill:transparent}
+  .tip{position:absolute;pointer-events:none;background:var(--sheet);border:1px solid var(--rule);padding:6px 10px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:2}
+  .ctl{display:grid;grid-template-columns:120px 1fr 190px;gap:14px;align-items:center;font-size:15px;margin:6px 0}
+  .ctl input{width:100%;accent-color:var(--accent)} .ctl output{font-family:var(--mono);font-size:14px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .presets button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .presets button[aria-pressed="true"]{background:var(--accent);color:var(--sheet);border-color:var(--accent)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:3px}
+  .legend .k1{background:var(--c1);border-radius:50%} .legend .k2{background:var(--c2);border-radius:50%}
+  .legend .kl{height:0;width:20px;border-top:2px solid var(--accent);vertical-align:4px;border-radius:0} .legend .kd{height:0;width:20px;border-top:2px dashed var(--muted);vertical-align:4px;border-radius:0}
+  .seg5{display:flex;gap:2px;height:28px} .seg5 div{border-radius:4px;color:#fff;font-size:13px;line-height:28px;padding-left:8px}
+  .seg5 div.s4{padding:0}
+  .s1{background:var(--c1)} .s2{background:var(--c2)} .s3{background:#6B5B95} .s4{background:#B23A3A} .s5{background:#6B7883}
+  .tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .tiles4 div{background:var(--sheet);border:1px solid var(--rule);padding:10px 14px} .tiles4 span{display:block;font-size:13px;color:var(--muted)} .tiles4 b{font-size:24px;line-height:1.3}
+  .tag{display:inline-block;font-size:13px;border:1px solid;padding:0 7px;margin-right:4px} .tag.ok{color:var(--bull)} .tag.bad{color:var(--bear)} .tag.mid{color:var(--warn)}
+  pre.sv{font-family:var(--mono);font-size:14px;line-height:1.6;background:var(--paper);border:1px solid var(--rule);padding:14px 16px;margin:14px 0;overflow-x:auto;tab-size:2}
+  pre.sv .k{color:var(--accent);font-weight:500} pre.sv .c{color:var(--muted)} pre.sv .n{color:var(--night)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} .two pre.sv{margin:0;font-size:13px}
+  .ph{margin:0 0 6px;font-weight:700;font-size:15px} .ph.bad{color:var(--bear)} .ph.ok{color:var(--bull)}
+  .pair > p{max-width:44em} .pair[hidden]{display:none} .pair h3{margin-top:14px}
+  td.bar{width:24%;min-width:120px;vertical-align:middle} td.bar i{display:block;height:14px;background:var(--c1);border-radius:0 4px 4px 0}
+  table.wave{font-size:14px} table.wave th{white-space:nowrap;font-weight:500} table.wave thead th,table.wave td{text-align:center} table.wave thead th:first-child{text-align:left}
+  table.wave td,table.wave th{vertical-align:middle} table.wave td{font-family:var(--mono);padding:5px 4px;border:1px solid var(--rule);color:var(--muted)} table.wave td.on{background:var(--soft);color:var(--ink);font-weight:500}
+  table.wave td.go{background:var(--bull);color:var(--sheet)} table.wave td.lost{background:var(--bear);color:var(--sheet)}
+  table.wave button{font:inherit;color:inherit;width:100%;min-width:34px;border:1px solid var(--accent);background:transparent;cursor:pointer;padding:2px 0} table.wave button:disabled{border-style:dashed;border-color:var(--muted);cursor:not-allowed}
+  .fig svg .dot{fill:var(--muted);opacity:.45} .fig svg .f1{fill:none;stroke:var(--c1);stroke-width:2} .fig svg .f2{fill:none;stroke:var(--c2);stroke-width:2}
+  .fig svg .tgt{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4} .fig svg .ring{fill:none;stroke:var(--ink);stroke-width:2}
+  .legend .kc{border-radius:0;height:0;width:20px;vertical-align:4px;border-top:2px solid var(--c1)} .legend .kc.b{border-color:var(--c2)} .legend .kg{background:var(--muted);opacity:.5;border-radius:50%}
+  .tiles4 small{font-size:13px;color:var(--muted);font-weight:400;display:block;line-height:1.5}
+  .tiles2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0} .tiles2 div{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--c1);padding:10px 14px} .tiles2 div+div{border-left-color:var(--c2)} .tiles2 span{display:block;font-size:13px;color:var(--muted)} .tiles2 b{font-size:22px}
+  .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px;margin:0 0 10px} .row .presets{margin:0}
+  .fig svg .hb{fill:var(--c1)} .fig svg .hb.bad{fill:var(--bear)} .fig svg .edge{stroke:var(--ink);stroke-width:2} .fig svg .win{fill:var(--bear);opacity:.16}
+  .fig svg .wire{stroke:var(--ink);stroke-width:1.6;fill:none} .fig svg .gate{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6}
+  .cells{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0} .cells button{font:inherit;font-family:var(--mono);font-size:13px;line-height:1.5;padding:6px 2px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .cells button:hover{border-color:var(--accent)} .cells button.same{border-color:var(--bull);background:var(--soft)} .cells button.diff{background:var(--bear);border-color:var(--bear);color:var(--sheet);font-weight:500}
+  .say{min-height:1.8em;font-size:15px;margin:8px 0 0}
+  .lay{display:grid;grid-template-columns:minmax(0,480px) 1fr;gap:24px;align-items:start} .lay canvas{width:100%;height:auto;display:block;border:1px solid var(--rule)} .lay .tiles2{grid-template-columns:1fr 1fr}
+  .sk{display:grid;grid-template-columns:150px 1fr 110px;gap:8px 14px;align-items:center;font-size:15px;margin:14px 0 4px} .sk .trk{position:relative;height:22px;background:var(--sheet);border:1px solid var(--rule)} .sk .trk i{position:absolute;top:0;bottom:0;background:var(--bull)} .sk .trk i.bad{background:var(--bear)} .sk .trk u{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px solid var(--ink)} .sk b{font-family:var(--mono);font-size:14px;text-align:right}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#what">在做什麼</a></li>
+    <li><a href="#one">一顆就夠？</a></li>
+    <li><a href="#scale">放大</a></li>
+    <li><a href="#build">建樹</a></li>
+    <li><a href="#balance">平衡</a></li>
+    <li><a href="#skew">時序</a></li>
+    <li><a href="#useful">借時間</a></li>
+    <li><a href="#ocv">變異</a></li>
+    <li><a href="#power">功耗</a></li>
+    <li><a href="#done">交件</a></li>
+    <li><a href="#src">資料說明</a></li>
+  </ol>
+</nav>
+<div class="wrap">
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">半導體設計</a> / 時脈樹合成</div>
+  <header>
+    <p class="eyebrow">Semiconductor · Back End 09</p>
+    <h1>時脈樹合成：讓時脈同時到達</h1>
+    <p class="lede">後段的第三步。在此之前，時序報告都假設每顆暫存器同時收到時脈。這一步把那個假設換成真的導線與緩衝器，並且第一次檢查 hold。</p>
+    <div class="verdict">
+      <div><b>小電路不需要樹</b><span>59 顆暫存器，一顆大緩衝器就夠，時間差 8 ps；放大到 1,000 顆，邊緣要 6.6 ns 才爬得上去</span></div>
+      <div><b>樹要平衡才有用</b><span>沒平衡的樹時間差 138 ps，比不建樹差 16 倍；補齊負載後 0.1 ps</span></div>
+      <div><b>時間差可以拿來用</b><span>故意讓兩顆暫存器晚到，上一步留下的 −0.108 ns 變成 ＋0.141 ns</span></div>
+    </div>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>時脈</dt><dd>clock，全晶片共用的節拍訊號；暫存器只在時脈由低變高的瞬間收資料</dd>
+      <dt>暫存器</dt><dd>flip-flop，存 1 個位元的元件；這顆電路有 59 顆</dd>
+      <dt>CTS</dt><dd>Clock Tree Synthesis，時脈樹合成：用緩衝器和導線，把時脈從一支接腳送到所有暫存器</dd>
+      <dt>緩衝器</dt><dd>buffer，輸出等於輸入，只負責「接力推一把」；型號後的數字（1、2、4、8、16）是推力大小</dd>
+      <dt>時間差</dt><dd>skew，同一個時脈邊緣到達不同暫存器的時間差；本頁指最晚減最早</dd>
+      <dt>到達延遲</dt><dd>latency（insertion delay），時脈從接腳走到暫存器花的時間</dd>
+      <dt>轉換時間</dt><dd>slew，訊號從低爬到高要多久；太慢的邊緣會讓元件變慢、耗電，也更怕雜訊</dd>
+      <dt>setup／hold</dt><dd>資料太晚到（setup 違規）與太早被蓋掉（hold 違規）；見〈<a href="post_synthesis_checks.html">合成後檢查</a>〉</dd>
+      <dt>餘裕</dt><dd>slack，離違規還有多少時間；負的就是違規</dd>
+      <dt>借時間</dt><dd>useful skew，故意讓某些暫存器的時脈晚一點到，把時間讓給趕不上的路徑</dd>
+      <dt>製程變異</dt><dd>on-chip variation（OCV），同一顆晶片上、同型號的元件，實際速度也會有幾個百分點的差異</dd>
+      <dt>ss／tt／ff</dt><dd>慢、典型、快三種製程角；setup 看慢角，hold 看快角</dd>
+    </dl>
+  </section>
+
+  <section id="what">
+    <h2><span class="sid">S_1</span>這一步在做什麼</h2>
+    <p>到<a href="placement.html">上一步</a>為止，時序報告都假設時脈是「理想的」：59 顆暫存器在同一瞬間收到節拍。實際上時脈只從一支接腳進來，要靠導線和緩衝器分送出去。這一步就是把這棵分送的樹建起來。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>目標</th><th>內容</th><th>沒做到會怎樣</th></tr></thead>
+      <tbody>
+        <tr><td><strong>時間差要小</strong></td><td>每顆暫存器收到時脈的時刻盡量一致</td><td>等於偷走時脈週期；嚴重時連慢速運轉都會出錯</td></tr>
+        <tr><td><strong>邊緣要夠陡</strong></td><td>轉換時間不能超過元件庫的上限（這個製程是 1.5 ns）</td><td>邊緣太鈍，暫存器的反應時間不準，也更耗電</td></tr>
+        <tr><td><strong>延遲與耗電要省</strong></td><td>樹不要太深、緩衝器不要太多</td><td>時脈每個週期都在跳，是全晶片最耗電的一條線</td></tr>
+      </tbody>
+    </table></div>
+    <p>起點是上一步交出的擺放：623 個元件，其中 59 顆暫存器，時脈接腳在下緣正中央。59 支時脈接腳的電容合計 127 fF。時脈線假設走第 3 層金屬（每微米電阻 0.17 Ω、電容 0.21 fF）。建樹與延遲計算的程式是我自己寫的。</p>
+  </section>
+
+  <section id="one">
+    <h2><span class="sid">S_2</span>這顆電路：一顆大緩衝器就夠了</h2>
+    <p>先試最簡單的做法：不建樹，接腳旁放一顆緩衝器，一條線串起全部 59 顆暫存器。換五種推力：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>緩衝器推力</th><th class="num">邊緣轉換時間</th><th></th><th class="num">到達延遲</th><th class="num">時間差</th><th>合格嗎</th></tr></thead>
+      <tbody>
+        <tr><td>1 倍</td><td class="num dn">4.44 ns</td><td class="bar"><i style="width:100%"></i></td><td class="num">3.25 ns</td><td class="num">8 ps</td><td>超過 1.5 ns 上限</td></tr>
+        <tr><td>2 倍</td><td class="num dn">2.01 ns</td><td class="bar"><i style="width:45%"></i></td><td class="num">1.54 ns</td><td class="num">8 ps</td><td>超過上限</td></tr>
+        <tr><td>4 倍</td><td class="num">1.12 ns</td><td class="bar"><i style="width:25%"></i></td><td class="num">0.99 ns</td><td class="num">8 ps</td><td>勉強</td></tr>
+        <tr><td>8 倍</td><td class="num">0.64 ns</td><td class="bar"><i style="width:14%"></i></td><td class="num">0.65 ns</td><td class="num">8 ps</td><td>合格</td></tr>
+        <tr><td>16 倍</td><td class="num up">0.39 ns</td><td class="bar"><i style="width:9%"></i></td><td class="num">0.47 ns</td><td class="num">8 ps</td><td>合格</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>時間差只有 8 ps，是 20 ns 週期的 0.04%。</strong>這顆電路只有 100 µm 見方，線太短，走到最遠和最近的暫存器幾乎沒有差別。</li>
+      <li><strong>推力不夠，壞的是邊緣，不是時間差。</strong>1 倍的緩衝器推不動 244 fF 的負載，邊緣要 4.4 ns 才爬得上去。</li>
+      <li><strong>所以這顆電路其實不需要樹。</strong>一顆 16 倍的緩衝器就全部合格。小電路硬建一棵樹，只會更糟（S_4 會看到）。</li>
+    </ul>
+    <p>那為什麼時脈樹是後段的大工程？因為真正的晶片大得多。</p>
+  </section>
+
+  <section id="scale">
+    <h2><span class="sid">S_3</span>放大之後，一顆就撐不住</h2>
+    <p>我用相同的暫存器密度，把晶片放大，暫存器隨機撒在裡面，各做三次取平均。左邊不建樹，只用一顆 16 倍緩衝器；右邊建樹（每顆緩衝器最多帶 16 個，並做平衡）：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>暫存器</th><th>晶片邊長</th><th class="num">一顆：轉換時間</th><th class="num">一顆：時間差</th><th class="num">建樹：緩衝器</th><th class="num">建樹：轉換時間</th><th class="num">建樹：時間差</th><th class="num">建樹：到達延遲</th></tr></thead>
+      <tbody>
+        <tr><td>59 顆</td><td>0.10 mm</td><td class="num">0.41 ns</td><td class="num">4 ps</td><td class="num">5 顆</td><td class="num">0.35 ns</td><td class="num">不到 1 ps</td><td class="num">0.73 ns</td></tr>
+        <tr><td>250 顆</td><td>0.20 mm</td><td class="num dn">1.64 ns</td><td class="num">53 ps</td><td class="num">17 顆</td><td class="num">0.39 ns</td><td class="num">不到 1 ps</td><td class="num">1.03 ns</td></tr>
+        <tr><td>1,000 顆</td><td>0.41 mm</td><td class="num dn">6.58 ns</td><td class="num dn">667 ps</td><td class="num">69 顆</td><td class="num">0.44 ns</td><td class="num">1 ps</td><td class="num">1.66 ns</td></tr>
+        <tr><td>4,000 顆</td><td>0.82 mm</td><td class="num dn">26.0 ns</td><td class="num dn">2,574 ps</td><td class="num">273 顆</td><td class="num">0.60 ns</td><td class="num">1 ps</td><td class="num">2.87 ns</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>250 顆就超過轉換時間上限。</strong>1,000 顆時邊緣要 6.6 ns，20 ns 的週期有三分之一花在爬坡。</li>
+      <li><strong>時間差跟著線長的平方長大。</strong>線長加倍，電阻和電容都加倍，延遲變四倍。4,000 顆時，最遠和最近差 2.6 ns。</li>
+      <li><strong>建樹把問題切小。</strong>每顆緩衝器只管附近十幾個，邊緣維持在 0.6 ns 以內。代價是到達延遲隨層數增加，緩衝器數量約為暫存器的 7%。</li>
+      <li>4,000 顆以上，我這個簡單的建法在最上層就推不動了，需要沿途加中繼緩衝器，所以表只列到這裡。真實晶片的暫存器是幾十萬到幾百萬顆。</li>
+    </ul>
+  </section>
+
+  <section id="build">
+    <h2><span class="sid">S_4</span>三種建法，自己切換看</h2>
+    <p>回到 59 顆的教學電路。雖然它不需要樹，還是拿它來比較幾種建法，因為小才看得清楚。按鈕切換：</p>
+    <div class="fig">
+      <div class="row"><div class="presets" id="tb"><button type="button" data-k="none">不建樹</button><button type="button" data-k="cl8">就近分群</button><button type="button" data-k="h2">H 樹</button><button type="button" data-k="bal8">分群＋平衡</button><button type="button" data-k="final">定案（含借時間）</button></div></div>
+      <div class="lay"><canvas id="tc" width="960" height="946" role="img" aria-label="59 顆暫存器與時脈樹的位置"></canvas>
+      <div><div class="tiles2"><div><span>時間差</span><b id="t1"></b></div><div><span>到達延遲（平均）</span><b id="t2"></b></div><div><span>緩衝器</span><b id="t3"></b></div><div><span>時脈線總電容</span><b id="t4"></b></div><div><span>setup 餘裕（慢角）</span><b id="t5"></b></div><div><span>hold 餘裕（快角）</span><b id="t6"></b></div></div><p id="t7" aria-live="polite"></p>
+      <div class="legend"><span><i style="background:var(--c1);border-radius:50%"></i>暫存器：時脈早到</span><span><i style="background:var(--c2);border-radius:50%"></i>晚到</span><span><i style="background:var(--ink)"></i>緩衝器（越大推力越強）</span></div><p class="cap" id="t8"></p></div></div>
+      <p class="cap">時脈從下緣正中央進來。線是估計的連接關係，畫成先橫後直；實際走法由下一步的繞線決定。</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>建法</th><th class="num">緩衝器</th><th class="num">時間差</th><th></th><th class="num">到達延遲</th><th class="num">轉換時間</th><th class="num">線總電容</th><th class="num">setup 餘裕</th></tr></thead>
+      <tbody>
+        <tr><td>不建樹（一顆 16 倍）</td><td class="num">1</td><td class="num">8 ps</td><td class="bar"><i style="width:3%"></i></td><td class="num">0.47 ns</td><td class="num">0.39 ns</td><td class="num">244 fF</td><td class="num">−0.101 ns</td></tr>
+        <tr><td>就近分群，每群最多 8 顆</td><td class="num">9</td><td class="num dn">138 ps</td><td class="bar"><i style="width:54%"></i></td><td class="num">0.67 ns</td><td class="num">0.50 ns</td><td class="num">321 fF</td><td class="num">−0.129 ns</td></tr>
+        <tr><td>H 樹，16 個端點</td><td class="num">20</td><td class="num dn">253 ps</td><td class="bar"><i style="width:100%"></i></td><td class="num">1.59 ns</td><td class="num">0.45 ns</td><td class="num">394 fF</td><td class="num dn">−0.322 ns</td></tr>
+        <tr><td>分群＋平衡</td><td class="num">9</td><td class="num up">0.1 ps</td><td class="bar"><i style="width:0%"></i></td><td class="num">0.69 ns</td><td class="num">0.31 ns</td><td class="num">371 fF</td><td class="num">−0.108 ns</td></tr>
+        <tr><td>定案：再讓兩顆晚到</td><td class="num">11</td><td class="num">254 ps（故意的）</td><td class="bar"><i style="width:100%"></i></td><td class="num">0.70 ns</td><td class="num">0.32 ns</td><td class="num">378 fF</td><td class="num up">＋0.141 ns</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>就近分群</strong>：把相鄰的暫存器分成一群，群中央放一顆緩衝器，再往上一層重複。線最省，但每群的顆數和線長不同，緩衝器的延遲就不同。</li>
+      <li><strong>H 樹</strong>：不看暫存器在哪，先畫出左右上下完全對稱的 H 形骨架。骨架本身零時間差，但暫存器分布不均：有的端點帶 8 顆，有的 1 顆，有的落空。結果反而最差。H 樹適合負載均勻的地方，例如大型晶片最上層的主幹。</li>
+      <li><strong>平衡</strong>：建好之後，把快的分支調慢，直到全部一樣。下一節說怎麼調。</li>
+      <li><strong>不建樹的 8 ps，比沒平衡的樹好 16 倍。</strong>緩衝器本身就是時間差的來源，不是越多越好。</li>
+    </ul>
+  </section>
+
+  <section id="balance">
+    <h2><span class="sid">S_5</span>樹為什麼會歪，怎麼扶正</h2>
+    <p>就近分群的 138 ps 是怎麼來的？九顆緩衝器裡，有的帶 7 顆暫存器、有的帶 8 顆，線長也不同。負載重的那顆，輸出爬得慢，它底下的暫存器就全部晚到。工具還會依負載挑不同推力的型號，延遲又不一樣。</p>
+    <p>我試了兩種扶正的方法：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>方法</th><th>做法</th><th class="num">多出來的線</th><th class="num">時間差</th><th class="num">到達延遲</th><th>評語</th></tr></thead>
+      <tbody>
+        <tr><td>讓快的分支繞遠路</td><td>把較早到的線加長</td><td class="num dn">22,895 µm</td><td class="num">0 ps</td><td class="num dn">7.22 ns</td><td>不可行：線長變成約 30 倍</td></tr>
+        <tr><td>把負載補成一樣重</td><td>同一層用同型號；負載輕的掛一小段不接任何東西的線</td><td class="num">198 µm</td><td class="num">0.1 ps</td><td class="num">0.69 ns</td><td>可行：電容多 16%</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>在這個製程，繞遠路沒用。</strong>第 3 層金屬的電阻很低，線再長也慢不了多少；要靠它補 100 ps，得繞 2 公分。先進製程的線細、電阻高，繞線才是有效的手段。</li>
+      <li><strong>補負載有效。</strong>緩衝器的延遲主要看它推多重。掛上一段線頭，相當於多推幾顆暫存器。</li>
+      <li><strong>商用工具手段更多。</strong>換緩衝器型號、插延遲元件、調整分群，混著用。我只實作了補負載。</li>
+    </ul>
+    <p>還有一關：緩衝器得擺在空位上。我把 9 顆緩衝器各自塞進最近的空格，不移動原有元件，平均偏離理想位置 4.6 µm，最遠 7.1 µm。時間差從 0.1 ps 變成 9.4 ps；依新位置重新補一次負載，又回到 0.1 ps。<strong>位置一動，就要重算。</strong></p>
+  </section>
+
+  <section id="skew">
+    <h2><span class="sid">S_6</span>時間差對時序的影響：兩個方向都會錯</h2>
+    <p>時間差為什麼重要？因為它對兩種檢查的影響<strong>方向相反</strong>。拖動滑桿：</p>
+    <div class="fig">
+      <label class="ctl"><span>接收端時脈</span><input type="range" id="k1" min="-400" max="400" step="10" value="0"><output id="k2"></output></label>
+      <div class="sk"><span>setup 餘裕（慢角）</span><div class="trk"><i id="k3"></i><u></u></div><b id="k4"></b><span>hold 餘裕（快角）</span><div class="trk"><i id="k5"></i><u></u></div><b id="k6"></b></div>
+      <p id="k7" aria-live="polite"></p>
+      <p class="cap">起點是這顆電路實測的最差值：setup −0.108 ns、hold ＋0.321 ns。中線是 0，往右是過關。假設最差的兩條路徑，兩端的時脈都差這麼多。</p>
+    </div>
+    <ul class="pts">
+      <li><strong>接收端晚到：</strong>資料多了一點時間趕路，setup 變好；但上一筆資料要多撐一會兒才不會被蓋掉，hold 變差。</li>
+      <li><strong>接收端早到：</strong>正好相反。</li>
+      <li><strong>setup 違規可以降速救，hold 違規降速也沒用。</strong>hold 和週期無關，做出來就是壞的。所以 hold 一定要在快角檢查、而且不能有違規。</li>
+    </ul>
+    <p>實際的時間差不是整齊的一個數字，而是每顆暫存器各偏一點。我讓 59 顆的到達時間各自隨機偏移，每種幅度做 40 次：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>偏移標準差</th><th class="num">最晚減最早</th><th class="num">setup 平均</th><th class="num">setup 最差</th><th class="num">hold 最差</th><th></th><th class="num">hold 違規次數</th></tr></thead>
+      <tbody>
+        <tr><td>0（理想）</td><td class="num">0 ps</td><td class="num">−0.11 ns</td><td class="num">−0.11 ns</td><td class="num">＋0.32 ns</td><td class="bar"><i style="width:0%"></i></td><td class="num">0 / 40</td></tr>
+        <tr><td>25 ps</td><td class="num">113 ps</td><td class="num">−0.11 ns</td><td class="num">−0.18 ns</td><td class="num">＋0.24 ns</td><td class="bar"><i style="width:0%"></i></td><td class="num">0 / 40</td></tr>
+        <tr><td>50 ps</td><td class="num">226 ps</td><td class="num">−0.12 ns</td><td class="num">−0.26 ns</td><td class="num">＋0.13 ns</td><td class="bar"><i style="width:0%"></i></td><td class="num">0 / 40</td></tr>
+        <tr><td>100 ps</td><td class="num">451 ps</td><td class="num">−0.17 ns</td><td class="num">−0.41 ns</td><td class="num dn">−0.09 ns</td><td class="bar"><i style="width:12%"></i></td><td class="num">5 / 40</td></tr>
+        <tr><td>150 ps</td><td class="num">677 ps</td><td class="num">−0.25 ns</td><td class="num">−0.58 ns</td><td class="num dn">−0.32 ns</td><td class="bar"><i style="width:80%"></i></td><td class="num">32 / 40</td></tr>
+        <tr><td>200 ps</td><td class="num">902 ps</td><td class="num">−0.35 ns</td><td class="num">−0.80 ns</td><td class="num dn">−0.54 ns</td><td class="bar"><i style="width:100%"></i></td><td class="num">40 / 40</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>hold 的防線是 0.32 ns。</strong>最短的路徑是測試用的掃描鏈：上一顆暫存器的輸出直接接下一顆，中間沒有任何邏輯。時間差一大，它最先出事。</li>
+      <li><strong>setup 是平均慢慢變差，hold 是突然斷掉。</strong>偏移 100 ps 時八次有一次違規，150 ps 就是八成。</li>
+      <li>hold 違規的修法是在太短的路徑上插延遲元件，每插一顆都占面積、耗電。時間差越小，要插的越少。</li>
+    </ul>
+  </section>
+
+  <section id="useful">
+    <h2><span class="sid">S_7</span>借時間：故意讓兩顆晚一點</h2>
+    <p>既然接收端晚到對 setup 有利，那就可以反過來利用。上一步留下 −0.108 ns 的違規，最慢的幾條路徑全部從同一顆暫存器出發，穿過 29 個元件的加法進位鏈，終點是累加器最高的幾個位元：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>終點</th><th class="num">理想時脈下的餘裕</th><th class="num">經過的元件</th></tr></thead>
+      <tbody>
+        <tr><td>累加器第 30 位元</td><td class="num dn">−0.108 ns</td><td class="num">29</td></tr>
+        <tr><td>累加器第 31 位元</td><td class="num">＋0.118 ns</td><td class="num">28</td></tr>
+        <tr><td>累加器第 29 位元</td><td class="num">＋0.808 ns</td><td class="num">29</td></tr>
+        <tr><td>累加器第 28 位元</td><td class="num">＋1.053 ns</td><td class="num">27</td></tr>
+      </tbody>
+    </table></div>
+    <p>只有一顆違規，第二名也只多 0.1 ns。這兩顆暫存器的輸出端路徑都很短，有的是時間可以讓。做法：在它們的時脈接腳前各加一顆小緩衝器，讓時脈晚約 0.25 ns 到。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>動作</th><th class="num">setup 餘裕（慢角）</th><th class="num">hold 餘裕（快角）</th></tr></thead>
+      <tbody>
+        <tr><td>平衡好的樹</td><td class="num dn">−0.108 ns</td><td class="num">＋0.321 ns</td></tr>
+        <tr><td>第 30 位元的時脈前加一顆 1 倍緩衝器</td><td class="num up">＋0.120 ns</td><td class="num">＋0.321 ns</td></tr>
+        <tr><td>第 31 位元也加一顆</td><td class="num up">＋0.141 ns</td><td class="num">＋0.321 ns</td></tr>
+      </tbody>
+    </table></div>
+    <p>我也試了延遲更長的元件，看能不能借更多：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>加在第 30 位元前的元件</th><th class="num">setup 餘裕</th><th class="num">hold 餘裕（快角）</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>1 倍緩衝器（最短）</td><td class="num">＋0.120 ns</td><td class="num">＋0.321 ns</td><td class="bar"><i style="width:100%"></i></td></tr>
+        <tr><td>延遲元件，短</td><td class="num">＋0.120 ns</td><td class="num">＋0.257 ns</td><td class="bar"><i style="width:80%"></i></td></tr>
+        <tr><td>延遲元件，中</td><td class="num">＋0.120 ns</td><td class="num">＋0.208 ns</td><td class="bar"><i style="width:65%"></i></td></tr>
+        <tr><td>延遲元件，長</td><td class="num">＋0.119 ns</td><td class="num dn">＋0.050 ns</td><td class="bar"><i style="width:16%"></i></td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>兩顆小緩衝器，把違規變成 ＋0.141 ns。</strong>沒有改任何邏輯，也沒有動任何元件的位置。</li>
+      <li><strong>借多了沒有用。</strong>這條路徑一過關，最慢的就換成別條；多借的時間只是白白吃掉 hold 的防線，從 0.32 掉到 0.05 ns。</li>
+      <li><strong>借到 ＋0.141 就停。</strong>再來最慢的還是第 30 位元那條，而它已經借過一次。</li>
+      <li><strong>時間差不是越小越好。</strong>定案的樹，時間差是 254 ps，全部是故意的；其餘 57 顆之間只差 3 ps。</li>
+    </ul>
+  </section>
+
+  <section id="ocv">
+    <h2><span class="sid">S_8</span>製程變異：算出來的零，做出來不是零</h2>
+    <p>到這裡的數字都假設每顆緩衝器和型錄上寫的一模一樣。實際製造時，同型號的元件也會有快有慢。我讓每顆緩衝器和每段線的延遲各自隨機變動（標準差 5%），重算 500 次：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>教學電路的樹</th><th class="num">層數</th><th class="num">算出來的時間差</th><th class="num">加入變異後（平均）</th><th class="num">最差的 5%</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>不建樹</td><td class="num">1</td><td class="num">8 ps</td><td class="num">8 ps</td><td class="num">9 ps</td><td class="bar"><i style="width:6%"></i></td></tr>
+        <tr><td>分群＋平衡，每群 8 顆</td><td class="num">2</td><td class="num">0.1 ps</td><td class="num">58 ps</td><td class="num">87 ps</td><td class="bar"><i style="width:60%"></i></td></tr>
+        <tr><td>分群＋平衡，每群 4 顆</td><td class="num">3</td><td class="num">0.1 ps</td><td class="num">103 ps</td><td class="num dn">145 ps</td><td class="bar"><i style="width:100%"></i></td></tr>
+      </tbody>
+    </table></div>
+    <p>同樣的實驗放大到 1,000 顆暫存器（三次平均，各 200 次變異）：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>每顆緩衝器最多帶</th><th class="num">層數</th><th class="num">緩衝器</th><th class="num">到達延遲</th><th class="num">算出來的時間差</th><th class="num">加入變異後（平均）</th><th class="num">最差的 5%</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>8 個</td><td class="num">4</td><td class="num">147</td><td class="num">2.56 ns</td><td class="num">不到 1 ps</td><td class="num">299 ps</td><td class="num dn">370 ps</td><td class="bar"><i style="width:100%"></i></td></tr>
+        <tr><td>16 個</td><td class="num">3</td><td class="num">69</td><td class="num">1.63 ns</td><td class="num">1 ps</td><td class="num">178 ps</td><td class="num">227 ps</td><td class="bar"><i style="width:61%"></i></td></tr>
+        <tr><td>32 個</td><td class="num">2</td><td class="num">33</td><td class="num">1.69 ns</td><td class="num">2 ps</td><td class="num">174 ps</td><td class="num">221 ps</td><td class="bar"><i style="width:60%"></i></td></tr>
+        <tr><td>64 個</td><td class="num">2</td><td class="num">17</td><td class="num">1.52 ns</td><td class="num">7 ps</td><td class="num">142 ps</td><td class="num">195 ps</td><td class="bar"><i style="width:53%"></i></td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>平衡到 0.1 ps 是紙上的數字。</strong>一加入 5% 的變異，就是幾十到幾百 ps。</li>
+      <li><strong>樹越深，變異疊越多層。</strong>每一層的誤差都會累加。到達延遲 2.56 ns 的樹，時間差是 1.52 ns 那棵的兩倍。所以到達延遲本身也是要壓低的指標。</li>
+      <li><strong>不建樹的那一顆反而不受影響。</strong>所有暫存器共用同一顆緩衝器，它變快變慢，大家一起變。這叫共同路徑：兩顆暫存器在樹上分岔得越晚，彼此的時間差越穩。</li>
+      <li><strong>換製程角，時間差也會變。</strong>沒平衡的分群樹，慢角 138 ps、典型 82 ps、快角 60 ps。平衡過的在三個角都不到 2 ps。</li>
+    </ul>
+    <p>簽核時不會假設零變異，而是替時脈路徑加上保守的快慢係數再算一次。這是<a href="signoff.html">第 11 步</a>的工作。</p>
+  </section>
+
+  <section id="power">
+    <h2><span class="sid">S_9</span>時脈是最耗電的一條線</h2>
+    <p>一般訊號線平均好幾個週期才變一次，時脈線每個週期固定一上一下。耗電正比於「電容 × 電壓平方 × 每秒跳幾次」。在 1.8 V、50 MHz 下：</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th class="num">電容</th><th class="num">每週期跳動的比例</th><th class="num">耗電</th><th></th><th></th></tr></thead>
+      <tbody>
+        <tr><td>642 條訊號線（線＋接腳）</td><td class="num">5,226 fF</td><td class="num">假設 10%</td><td class="num">85 µW</td><td class="bar"><i style="width:100%"></i></td><td></td></tr>
+        <tr><td>時脈：不建樹</td><td class="num">244 fF</td><td class="num">100%</td><td class="num">40 µW</td><td class="bar"><i style="width:47%"></i></td><td>占兩者合計的 32%</td></tr>
+        <tr><td>時脈：定案的樹</td><td class="num">378 fF</td><td class="num">100%</td><td class="num">61 µW</td><td class="bar"><i style="width:72%"></i></td><td>占 42%</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>電容只占 7%，耗電卻占四成。</strong>因為它每個週期都在跳。</li>
+      <li><strong>378 fF 裡，暫存器的時脈接腳占 127 fF，</strong>其餘是線、緩衝器輸入端和平衡用的假負載。建樹讓時脈的耗電多了五成。</li>
+      <li><strong>最有效的省電方法是不讓它跳。</strong>某塊電路這個週期不用工作，就用一個閘把它的時脈擋住（clock gating）。這要在寫 RTL 與合成時就安排好，時脈樹再把這些閘當成樹的一部分來平衡。這顆教學電路沒有做。</li>
+      <li>訊號線的 10% 是假設值；若是 20%，時脈的占比降為 19% 與 27%。這裡只算線與接腳的充放電，沒算元件內部的耗電與漏電。</li>
+    </ul>
+  </section>
+
+  <section id="done">
+    <h2><span class="sid">S_10</span>交件前檢查，與常見錯誤</h2>
+    <p>這一步交出去的東西：11 顆時脈緩衝器（一顆 16 倍在接腳旁、八顆 2 倍各帶一群、兩顆 1 倍用來借時間），元件總數從 623 變成 634；每顆暫存器的時脈接腳改接到所屬的分支。估計的 setup 餘裕 ＋0.141 ns、hold 餘裕 ＋0.321 ns。</p>
+    <ol class="pts">
+      <li><strong>每顆暫存器都接到時脈了嗎？</strong>漏接的不會動，功能測試不一定測得到。</li>
+      <li><strong>轉換時間都在上限內嗎？</strong>包含每一顆緩衝器的輸出，不只是終點。</li>
+      <li><strong>時間差是在每個製程角都看過的嗎？</strong>慢角平衡不代表快角也平衡。</li>
+      <li><strong>hold 用快角檢查了嗎？</strong>有違規就要插延遲元件，插完再檢查 setup。</li>
+      <li><strong>故意留的時間差，有記錄下來嗎？</strong>否則下一輪最佳化會把它「修掉」。</li>
+      <li><strong>緩衝器都擺在合法的空位上嗎？</strong>有沒有推擠到原本的元件？</li>
+      <li><strong>時序報告改成「實際時脈」了嗎？</strong>從這一步起，不能再假設時脈同時到達。</li>
+      <li><strong>加了元件之後，等價檢查重跑了嗎？</strong></li>
+    </ol>
+    <h3>常見錯誤</h3>
+    <ul class="pts">
+      <li><strong>把時間差當成唯一目標。</strong>壓到零要多花緩衝器與電容，而且一有變異就不是零。夠小、夠穩就好。</li>
+      <li><strong>只看時間差，不看到達延遲。</strong>樹越深越容易受變異影響，耗電也越高。</li>
+      <li><strong>小電路照樣建一棵深樹。</strong>這顆電路沒平衡的樹，比不建樹差 16 倍。</li>
+      <li><strong>setup 過關就收工。</strong>借來的時間是從 hold 那邊拿的，兩邊都要看。</li>
+      <li><strong>上一步沒留空位。</strong>緩衝器被擠到遠處，樹就歪了。</li>
+    </ul>
+    <p>這些數字都還是估計：線長是估的，也沒算相鄰線的干擾。下一步〈<a href="routing.html">繞線</a>〉把每條線實際畫出來之後，時脈線總長 870 µm，和這裡估的 871 µm 幾乎一樣；但一般暫存器之間的時間差會從估計的 3 ps 變成 23 ps，setup 餘裕也會因為訊號線變長而再度轉負。細節見該頁。</p>
+    <p>完整的 13 個步驟見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉，上一步見〈<a href="placement.html">佈局</a>〉。</p>
+  </section>
+
+  <section id="src">
+    <h2><span class="sid">S_11</span>資料說明</h2>
+    <ul class="pts">
+      <li>整理時點 2026-12-28。電路是同系列的教學用內積電路，不是真實產品。起點是上一步結尾的狀態（時序導向擺放、換大 5 顆、重新對齊，setup 餘裕 −0.108 ns）。</li>
+      <li><strong>建樹程式是自己寫的</strong>，沒有和商用或開源工具對照過，絕對數字請勿引用，看相對差異。分群用「沿較長的方向對半切」；每群內的連線用最小生成樹估計；緩衝器依負載挑能讓輸出轉換時間低於 0.5 ns 的最小型號。</li>
+      <li><strong>延遲</strong>：緩衝器查 SkyWater 130 奈米元件庫的表（只算上升邊緣）；導線用 Elmore 公式，一律當成第 3 層金屬，沒算換層的接點與相鄰線的干擾。暫存器的位置以元件中心計算。</li>
+      <li><strong>時序</strong>沿用第 6 步自寫的程式。把每顆暫存器的到達時間減去平均值後代入，等於假設外部輸入也跟著時脈樹的平均延遲一起延後。hold 只統計暫存器到暫存器的路徑。訊號線仍用上一步的估計（矩形線長、每微米 0.15 fF）。</li>
+      <li><strong>放大實驗</strong>的暫存器是隨機均勻撒的，沒有邏輯電路，只看時脈本身。超出元件庫表格範圍的負載是線性外推。1,000 顆的表裡沒列「每顆帶 4 個」，因為我的補負載法在那個設定下沒有收斂。</li>
+      <li><strong>製程變異</strong>是每顆緩衝器、每段線各自獨立的常態分布（標準差 5%），這個幅度是示意用的假設值，不是這個製程的實測。</li>
+      <li><strong>S_6 的滑桿</strong>是簡化：把最差的 setup 路徑與最差的 hold 路徑當成兩端差同樣的量。下方的表才是把隨機偏移代入完整時序分析的結果。</li>
+      <li><strong>結尾引用的繞線後數字</strong>（870 µm、23 ps、餘裕轉負）來自下一篇的實測。</li>
+      <li>S_1、S_10 的清單與實務說法是業界通用做法的整理，沒有逐項附來源。</li>
+    </ul>
+    <h3>來源與延伸閱讀</h3>
+    <ul class="src">
+      <li><a href="https://openroad.readthedocs.io/en/latest/main/openroad/cts/README.html">OpenROAD 的時脈樹合成模組（TritonCTS）說明</a></li>
+      <li><a href="https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/tree/master/flow/platforms/sky130hd">OpenROAD-flow-scripts：sky130hd 平台檔（各層金屬的電阻電容、時脈線用第 3 層）</a></li>
+      <li><a href="https://skywater-pdk.readthedocs.io/en/main/contents/libraries/sky130_fd_sc_hd/README.html">SkyWater 130 奈米標準元件庫（sky130_fd_sc_hd）</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Clock_skew">Clock skew（Wikipedia）：時間差對 setup 與 hold 的影響</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Clock_gating">Clock gating（Wikipedia）</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© <span id="y"></span> ongtsinging24</span>
+    <span><a href="./">回半導體設計分類</a> · <a href="../">回首頁</a></span>
+  </footer>
+</div>
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+const $ = id => document.getElementById(id), css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const press=(box,b)=>box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+/* 時脈樹資料：W,H 框（µm）ff 暫存器座標 nm 名稱 clk 時脈接腳 T 各種建法：b 緩衝器 [x,y,推力,輸出時刻 ns,層] e 連線 [x1,y1,x2,y2] a 各暫存器到達時間 ns m 摘要 */
+const P={"W":99.36,"H":97.92,"ff":[[32.9,4.1],[82.1,9.5],[86.2,15.0],[93.2,23.1],[94.5,25.8],[94.5,31.3],[94.5,39.4],[94.1,44.9],[61.0,44.9],[66.5,42.2],[75.7,34.0],[59.1,6.8],[68.8,6.8],[74.8,4.1],[78.4,6.8],[84.4,4.1],[91.8,9.5],[83.5,28.6],[89.9,53.0],[93.6,63.9],[91.8,72.1],[93.6,85.7],[90.4,88.4],[85.3,91.1],[78.9,88.4],[72.9,91.1],[66.9,85.7],[59.6,83.0],[51.8,85.7],[44.4,83.0],[41.2,88.4],[36.6,85.7],[28.8,83.0],[26.5,88.4],[15.9,91.1],[20.0,85.7],[14.0,88.4],[6.2,80.2],[5.8,77.5],[8.5,69.4],[6.2,61.2],[7.6,55.8],[9.4,53.0],[5.8,44.9],[6.2,39.4],[9.4,31.3],[6.2,25.8],[25.1,28.6],[17.7,25.8],[13.1,6.8],[12.2,15.0],[12.2,17.7],[18.2,23.1],[29.7,23.1],[34.3,20.4],[36.6,15.0],[30.1,9.5],[24.6,6.8],[24.6,1.4]],"nm":["f0","f1","f2","f3","f4","f5","f6","f7","f8","f9","f10","f11","f12","f13","f14","f15","f16","f17","f18","f19","f20","f21","f22","f23","f24","f25","f26","f27","f28","f29","f30","f31","f32","f33","f34","f35","f36","f37","f38","f39","f40","f41","f42","f43","f44","f45","f46","f47","f48","f49","f50","f51","f52","f53","f54","f55","f56","f57","f58"],"clk":[49.7,0],"T":{"none":{"b":[[49.7,0.0,16,0.461,0]],"e":[[30.1,9.5,32.9,4.1],[78.4,6.8,82.1,9.5],[82.1,9.5,86.2,15.0],[91.8,9.5,93.2,23.1],[93.2,23.1,94.5,25.8],[94.5,25.8,94.5,31.3],[94.5,31.3,94.5,39.4],[94.5,39.4,94.1,44.9],[66.5,42.2,61.0,44.9],[75.7,34.0,66.5,42.2],[83.5,28.6,75.7,34.0],[49.7,0.0,59.1,6.8],[59.1,6.8,68.8,6.8],[68.8,6.8,74.8,4.1],[74.8,4.1,78.4,6.8],[82.1,9.5,84.4,4.1],[82.1,9.5,91.8,9.5],[94.5,25.8,83.5,28.6],[94.1,44.9,89.9,53.0],[89.9,53.0,93.6,63.9],[93.6,63.9,91.8,72.1],[91.8,72.1,93.6,85.7],[93.6,85.7,90.4,88.4],[90.4,88.4,85.3,91.1],[85.3,91.1,78.9,88.4],[78.9,88.4,72.9,91.1],[72.9,91.1,66.9,85.7],[66.9,85.7,59.6,83.0],[59.6,83.0,51.8,85.7],[51.8,85.7,44.4,83.0],[44.4,83.0,41.2,88.4],[41.2,88.4,36.6,85.7],[36.6,85.7,28.8,83.0],[28.8,83.0,26.5,88.4],[14.0,88.4,15.9,91.1],[26.5,88.4,20.0,85.7],[20.0,85.7,14.0,88.4],[14.0,88.4,6.2,80.2],[6.2,80.2,5.8,77.5],[5.8,77.5,8.5,69.4],[8.5,69.4,6.2,61.2],[6.2,61.2,7.6,55.8],[7.6,55.8,9.4,53.0],[9.4,53.0,5.8,44.9],[5.8,44.9,6.2,39.4],[6.2,39.4,9.4,31.3],[9.4,31.3,6.2,25.8],[17.7,25.8,25.1,28.6],[6.2,25.8,17.7,25.8],[12.2,15.0,13.1,6.8],[12.2,17.7,12.2,15.0],[18.2,23.1,12.2,17.7],[17.7,25.8,18.2,23.1],[25.1,28.6,29.7,23.1],[29.7,23.1,34.3,20.4],[34.3,20.4,36.6,15.0],[24.6,6.8,30.1,9.5],[13.1,6.8,24.6,6.8],[24.6,6.8,24.6,1.4]],"a":[0.4697,0.4625,0.4625,0.4634,0.4635,0.4637,0.464,0.4641,0.4636,0.4636,0.4636,0.4613,0.4617,0.462,0.4623,0.4625,0.4629,0.4636,0.4645,0.4649,0.4652,0.4656,0.4658,0.466,0.4662,0.4664,0.4667,0.4669,0.4672,0.4674,0.4675,0.4677,0.4679,0.468,0.4683,0.4682,0.4683,0.4686,0.4686,0.4688,0.4689,0.469,0.4691,0.4692,0.4693,0.4694,0.4695,0.4696,0.4696,0.4697,0.4697,0.4697,0.4696,0.4696,0.4696,0.4696,0.4697,0.4697,0.4697],"m":{"skew":8.4,"lat":0.47,"slew":0.39,"nbuf":1,"wl":544,"cap":244,"su":-0.101,"ho":0.329,"area":25.0}},"cl8":{"b":[[49.7,0.0,16,0.285,0],[24.6,6.8,1,0.775,1],[18.2,25.8,2,0.637,1],[74.8,6.8,2,0.658,1],[92.5,24.5,2,0.648,1],[6.2,55.8,2,0.637,1],[23.2,87.0,2,0.668,1],[61.0,83.0,2,0.676,1],[91.1,78.9,2,0.679,1]],"e":[[49.7,0.0,24.6,6.8],[24.6,6.8,18.2,25.8],[49.7,0.0,74.8,6.8],[74.8,6.8,92.5,24.5],[18.2,25.8,6.2,55.8],[6.2,55.8,23.2,87.0],[23.2,87.0,61.0,83.0],[61.0,83.0,91.1,78.9],[24.6,6.8,24.6,1.4],[30.1,9.5,32.9,4.1],[24.6,6.8,13.1,6.8],[24.6,6.8,24.6,6.8],[24.6,6.8,30.1,9.5],[13.1,6.8,12.2,15.0],[12.2,15.0,12.2,17.7],[29.7,23.1,34.3,20.4],[18.2,25.8,18.2,23.1],[25.1,28.6,29.7,23.1],[17.7,25.8,6.2,25.8],[18.2,25.8,17.7,25.8],[18.2,25.8,25.1,28.6],[6.2,25.8,9.4,31.3],[59.1,6.8,36.6,15.0],[68.8,6.8,59.1,6.8],[74.8,6.8,68.8,6.8],[74.8,6.8,74.8,4.1],[74.8,6.8,75.7,34.0],[74.8,6.8,78.4,6.8],[78.4,6.8,82.1,9.5],[92.5,24.5,83.5,28.6],[86.2,15.0,84.4,4.1],[91.8,9.5,86.2,15.0],[93.2,23.1,91.8,9.5],[92.5,24.5,93.2,23.1],[92.5,24.5,94.5,25.8],[94.5,25.8,94.5,31.3],[94.5,31.3,94.5,39.4],[5.8,44.9,6.2,39.4],[6.2,55.8,5.8,44.9],[7.6,55.8,9.4,53.0],[6.2,55.8,7.6,55.8],[6.2,55.8,6.2,61.2],[6.2,61.2,8.5,69.4],[8.5,69.4,5.8,77.5],[14.0,88.4,6.2,80.2],[26.5,88.4,28.8,83.0],[23.2,87.0,20.0,85.7],[28.8,83.0,36.6,85.7],[20.0,85.7,14.0,88.4],[23.2,87.0,26.5,88.4],[36.6,85.7,41.2,88.4],[14.0,88.4,15.9,91.1],[51.8,85.7,44.4,83.0],[59.6,83.0,51.8,85.7],[61.0,83.0,59.6,83.0],[61.0,83.0,61.0,44.9],[61.0,44.9,66.5,42.2],[61.0,83.0,66.9,85.7],[66.9,85.7,72.9,91.1],[85.3,91.1,78.9,88.4],[90.4,88.4,85.3,91.1],[93.6,63.9,89.9,53.0],[93.6,85.7,90.4,88.4],[91.1,78.9,91.8,72.1],[91.8,72.1,93.6,63.9],[91.1,78.9,93.6,85.7],[89.9,53.0,94.1,44.9]],"a":[0.7745,0.6584,0.6477,0.6477,0.6477,0.6477,0.6477,0.6792,0.6765,0.6765,0.6584,0.6584,0.6584,0.6584,0.6584,0.6478,0.6477,0.6477,0.6792,0.6792,0.6792,0.6792,0.6792,0.6792,0.6792,0.6765,0.6765,0.6765,0.6765,0.6765,0.6676,0.6676,0.6675,0.6675,0.6676,0.6675,0.6675,0.6676,0.6368,0.6368,0.6368,0.6368,0.6368,0.6368,0.6368,0.6369,0.6369,0.6369,0.6369,0.7745,0.7745,0.7745,0.6369,0.6369,0.6369,0.6585,0.7745,0.7745,0.7745],"m":{"skew":137.8,"lat":0.67,"slew":0.5,"nbuf":9,"wl":823,"cap":321,"su":-0.129,"ho":0.313,"area":63.8}},"h2":{"b":[[49.7,0.0,16,0.202,0],[49.7,49.0,2,0.646,1],[24.8,24.5,2,1.123,2],[12.4,12.2,1,1.607,3],[12.4,36.7,1,1.585,3],[37.3,12.2,1,1.566,3],[37.3,36.7,1,1.399,3],[24.8,73.4,1,1.17,2],[12.4,61.2,1,1.605,3],[12.4,85.7,1,1.644,3],[37.3,85.7,1,1.652,3],[74.5,24.5,2,1.123,2],[62.1,12.2,1,1.406,3],[62.1,36.7,1,1.404,3],[86.9,12.2,1,1.614,3],[86.9,36.7,1,1.603,3],[74.5,73.4,1,1.17,2],[62.1,85.7,1,1.615,3],[86.9,61.2,1,1.581,3],[86.9,85.7,1,1.606,3]],"e":[[49.7,0.0,49.7,49.0],[49.7,49.0,24.8,24.5],[49.7,49.0,24.8,73.4],[49.7,49.0,74.5,24.5],[49.7,49.0,74.5,73.4],[24.8,24.5,12.4,12.2],[24.8,24.5,12.4,36.7],[24.8,24.5,37.3,12.2],[24.8,24.5,37.3,36.7],[12.4,12.2,13.1,6.8],[12.4,12.2,12.2,15.0],[12.2,15.0,12.2,17.7],[12.2,17.7,18.2,23.1],[13.1,6.8,24.6,6.8],[24.6,6.8,24.6,1.4],[6.2,39.4,5.8,44.9],[12.4,36.7,6.2,39.4],[12.4,36.7,9.4,31.3],[9.4,31.3,6.2,25.8],[6.2,25.8,17.7,25.8],[30.1,9.5,32.9,4.1],[34.3,20.4,29.7,23.1],[36.6,15.0,34.3,20.4],[37.3,12.2,36.6,15.0],[37.3,12.2,30.1,9.5],[37.3,36.7,25.1,28.6],[24.8,73.4,12.4,61.2],[24.8,73.4,12.4,85.7],[24.8,73.4,37.3,85.7],[6.2,61.2,8.5,69.4],[12.4,61.2,6.2,61.2],[6.2,61.2,7.6,55.8],[7.6,55.8,9.4,53.0],[14.0,88.4,15.9,91.1],[12.4,85.7,20.0,85.7],[12.4,85.7,14.0,88.4],[12.4,85.7,6.2,80.2],[6.2,80.2,5.8,77.5],[41.2,88.4,44.4,83.0],[37.3,85.7,41.2,88.4],[37.3,85.7,36.6,85.7],[36.6,85.7,28.8,83.0],[28.8,83.0,26.5,88.4],[74.5,24.5,62.1,12.2],[74.5,24.5,62.1,36.7],[74.5,24.5,86.9,12.2],[74.5,24.5,86.9,36.7],[62.1,12.2,59.1,6.8],[59.1,6.8,68.8,6.8],[62.1,36.7,61.0,44.9],[61.0,44.9,66.5,42.2],[86.9,12.2,82.1,9.5],[86.9,12.2,86.2,15.0],[91.8,9.5,93.2,23.1],[78.4,6.8,74.8,4.1],[82.1,9.5,78.4,6.8],[82.1,9.5,84.4,4.1],[86.9,12.2,91.8,9.5],[94.5,31.3,94.5,25.8],[94.5,39.4,94.5,31.3],[86.9,36.7,94.5,39.4],[94.5,39.4,94.1,44.9],[83.5,28.6,75.7,34.0],[86.9,36.7,83.5,28.6],[74.5,73.4,62.1,85.7],[74.5,73.4,86.9,61.2],[74.5,73.4,86.9,85.7],[66.9,85.7,72.9,91.1],[62.1,85.7,66.9,85.7],[62.1,85.7,59.6,83.0],[62.1,85.7,51.8,85.7],[86.9,61.2,89.9,53.0],[86.9,61.2,93.6,63.9],[93.6,63.9,91.8,72.1],[90.4,88.4,93.6,85.7],[86.9,85.7,90.4,88.4],[86.9,85.7,85.3,91.1],[85.3,91.1,78.9,88.4]],"a":[1.5663,1.6138,1.6138,1.6138,1.603,1.603,1.603,1.603,1.4043,1.4043,1.603,1.4058,1.4058,1.6138,1.6138,1.6138,1.6138,1.603,1.5815,1.5815,1.5815,1.6056,1.6056,1.6056,1.6056,1.6154,1.6154,1.6154,1.6154,1.6523,1.6523,1.6523,1.6523,1.6523,1.6441,1.6441,1.6441,1.6441,1.6441,1.6048,1.6048,1.6048,1.6048,1.5855,1.5855,1.5855,1.5855,1.3994,1.5855,1.6067,1.6067,1.6067,1.6067,1.5663,1.5663,1.5663,1.5663,1.6067,1.6067],"m":{"skew":252.9,"lat":1.59,"slew":0.45,"nbuf":20,"wl":1061,"cap":394,"su":-0.322,"ho":0.296,"area":100.1}},"bal8":{"b":[[49.7,1.4,16,0.288,0],[26.2,4.1,2,0.692,1],[17.0,20.4,2,0.692,1],[76.4,12.2,2,0.692,1],[91.5,28.6,2,0.692,1],[0.9,55.8,2,0.692,1],[23.5,91.1,2,0.692,1],[60.3,85.7,2,0.692,1],[91.1,74.8,2,0.692,1]],"e":[[49.7,1.4,26.2,4.1],[26.2,4.1,17.0,20.4],[49.7,1.4,76.4,12.2],[76.4,12.2,91.5,28.6],[17.0,20.4,0.9,55.8],[60.3,85.7,23.5,91.1],[91.1,74.8,60.3,85.7],[91.5,28.6,91.1,74.8],[26.2,4.1,24.6,1.4],[26.2,4.1,32.9,4.1],[24.6,6.8,13.1,6.8],[26.2,4.1,24.6,6.8],[32.9,4.1,30.1,9.5],[13.1,6.8,12.2,15.0],[12.2,15.0,12.2,17.7],[29.7,23.1,34.3,20.4],[17.0,20.4,18.2,23.1],[25.1,28.6,29.7,23.1],[17.7,25.8,6.2,25.8],[18.2,23.1,17.7,25.8],[17.7,25.8,25.1,28.6],[6.2,25.8,9.4,31.3],[59.1,6.8,36.6,15.0],[68.8,6.8,59.1,6.8],[74.8,4.1,68.8,6.8],[78.4,6.8,74.8,4.1],[76.4,12.2,75.7,34.0],[76.4,12.2,78.4,6.8],[78.4,6.8,82.1,9.5],[91.5,28.6,83.5,28.6],[86.2,15.0,84.4,4.1],[91.8,9.5,86.2,15.0],[93.2,23.1,91.8,9.5],[94.5,25.8,93.2,23.1],[91.5,28.6,94.5,25.8],[94.5,25.8,94.5,31.3],[94.5,31.3,94.5,39.4],[5.8,44.9,6.2,39.4],[9.4,53.0,5.8,44.9],[7.6,55.8,9.4,53.0],[0.9,55.8,7.6,55.8],[7.6,55.8,6.2,61.2],[6.2,61.2,8.5,69.4],[8.5,69.4,5.8,77.5],[14.0,88.4,6.2,80.2],[26.5,88.4,28.8,83.0],[14.0,88.4,20.0,85.7],[28.8,83.0,36.6,85.7],[15.9,91.1,14.0,88.4],[23.5,91.1,26.5,88.4],[36.6,85.7,41.2,88.4],[23.5,91.1,15.9,91.1],[51.8,85.7,44.4,83.0],[60.3,85.7,51.8,85.7],[60.3,85.7,59.6,83.0],[59.6,83.0,61.0,44.9],[61.0,44.9,66.5,42.2],[60.3,85.7,66.9,85.7],[66.9,85.7,72.9,91.1],[85.3,91.1,78.9,88.4],[90.4,88.4,85.3,91.1],[93.6,63.9,89.9,53.0],[93.6,85.7,90.4,88.4],[91.1,74.8,91.8,72.1],[91.8,72.1,93.6,63.9],[91.1,74.8,93.6,85.7],[89.9,53.0,94.1,44.9]],"a":[0.6922,0.6922,0.6923,0.6922,0.6922,0.6922,0.6922,0.6923,0.6923,0.6923,0.6922,0.6922,0.6922,0.6922,0.6922,0.6923,0.6922,0.6922,0.6923,0.6922,0.6922,0.6922,0.6922,0.6923,0.6923,0.6922,0.6922,0.6922,0.6922,0.6922,0.6923,0.6923,0.6922,0.6922,0.6922,0.6922,0.6922,0.6923,0.6923,0.6923,0.6922,0.6922,0.6922,0.6922,0.6923,0.6922,0.6922,0.6922,0.6922,0.6923,0.6923,0.6923,0.6922,0.6923,0.6923,0.6923,0.6922,0.6922,0.6922],"m":{"skew":0.1,"lat":0.69,"slew":0.31,"nbuf":9,"wl":856,"cap":371,"su":-0.108,"ho":0.321,"area":65.1}},"final":{"b":[[49.7,1.4,16,0.288,0],[26.2,4.1,2,0.692,1],[17.0,20.4,2,0.695,1],[14.5,28.6,1,0.946,2],[26.5,31.3,1,0.941,2],[76.4,12.2,2,0.692,1],[91.5,28.6,2,0.692,1],[0.9,55.8,2,0.692,1],[23.5,91.1,2,0.692,1],[60.3,85.7,2,0.692,1],[91.1,74.8,2,0.692,1]],"e":[[49.7,1.4,26.2,4.1],[26.2,4.1,17.0,20.4],[49.7,1.4,76.4,12.2],[76.4,12.2,91.5,28.6],[17.0,20.4,0.9,55.8],[60.3,85.7,23.5,91.1],[91.1,74.8,60.3,85.7],[91.5,28.6,91.1,74.8],[26.2,4.1,24.6,1.4],[26.2,4.1,32.9,4.1],[24.6,6.8,13.1,6.8],[26.2,4.1,24.6,6.8],[32.9,4.1,30.1,9.5],[13.1,6.8,12.2,15.0],[12.2,15.0,12.2,17.7],[29.7,23.1,34.3,20.4],[17.0,20.4,18.2,23.1],[18.2,23.1,29.7,23.1],[9.4,31.3,6.2,25.8],[18.2,23.1,14.5,28.6],[29.7,23.1,26.5,31.3],[14.5,28.6,9.4,31.3],[14.5,28.6,17.7,25.8],[26.5,31.3,25.1,28.6],[59.1,6.8,36.6,15.0],[68.8,6.8,59.1,6.8],[74.8,4.1,68.8,6.8],[78.4,6.8,74.8,4.1],[76.4,12.2,75.7,34.0],[76.4,12.2,78.4,6.8],[78.4,6.8,82.1,9.5],[91.5,28.6,83.5,28.6],[86.2,15.0,84.4,4.1],[91.8,9.5,86.2,15.0],[93.2,23.1,91.8,9.5],[94.5,25.8,93.2,23.1],[91.5,28.6,94.5,25.8],[94.5,25.8,94.5,31.3],[94.5,31.3,94.5,39.4],[5.8,44.9,6.2,39.4],[9.4,53.0,5.8,44.9],[7.6,55.8,9.4,53.0],[0.9,55.8,7.6,55.8],[7.6,55.8,6.2,61.2],[6.2,61.2,8.5,69.4],[8.5,69.4,5.8,77.5],[14.0,88.4,6.2,80.2],[26.5,88.4,28.8,83.0],[14.0,88.4,20.0,85.7],[28.8,83.0,36.6,85.7],[15.9,91.1,14.0,88.4],[23.5,91.1,26.5,88.4],[36.6,85.7,41.2,88.4],[23.5,91.1,15.9,91.1],[51.8,85.7,44.4,83.0],[60.3,85.7,51.8,85.7],[60.3,85.7,59.6,83.0],[59.6,83.0,61.0,44.9],[61.0,44.9,66.5,42.2],[60.3,85.7,66.9,85.7],[66.9,85.7,72.9,91.1],[85.3,91.1,78.9,88.4],[90.4,88.4,85.3,91.1],[93.6,63.9,89.9,53.0],[93.6,85.7,90.4,88.4],[91.1,74.8,91.8,72.1],[91.8,72.1,93.6,63.9],[91.1,74.8,93.6,85.7],[89.9,53.0,94.1,44.9]],"a":[0.6922,0.6922,0.6923,0.6922,0.6922,0.6922,0.6922,0.6923,0.6923,0.6923,0.6922,0.6922,0.6922,0.6922,0.6922,0.6923,0.6922,0.6922,0.6923,0.6922,0.6922,0.6922,0.6922,0.6923,0.6923,0.6922,0.6922,0.6922,0.6922,0.6922,0.6923,0.6923,0.6922,0.6922,0.6922,0.6922,0.6922,0.6923,0.6923,0.6923,0.6922,0.6922,0.6922,0.6922,0.6923,0.6951,0.6951,0.9411,0.9465,0.6923,0.6923,0.6923,0.6951,0.6951,0.6951,0.6923,0.6922,0.6922,0.6922],"m":{"skew":254.3,"lat":0.7,"slew":0.32,"nbuf":11,"wl":871,"cap":378,"su":0.141,"ho":0.321,"area":72.6}}}};
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const NOTE={none:'一顆 16 倍緩衝器直接帶 59 顆。顏色幾乎一致：最遠和最近只差 8 ps。',cl8:'八群各有一顆緩衝器。顏色一塊深一塊淺：整群一起早到或晚到，差別來自緩衝器，不是線。',h2:'骨架完全對稱，但端點帶的暫存器數量差很多，有幾個端點落空被拿掉。時間差最大。',bal8:'和「就近分群」同一棵樹，補上假負載後全部同色。圖上的位置是塞進空位後的實際位置。',final:'在平衡好的樹上，替累加器最高兩個位元各加一顆小緩衝器。只有這兩顆晚到，其餘不變。'};
+let cur='final';
+function tree(){const t=P.T[cur],e=$('tc'),c=e.getContext('2d'),k=e.width/P.W,h=e.height,X=x=>x*k,Y=y=>h-y*k*(h/(P.H*k));
+  c.fillStyle=css('--paper');c.fillRect(0,0,e.width,h);c.strokeStyle=css('--muted');c.lineWidth=2;c.globalAlpha=.7;c.beginPath();
+  t.e.forEach(q=>{c.moveTo(X(q[0]),Y(q[1]));c.lineTo(X(q[2]),Y(q[1]));c.lineTo(X(q[2]),Y(q[3]));});c.stroke();c.globalAlpha=1;
+  const lo=Math.min(...t.a),hi=Math.max(...t.a),A=hex(css('--c1')),Bc=hex(css('--c2'));
+  P.ff.forEach((p,i)=>{const f=hi-lo<.002?0:(t.a[i]-lo)/(hi-lo);c.fillStyle='rgb('+A.map((q,j)=>Math.round(q+(Bc[j]-q)*f)).join(',')+')';c.beginPath();c.arc(X(p[0]),Y(p[1]),9,0,7);c.fill();});
+  c.fillStyle=css('--ink');t.b.forEach(q=>{const s=8+Math.sqrt(q[2])*4;c.fillRect(X(q[0])-s/2,Y(q[1])-s/2,s,s);});
+  c.beginPath();c.moveTo(X(P.clk[0])-14,h);c.lineTo(X(P.clk[0])+14,h);c.lineTo(X(P.clk[0]),h-22);c.fill();
+  const m=t.m,sg=v=>(v<0?'−':'＋')+Math.abs(v).toFixed(3)+' ns';
+  $('t1').textContent=m.skew+' ps';$('t2').textContent=m.lat.toFixed(2)+' ns';$('t3').textContent=m.nbuf+' 顆';$('t4').textContent=m.cap+' fF';$('t5').textContent=sg(m.su);$('t6').textContent=sg(m.ho);$('t7').textContent=NOTE[cur];
+  $('t8').textContent='最早 '+lo.toFixed(3)+' ns，最晚 '+hi.toFixed(3)+' ns。'+(hi-lo<.002?'差距不到 2 ps，全部畫成同色。':'');
+  press($('tb'),$('tb').querySelector('[data-k="'+cur+'"]'));}
+$('tb').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;tree();});
+/* S_6 */
+function sk(){const x=+$('k1').value,su=-0.108+x/1000,ho=0.321-x/1000,f=(v,i,o)=>{const w=Math.min(50,Math.abs(v)/.8*50);$(i).style.width=w+'%';$(i).style.left=(v<0?50-w:50)+'%';$(i).className=v<0?'bad':'';$(o).textContent=(v<0?'−':'＋')+Math.abs(v).toFixed(3)+' ns';};
+  $('k2').textContent=x===0?'同時到':(x>0?'晚到 ':'早到 ')+Math.abs(x)+' ps';f(su,'k3','k4');f(ho,'k5','k6');
+  $('k7').textContent=su>=0&&ho>=0?'兩邊都過關。可用的範圍只有 ＋110 到 ＋320 ps。':su<0&&ho<0?'':su<0?'setup 違規：資料來不及。'+(x<0?'接收端越早到，越來不及。':'再晚一點到就能過關。'):'hold 違規：新資料太早到，把還沒收好的舊資料蓋掉了。';}
+$('k1').oninput=sk;
+const all=()=>{tree();sk();};all();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',all);
+</script>
+</body>
+</html>

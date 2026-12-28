@@ -28,7 +28,7 @@
     <section class="group">
       <div class="group-head">
         <h2>全部文章</h2>
-        <span class="count">9</span>
+        <span class="count">11</span>
         <span class="rule"></span>
       </div>
 
@@ -207,6 +207,52 @@
           </ul>
           <div class="tags">
             <span>後段</span><span>平面規劃</span><span>記憶體擺放</span><span>電源網格</span><span>IR drop</span><span>互動圖</span>
+          </div>
+          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
+        </a>
+        <a class="card" href="placement.html">
+          <h3>佈局 · 把元件擺進晶片</h3>
+          <p>晶片後段第 2 步：把每個元件擺進框裡。用自寫程式實測：擺得好壞線長差 8 倍；一接上線，時序就從過關變違規；時序導向加上換 4 顆元件補回九成。附元件攤開過程、瀏覽器內即時退火擺放，以及交換器和運算陣列的擁擠比較。</p>
+          <ul class="toc">
+            <li><span class="n">00</span>縮寫</li>
+            <li><span class="n">01</span>這一步在做什麼</li>
+            <li><span class="n">02</span>三個階段：先攤開，再對齊，最後微調</li>
+            <li><span class="n">03</span>全域擺放：拉力和推力的拔河</li>
+            <li><span class="n">04</span>對齊元件列：從大概變成合法</li>
+            <li><span class="n">05</span>細部微調：自己跑一次</li>
+            <li><span class="n">06</span>空隙要留多少</li>
+            <li><span class="n">07</span>接上線之後，時序從過關變違規</li>
+            <li><span class="n">08</span>時序導向：讓趕時間的線優先變短</li>
+            <li><span class="n">09</span>最後一段：換幾顆大元件</li>
+            <li><span class="n">10</span>擁擠：同樣的面積，線多了 2.6 倍</li>
+            <li><span class="n">11</span>放大到幾百萬顆，靠的是 GPU</li>
+            <li><span class="n">12</span>交件前檢查，與常見錯誤</li>
+            <li><span class="n">13</span>資料說明</li>
+          </ul>
+          <div class="tags">
+            <span>後段</span><span>佈局</span><span>placement</span><span>時序導向</span><span>擁擠</span><span>互動圖</span>
+          </div>
+          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
+        </a>
+        <a class="card" href="clock_tree_synthesis.html">
+          <h3>時脈樹合成 · 讓時脈同時到達</h3>
+          <p>晶片後段第 3 步（全流程第 9 步）：把時脈從一支接腳送到每一顆暫存器。用自寫程式實測：59 顆的小電路一顆緩衝器就夠，放大到 1,000 顆邊緣要 6.6 ns 才爬得上去；沒平衡的樹比不建樹差 16 倍；故意讓兩顆晚到，把 −0.108 ns 的違規變成 ＋0.141 ns；加入 5% 製程變異後，算出來的零時間差變成幾十到幾百 ps。附可切換的時脈樹圖與 setup／hold 滑桿。</p>
+          <ul class="toc">
+            <li><span class="n">00</span>縮寫</li>
+            <li><span class="n">01</span>這一步在做什麼</li>
+            <li><span class="n">02</span>這顆電路：一顆大緩衝器就夠了</li>
+            <li><span class="n">03</span>放大之後，一顆就撐不住</li>
+            <li><span class="n">04</span>三種建法，自己切換看</li>
+            <li><span class="n">05</span>樹為什麼會歪，怎麼扶正</li>
+            <li><span class="n">06</span>時間差對時序的影響：兩個方向都會錯</li>
+            <li><span class="n">07</span>借時間：故意讓兩顆晚一點</li>
+            <li><span class="n">08</span>製程變異：算出來的零，做出來不是零</li>
+            <li><span class="n">09</span>時脈是最耗電的一條線</li>
+            <li><span class="n">10</span>交件前檢查，與常見錯誤</li>
+            <li><span class="n">11</span>資料說明</li>
+          </ul>
+          <div class="tags">
+            <span>後段</span><span>時脈樹</span><span>CTS</span><span>skew</span><span>setup / hold</span><span>互動圖</span>
           </div>
           <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
         </a>

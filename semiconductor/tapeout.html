@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投片｜把版圖交給晶圓廠</title>
+<meta name="description" content="晶片設計最後一步（全流程第 13 步）：把版圖變成檔案交給晶圓廠。用 634 顆元件的教學晶片實際產生 GDSII，拆開檔案看每個位元組、比較四種存法相差 108 倍；一層一層看版圖怎麼疊起來；光罩費怎麼攤、投片後改錯要換幾片光罩、第一次就成功的比例，最後回顧 13 個步驟。附逐層檢視與成本試算。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6; --c1:#1C76B0; --c2:#B7791F;
+    --night:#6B5B95;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei";
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+      --night:#9C8CCB;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+    --night:#9C8CCB;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+  .verdict div{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--sheet);padding:14px 16px}
+  .verdict b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  .verdict span{font-size:15px;color:var(--muted)}
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.t{font-family:var(--mono);font-size:14px;white-space:nowrap}
+  td.num{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+  th.num{text-align:right}
+  td.up{color:var(--bull);font-weight:500}
+  td.dn{color:var(--bear);font-weight:500}
+  .mut{color:var(--muted)}
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  ul.pts,ol.pts{max-width:44em;padding-left:1.3em}
+  ul.pts li,ol.pts li{margin:6px 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;width:100%;height:auto}
+  .fig svg.wide{min-width:720px}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--sans);font-size:12px}
+  .fig svg text.hd{font-size:15px;font-weight:700}
+  .fig svg text.sub{fill:var(--muted);font-size:11px}
+  .fig svg text.mono{font-family:var(--mono);font-size:11px}
+  .fig svg text.ok{fill:var(--bull);font-weight:700}
+  .fig svg text.no{fill:var(--bear);font-weight:700}
+  .fig svg text.half{fill:var(--warn);font-weight:700}
+  .fig svg .box{fill:var(--sheet);stroke:var(--rule);stroke-width:1.2}
+  .fig svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+  .fig svg .arrh{fill:var(--muted)}
+  .fig svg .fe{fill:var(--accent)}
+  .fig svg .be{fill:var(--warn)}
+  .fig svg .back{stroke:var(--bear);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+  .fig svg .backh{fill:var(--bear)}
+  .fig svg text.bk{fill:var(--bear)}
+
+  ul.src{max-width:none;padding-left:1.3em;font-size:15px}
+  ul.src li{margin:4px 0;overflow-wrap:anywhere}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .verdict{grid-template-columns:1fr}
+    body{font-size:16px}
+  }
+
+  .verdict div:nth-child(2){border-top-color:var(--warn)}
+  .verdict div:nth-child(3){border-top-color:var(--night)}
+  section > p.formula{font-family:var(--mono);background:var(--soft);padding:10px 16px;border-left:4px solid var(--accent)}
+  section > p.cap{font-size:13px;color:var(--muted);max-width:none}
+  .fig svg .chip{fill:none;stroke:var(--muted);stroke-width:1.5}
+  .fig svg .off{fill:var(--sheet);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+  .fig svg .c1{fill:var(--c1)} .fig svg .c2{fill:var(--c2)} .fig svg .cn{fill:var(--muted)}
+  .plot{position:relative}
+  nav.toc ol{max-width:1280px;justify-content:center}
+  .fig svg text.tick{fill:var(--muted);font-size:12px} .fig svg text.lbl{font-size:13px}
+  .fig svg .grid,.fig svg .base{stroke:var(--rule);stroke-width:1}
+  .fig svg .roof{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .fig svg .ref{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+  .fig svg .pt{stroke:var(--paper);stroke-width:2}
+  .fig svg .p1,.fig svg .b1{fill:var(--c1)} .fig svg .p2{fill:var(--c2)}
+  .fig svg .hit{fill:transparent}
+  .tip{position:absolute;pointer-events:none;background:var(--sheet);border:1px solid var(--rule);padding:6px 10px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:2}
+  .ctl{display:grid;grid-template-columns:120px 1fr 190px;gap:14px;align-items:center;font-size:15px;margin:6px 0}
+  .ctl input{width:100%;accent-color:var(--accent)} .ctl output{font-family:var(--mono);font-size:14px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .presets button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .presets button[aria-pressed="true"]{background:var(--accent);color:var(--sheet);border-color:var(--accent)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:3px}
+  .legend .k1{background:var(--c1);border-radius:50%} .legend .k2{background:var(--c2);border-radius:50%}
+  .legend .kl{height:0;width:20px;border-top:2px solid var(--accent);vertical-align:4px;border-radius:0} .legend .kd{height:0;width:20px;border-top:2px dashed var(--muted);vertical-align:4px;border-radius:0}
+  .seg5{display:flex;gap:2px;height:28px} .seg5 div{border-radius:4px;color:#fff;font-size:13px;line-height:28px;padding-left:8px}
+  .seg5 div.s4{padding:0}
+  .s1{background:var(--c1)} .s2{background:var(--c2)} .s3{background:#6B5B95} .s4{background:#B23A3A} .s5{background:#6B7883}
+  .tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .tiles4 div{background:var(--sheet);border:1px solid var(--rule);padding:10px 14px} .tiles4 span{display:block;font-size:13px;color:var(--muted)} .tiles4 b{font-size:24px;line-height:1.3}
+  .tag{display:inline-block;font-size:13px;border:1px solid;padding:0 7px;margin-right:4px} .tag.ok{color:var(--bull)} .tag.bad{color:var(--bear)} .tag.mid{color:var(--warn)}
+  pre.sv{font-family:var(--mono);font-size:14px;line-height:1.6;background:var(--paper);border:1px solid var(--rule);padding:14px 16px;margin:14px 0;overflow-x:auto;tab-size:2}
+  pre.sv .k{color:var(--accent);font-weight:500} pre.sv .c{color:var(--muted)} pre.sv .n{color:var(--night)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} .two pre.sv{margin:0;font-size:13px}
+  .ph{margin:0 0 6px;font-weight:700;font-size:15px} .ph.bad{color:var(--bear)} .ph.ok{color:var(--bull)}
+  .pair > p{max-width:44em} .pair[hidden]{display:none} .pair h3{margin-top:14px}
+  td.bar{width:24%;min-width:120px;vertical-align:middle} td.bar i{display:block;height:14px;background:var(--c1);border-radius:0 4px 4px 0}
+  table.wave{font-size:14px} table.wave th{white-space:nowrap;font-weight:500} table.wave thead th,table.wave td{text-align:center} table.wave thead th:first-child{text-align:left}
+  table.wave td,table.wave th{vertical-align:middle} table.wave td{font-family:var(--mono);padding:5px 4px;border:1px solid var(--rule);color:var(--muted)} table.wave td.on{background:var(--soft);color:var(--ink);font-weight:500}
+  table.wave td.go{background:var(--bull);color:var(--sheet)} table.wave td.lost{background:var(--bear);color:var(--sheet)}
+  table.wave button{font:inherit;color:inherit;width:100%;min-width:34px;border:1px solid var(--accent);background:transparent;cursor:pointer;padding:2px 0} table.wave button:disabled{border-style:dashed;border-color:var(--muted);cursor:not-allowed}
+  .fig svg .dot{fill:var(--muted);opacity:.45} .fig svg .f1{fill:none;stroke:var(--c1);stroke-width:2} .fig svg .f2{fill:none;stroke:var(--c2);stroke-width:2}
+  .fig svg .tgt{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4} .fig svg .ring{fill:none;stroke:var(--ink);stroke-width:2}
+  .legend .kc{border-radius:0;height:0;width:20px;vertical-align:4px;border-top:2px solid var(--c1)} .legend .kc.b{border-color:var(--c2)} .legend .kg{background:var(--muted);opacity:.5;border-radius:50%}
+  .tiles4 small{font-size:13px;color:var(--muted);font-weight:400;display:block;line-height:1.5}
+  .tiles2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0} .tiles2 div{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--c1);padding:10px 14px} .tiles2 div+div{border-left-color:var(--c2)} .tiles2 span{display:block;font-size:13px;color:var(--muted)} .tiles2 b{font-size:22px}
+  .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px;margin:0 0 10px} .row .presets{margin:0}
+  .fig svg .hb{fill:var(--c1)} .fig svg .hb.bad{fill:var(--bear)} .fig svg .edge{stroke:var(--ink);stroke-width:2} .fig svg .win{fill:var(--bear);opacity:.16}
+  .fig svg .wire{stroke:var(--ink);stroke-width:1.6;fill:none} .fig svg .gate{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6}
+  .cells{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0} .cells button{font:inherit;font-family:var(--mono);font-size:13px;line-height:1.5;padding:6px 2px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .cells button:hover{border-color:var(--accent)} .cells button.same{border-color:var(--bull);background:var(--soft)} .cells button.diff{background:var(--bear);border-color:var(--bear);color:var(--sheet);font-weight:500}
+  .say{min-height:1.8em;font-size:15px;margin:8px 0 0}
+  :root{--m3:#8A5BB5;--m4:#2F8F5B;--li:#8B949B} @media (prefers-color-scheme:dark){:root{--m3:#9A70C8;--m4:#3C9A66;--li:#6F7A82}}
+  .lay{display:grid;grid-template-columns:minmax(0,480px) 1fr;gap:24px;align-items:start} .lay canvas,.two canvas{width:100%;height:auto;display:block;border:1px solid var(--rule)} .lay .tiles2{grid-template-columns:1fr}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px} .two h4{margin:0 0 6px;font-size:15px}
+  .lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:10px 0} .lg label{display:inline-flex;gap:6px;align-items:center;cursor:pointer} .lg i{width:12px;height:12px;border-radius:2px;display:inline-block}
+  .sl{display:grid;grid-template-columns:130px minmax(0,320px) auto;gap:14px;align-items:center;font-size:15px;margin:6px 0} .sl input{width:100%} .lay .sl{grid-template-columns:auto 1fr auto}
+  .hex td{font-family:var(--mono,monospace);font-size:13px}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#what">是什麼</a></li>
+    <li><a href="#file">檔案</a></li>
+    <li><a href="#hier">大小</a></li>
+    <li><a href="#layers">逐層看</a></li>
+    <li><a href="#mask">光罩</a></li>
+    <li><a href="#cost">成本</a></li>
+    <li><a href="#eco">改版</a></li>
+    <li><a href="#respin">重投</a></li>
+    <li><a href="#shuttle">共乘</a></li>
+    <li><a href="#after">之後</a></li>
+    <li><a href="#done">清單</a></li>
+    <li><a href="#recap">回顧</a></li>
+    <li><a href="#src">資料說明</a></li>
+  </ol>
+</nav>
+<div class="wrap">
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">半導體設計</a> / 投片</div>
+  <header>
+    <p class="eyebrow">Semiconductor · Back End 13</p>
+    <h1>投片：交出去，就改不了了</h1>
+    <p class="lede">13 個步驟的最後一步。看交出去的檔案裡到底有什麼、光罩為什麼這麼貴，以及投片後才發現錯，代價有多大。</p>
+    <div class="verdict">
+      <div><b>檔案裡只有形狀</b><span>GDSII 不含電路；同一張圖，存法不同大小差 108 倍</span></div>
+      <div><b>改金屬比改電晶體便宜</b><span>一段跳線只動 3 層；換一顆元件要從最底層改起</span></div>
+      <div><b>多數專案要重投</b><span>2024 年調查，第一次就成功的只有 14%</span></div>
+    </div>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>投片</dt><dd>tape-out，把最終版圖交給晶圓廠。早年真的是交出一捲磁帶，名稱沿用至今</dd>
+      <dt>GDSII</dt><dd>版圖檔格式，1978 年由 Calma 公司推出，到現在仍是常用的交件格式</dd>
+      <dt>OASIS</dt><dd>較新的版圖檔格式，用途相同，檔案小很多</dd>
+      <dt>光罩</dt><dd>mask／reticle，刻有圖案的玻璃板，曝光時像底片一樣把圖投到晶圓上</dd>
+      <dt>晶圓／裸晶</dt><dd>wafer／die，整片圓形矽片／切下來的單顆晶片</dd>
+      <dt>重投</dt><dd>respin，晶片回來發現有錯，改完再投一次</dd>
+      <dt>ECO</dt><dd>Engineering Change Order，工程變更：只改一小部分，不重做整顆</dd>
+      <dt>一次性費用</dt><dd>NRE，Non-Recurring Engineering，不管做幾顆都要先付的錢，例如光罩</dd>
+      <dt>共乘投片</dt><dd>MPW（Multi-Project Wafer）或 shuttle，多個設計共用一套光罩</dd>
+    </dl>
+  </section>
+
+  <section id="what">
+    <h2><span class="sid">S_1</span>投片：把圖交出去，之後就改不了</h2>
+    <p>前 12 步的產出是一張圖。投片就是把這張圖交給晶圓廠，開始做光罩。</p>
+    <p><strong>這是整個流程裡最難回頭的一步。</strong>在這之前，改錯的代價是工程師的時間和電腦；在這之後，要重做光罩、重跑晶圓，再等好幾個月。</p>
+    <div class="tiles4"><div><span>教學晶片尺寸</span><b>約 0.1 mm 見方</b><small>634 顆元件、656 條線</small></div><div><span>交件檔</span><b>2.23 MB</b><small>GDSII，未壓縮</small></div><div><span>這個製程的光罩</span><b>34 片</b><small>SkyWater 130 奈米</small></div><div><span>等晶片回來</span><b>6 到 9 個月</b><small>Tiny Tapeout 公布的製造時間</small></div></div>
+    <p>這顆教學晶片<strong>沒有真的投片</strong>。它走到這裡，形狀檢查與電路比對都通過了；速度是否達標，由〈<a href="signoff.html">簽核</a>〉判定。真實專案中，簽核有一項沒過就不能投。</p>
+  </section>
+
+  <section id="file">
+    <h2><span class="sid">S_2</span>交出去的檔案長什麼樣</h2>
+    <p>GDSII 是二進位檔，結構很單純：<strong>一筆接一筆的紀錄，每筆都是「長度、種類、內容」。</strong>這是教學晶片檔案最前面的 54 個位元組：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>位元組（十六進位）</th><th>紀錄</th><th>意思</th></tr></thead>
+      <tbody>
+        <tr><td><code>00 06 00 02 02 58</code></td><td>HEADER</td><td>格式版本 600</td></tr>
+        <tr><td><code>00 1C 01 02 00 00 …</code></td><td>BGNLIB</td><td>檔案開始，內含修改時間（這裡全填 0）</td></tr>
+        <tr><td><code>00 08 02 06 4C 49 42 00</code></td><td>LIBNAME</td><td>名稱「LIB」</td></tr>
+        <tr><td><code>00 14 03 05 3E 41 …</code></td><td>UNITS</td><td>1 個單位＝0.001 µm＝1 奈米</td></tr>
+      </tbody>
+    </table></div>
+    <p>後面就是圖形。整個檔案只用到幾種主要紀錄：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>紀錄</th><th class="num">數量</th><th>內容</th></tr></thead>
+      <tbody>
+        <tr><td>BOUNDARY</td><td class="num">32,511</td><td>一塊多邊形：在第幾層、各頂點座標</td></tr>
+        <tr><td>SREF</td><td class="num">1,447</td><td>「在這個位置放一份某元件的圖」</td></tr>
+        <tr><td>TEXT</td><td class="num">726</td><td>文字標籤，例如接腳名稱，不會做到晶片上</td></tr>
+        <tr><td>PATH</td><td class="num">113</td><td>有寬度的線</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>檔案裡只有形狀，沒有電路。</strong>沒有「這是加法器」，也沒有「這條是時脈」。所以才需要第 12 步從形狀反推電路。</li>
+      <li><strong>層只是數字。</strong>第 68 層第 20 類是第 1 層金屬，這個對照表由晶圓廠規定。對錯一個號碼，那一層就會做錯。</li>
+      <li><strong>單位錯了，整顆會放大或縮小。</strong>所以送件後要請對方回報尺寸，互相核對。</li>
+    </ul>
+  </section>
+
+  <section id="hier">
+    <h2><span class="sid">S_3</span>同一張圖，檔案可以差一百倍</h2>
+    <p>同一顆晶片，四種存法：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>存法</th><th class="num">大小</th><th></th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td>攤平的 GDSII</td><td class="num">6.96 MB</td><td class="bar"><i style="width:100%"></i></td><td>每個元件的圖都重抄一遍</td></tr>
+        <tr><td>有階層的 GDSII</td><td class="num">2.23 MB</td><td class="bar"><i style="width:32%"></i></td><td>每種元件只存一份，用到時指過去</td></tr>
+        <tr><td>再用 gzip 壓縮</td><td class="num">440 KB</td><td class="bar"><i style="width:6.3%"></i></td><td>一般壓縮</td></tr>
+        <tr><td>OASIS</td><td class="num">65 KB</td><td class="bar"><i style="width:0.93%"></i></td><td>座標用較短的編碼，重複圖形合併，並壓縮</td></tr>
+      </tbody>
+    </table></div>
+    <p>攤平和 OASIS 相差 108 倍，圖完全一樣。634 顆元件看不出差別的重要性，但大型晶片有上百億個電晶體，檔案大小會決定傳輸和檢查要花幾小時還是幾天。</p>
+    <p class="cap">檔案附了 55 種元件的圖，主圖引用 1,447 次。電晶體只畫在元件圖裡，主圖只有繞線。</p>
+  </section>
+
+  <section id="layers">
+    <h2><span class="sid">S_4</span>從矽到最上層金屬，一層一層疊上去</h2>
+    <p>下面是教學晶片裡一塊 12 × 9 µm 的真實版圖。往右拉，依製造順序一層一層加上去。藍色是正在做的這一層，灰色是已經做好的：</p>
+    <div class="fig">
+      <div class="lay"><canvas id="lc" width="960" height="720" role="img" aria-label="逐層疊加的版圖"></canvas>
+      <div><div class="sl"><label for="lr">做到第幾層</label><input type="range" id="lr" min="1" max="16" value="4"><output id="lo"></output></div><p class="say" id="lt" aria-live="polite" style="min-height:7em"></p><div class="row"><div class="presets"><button type="button" id="lp">自動播放</button></div></div></div></div>
+      <p class="cap">只畫 16 個主要圖層。摻雜用的圖層沒有畫出來。</p>
+    </div>
+  </section>
+
+  <section id="mask">
+    <h2><span class="sid">S_5</span>一層圖，至少一片光罩</h2>
+    <p>每一層圖都要做成光罩，才能曝光到晶圓上。教學晶片的檔案裡畫了 20 個圖層，但 SkyWater 130 奈米一共要 <strong>34 片</strong>光罩。多出來的主要是摻雜用的，由工廠從畫好的圖層推算產生。</p>
+    <h3>一次能曝多大</h3>
+    <p>曝光機一次只能照一個長方形區域。ASML 的極紫外光機台最大是 <strong>26 × 33 mm</strong>，也就是 858 mm²。這是單顆裸晶的大小上限，想要更大，就得把幾顆拼在同一個封裝裡。</p>
+    <h3>圖不會原樣刻上去</h3>
+    <ul class="pts">
+      <li><strong>要先故意畫歪。</strong>光有繞射，直角會變圓、線端會縮短。工廠會先反向修正，例如在角落加小方塊，讓曝出來的結果接近原圖。</li>
+      <li><strong>先進製程一層可能要好幾片。</strong>線太密，一次曝不清楚，就拆成兩次以上。所以製程越先進，光罩越多也越貴。</li>
+    </ul>
+    <div class="tbl"><table>
+      <thead><tr><th>製程</th><th>一套光罩的費用（公開估計，2022 年）</th></tr></thead>
+      <tbody>
+        <tr><td>90 到 45 奈米</td><td>數十萬美元</td></tr>
+        <tr><td>28 奈米</td><td>超過 100 萬美元</td></tr>
+        <tr><td>7 奈米</td><td>超過 1,000 萬美元</td></tr>
+        <tr><td>3 奈米</td><td>往 4,000 萬美元靠近</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="cost">
+    <h2><span class="sid">S_6</span>成本試算：光罩費靠數量攤平</h2>
+    <p>光罩不管做幾顆都是同一筆錢。數量少，它就是主要成本；數量大，它幾乎消失：</p>
+    <p class="formula">每顆成本 ＝ 光罩費 ÷ 顆數 ＋ 晶圓價 ÷（每片裸晶數 × 良率）</p>
+    <div class="fig">
+      <div class="row"><span>光罩費：</span><div class="presets" id="cb"><button type="button" data-m="0.3">30 萬</button><button type="button" data-m="1">100 萬</button><button type="button" data-m="10">1,000 萬</button><button type="button" data-m="40">4,000 萬</button></div><span>美元</span></div>
+      <div class="sl"><label for="ca">裸晶面積</label><input type="range" id="ca" min="10" max="850" step="10" value="100"><output id="cao"></output></div>
+      <div class="sl"><label for="cw">一片晶圓的價格</label><input type="range" id="cw" min="1000" max="30000" step="500" value="10000"><output id="cwo"></output></div>
+      <div class="sl"><label for="cy">良率</label><input type="range" id="cy" min="20" max="100" step="5" value="80"><output id="cyo"></output></div>
+      <p class="say" id="ct" aria-live="polite"></p>
+      <div class="tbl"><table><thead><tr><th class="num">做幾顆</th><th class="num">每顆成本</th><th class="num">其中光罩</th><th>光罩佔比</th></tr></thead><tbody id="cr"></tbody></table></div>
+      <p class="cap">光罩費四檔對應上一節的公開估計。晶圓價和良率是可調的假設，不是報價。只算光罩和晶圓，不含設計人力、軟體、測試與封裝。</p>
+    </div>
+  </section>
+
+  <section id="eco">
+    <h2><span class="sid">S_7</span>投片後才發現錯，要換幾片光罩</h2>
+    <p>假設晶片回來才發現錯，要換幾片光罩？拿第 12 步的兩次真實修改，加上一次換元件的試驗，比對修改前後有哪些圖層不同：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>修改內容</th><th class="num">動到幾層</th><th>哪幾層</th><th>要不要動到電晶體</th></tr></thead>
+      <tbody>
+        <tr><td>天線修正：加一段跳線</td><td class="num up">3</td><td>met3、via3、met4</td><td>不用</td></tr>
+        <tr><td>補接地線：49 個導孔與 6 塊金屬</td><td class="num up">6</td><td>via、met2、via2、met3、via3、met4</td><td>不用</td></tr>
+        <tr><td>把一顆 NAND 換成 NOR</td><td class="num dn">4 起</td><td>擴散、多晶矽、接點、li1，加上重新接線的金屬</td><td><strong>要</strong></td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>只動金屬，省很多。</strong>電晶體那些層的光罩都能沿用。晶圓廠裡若有做到一半、還沒上金屬的晶圓，還可以直接接著做，省下時間。</li>
+      <li><strong>所以設計時會預埋備用元件。</strong>到處放一些沒接線的邏輯閘，之後要改功能時，只要改金屬就能把它們接進來。</li>
+      <li><strong>改動越集中越好。</strong>同一個修改，走 3 層比走 6 層少做 3 片光罩。</li>
+    </ul>
+    <p class="cap">動到的圖層數不完全等於光罩數。在這個製程，每層金屬、每層導孔各用一片；底層的一個圖層，可能對應不只一片。</p>
+  </section>
+
+  <section id="respin">
+    <h2><span class="sid">S_8</span>第一次就成功的比例</h2>
+    <p>產業調查統計過「第一次投片就能用」的專案比例：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>時間</th><th class="num">第一次就成功</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>過去長期水準</td><td class="num">約 30%</td><td class="bar"><i style="width:30%"></i></td></tr>
+        <tr><td>前一次調查</td><td class="num">24%</td><td class="bar"><i style="width:24%"></i></td></tr>
+        <tr><td>2024 年調查</td><td class="num dn">14%</td><td class="bar"><i style="width:14%"></i></td></tr>
+      </tbody>
+    </table></div>
+    <p>也就是說，<strong>大多數專案至少要重投一次。</strong>同一份報導指出，重投有七成來自設計錯誤，常和規格中途變更有關。</p>
+    <ul class="pts">
+      <li><strong>這就是前段要花那麼多力氣驗證的原因。</strong>在第 3 步抓到的 bug 只要改幾行程式；到了這裡，是一套光罩加好幾個月。</li>
+      <li><strong>時程要把重投算進去。</strong>計畫書上只排一次投片，等於假設自己是那 14%。</li>
+      <li><strong>重投不一定是失敗。</strong>有些公司會先投一版拿來量測，本來就沒打算量產。</li>
+    </ul>
+  </section>
+
+  <section id="shuttle">
+    <h2><span class="sid">S_9</span>小量怎麼做：很多人合租一套光罩</h2>
+    <p>只想做幾十顆，負擔不起整套光罩怎麼辦？<strong>把很多人的設計拼在同一套光罩上，費用均攤。</strong></p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>自己一套光罩</th><th>共乘投片</th></tr></thead>
+      <tbody>
+        <tr><td><strong>光罩費</strong></td><td>全部自己付</td><td>依面積分攤</td></tr>
+        <tr><td><strong>時間</strong></td><td>自己決定</td><td>等固定班次，錯過就等下一班</td></tr>
+        <tr><td><strong>拿到的數量</strong></td><td>整批晶圓</td><td>通常只有幾十到幾百顆</td></tr>
+        <tr><td><strong>適合</strong></td><td>量產</td><td>教學、研究、先驗證再量產</td></tr>
+      </tbody>
+    </table></div>
+    <p>Tiny Tapeout 就是給個人和學生的共乘投片，也用過 SkyWater 130 奈米。它的一格大約 160 × 100 µm，和這顆教學晶片（約 100 × 98 µm）大小相近。</p>
+    <p>但不能直接送。接腳位置、電源接法、外框都要照它的規定重做，速度也要先過簽核。</p>
+  </section>
+
+  <section id="after">
+    <h2><span class="sid">S_10</span>投片之後的幾個月</h2>
+    <ol class="pts">
+      <li><strong>檔案覆核。</strong>晶圓廠再跑一次自己的檢查，雙方核對層號、尺寸、版本。</li>
+      <li><strong>做光罩。</strong>修正圖形、刻寫、檢查、修補。</li>
+      <li><strong>做晶圓。</strong>從電晶體做到最上層金屬，每一層都要重複「塗光阻、曝光、蝕刻或沉積、研磨」。</li>
+      <li><strong>晶圓測試。</strong>用探針逐顆測，挑出壞的。<a href="dft_insertion.html">第 5 步</a>加的測試電路在這裡派上用場。</li>
+      <li><strong>切割、封裝、再測一次。</strong></li>
+      <li><strong>上電驗證。</strong>工程師第一次對著真晶片除錯，確認功能、速度、耗電。</li>
+    </ol>
+    <p>等待期間通常不會閒著：寫驅動程式、做電路板、準備測試程式，晶片一回來就能開始。</p>
+  </section>
+
+  <section id="done">
+    <h2><span class="sid">S_11</span>按下送出前的清單</h2>
+    <ol class="pts">
+      <li><strong>送出去的，就是檢查過的那個檔嗎？</strong>檢查完又存過一次的檔，要重驗。用檔案雜湊值確認。</li>
+      <li><strong>DRC、LVS、時序、壓降、天線都是最終版的結果嗎？</strong></li>
+      <li><strong>每一項放行的例外，都有人簽名嗎？</strong></li>
+      <li><strong>層號對照表、製程選項、金屬層數，和晶圓廠確認過嗎？</strong></li>
+      <li><strong>買來的電路和記憶體，換成真正的版圖了嗎？</strong>設計期間常用只有外框的替代品，忘了換就會做出空殼。</li>
+      <li><strong>晶片上有版本編號嗎？</strong>重投後才分得出手上是哪一版。</li>
+      <li><strong>有留備用元件嗎？測試程式準備好了嗎？</strong></li>
+    </ol>
+  </section>
+
+  <section id="recap">
+    <h2><span class="sid">S_12</span>13 步回顧</h2>
+    <p>從一張規格表到一個可以交給晶圓廠的檔案，每一步各留一句話：</p>
+    <div class="tbl"><table>
+      <thead><tr><th class="num">步驟</th><th>名稱</th><th>一句話</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td><a href="spec_and_architecture.html">規格與架構</a></td><td>先找出瓶頸是算力還是頻寬</td></tr>
+        <tr><td class="num">2</td><td><a href="rtl_coding.html">RTL 撰寫</a></td><td>寫法決定會長出什麼電路</td></tr>
+        <tr><td class="num">3</td><td><a href="functional_verification.html">功能驗證</a></td><td>覆蓋率 100% 仍可能漏掉 bug</td></tr>
+        <tr><td class="num">4</td><td><a href="logic_synthesis.html">邏輯合成</a></td><td>面積和速度互相交換</td></tr>
+        <tr><td class="num">5</td><td><a href="dft_insertion.html">加入測試電路</a></td><td>功能對，不代表量產時抓得到壞的</td></tr>
+        <tr><td class="num">6</td><td><a href="post_synthesis_checks.html">合成後檢查</a></td><td>工具改過的網表，要證明沒改壞</td></tr>
+        <tr><td class="num">7</td><td><a href="floorplan_and_power.html">平面與電源</a></td><td>邊長加倍，壓降變 4 倍</td></tr>
+        <tr><td class="num">8</td><td><a href="placement.html">佈局</a></td><td>擺得好壞，線長差 8 倍</td></tr>
+        <tr><td class="num">9</td><td><a href="clock_tree_synthesis.html">時脈樹</a></td><td>讓時脈同時到，或故意不同時</td></tr>
+        <tr><td class="num">10</td><td><a href="routing.html">繞線</a></td><td>所有線都要接到，而且不能互碰</td></tr>
+        <tr><td class="num">11</td><td><a href="signoff.html">簽核</a></td><td>用真正的導線重算一次</td></tr>
+        <tr><td class="num">12</td><td><a href="physical_verification.html">實體驗證</a></td><td>形狀合規，不代表電路正確</td></tr>
+        <tr><td class="num">13</td><td><strong>投片</strong></td><td>交出去就改不了</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>貫穿全部的一件事：越晚發現的錯越貴。</strong>所以每一步都不只是做出東西，還要證明沒有把前一步弄壞。</p>
+    <p>整體流程圖見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉；大公司各把哪幾步外包，見〈<a href="ai_custom_chip_models.html">大廠自研晶片</a>〉。</p>
+  </section>
+
+  <section id="src">
+    <h2><span class="sid">S_13</span>資料說明</h2>
+    <ul class="pts">
+      <li>整理時點 2026-12-28。版圖是同系列的教學電路，<strong>沒有真的投片</strong>。</li>
+      <li><strong>檔案大小、紀錄數、圖層差異</strong>都由程式實際算出。GDSII 是自己寫的程式產生，攤平版與 OASIS 用 KLayout 產生。</li>
+      <li><strong>S_7 的 NAND 換 NOR</strong> 只比對元件本身，沒有真的重新繞線，所以金屬層數沒有列出。補接地線的比較用的是第一版繞線。</li>
+      <li><strong>34 片光罩</strong>是從 SkyWater 公開的光罩表數出來的，只算標示用於 SKY130 的項目。</li>
+      <li><strong>光罩費用</strong>來自一篇 2022 年的產業分析，是估計，不是報價；近年價格沒有查證。</li>
+      <li><strong>每片裸晶數</strong>用常見近似式：π(d/2)²/S − πd/√(2S)，d＝300 mm，S＝裸晶面積；沒有扣切割道。</li>
+      <li><strong>首次成功率</strong>來自 Semiconductor Engineering 對產業調查的報導，沒有讀到調查原文。「成功」由受訪者自行認定。</li>
+      <li>極紫外光機台的曝光範圍來自 ASML。SkyWater 130 奈米並不使用這種機台。</li>
+      <li>S_5 的圖形修正、S_9 的共乘條件、S_10 的流程與 S_11 的清單，是業界通用做法的整理，沒有逐項附來源。</li>
+    </ul>
+    <h3>來源與延伸閱讀</h3>
+    <ul class="src">
+      <li><a href="https://en.wikipedia.org/wiki/GDSII">Wikipedia：GDSII</a>、<a href="https://en.wikipedia.org/wiki/Tape-out">Tape-out</a></li>
+      <li><a href="https://skywater-pdk.readthedocs.io/en/main/rules/masks.html">SkyWater SKY130：光罩表</a>、<a href="https://skywater-pdk.readthedocs.io/en/main/rules/layers.html">圖層編號</a></li>
+      <li><a href="https://www.asml.com/en/products/euv-lithography-systems/twinscan-nxe-3600d">ASML：TWINSCAN NXE:3600D</a>（最大曝光範圍）</li>
+      <li><a href="https://newsletter.semianalysis.com/p/the-dark-side-of-the-semiconductor">SemiAnalysis：The Dark Side of the Semiconductor Design Renaissance</a>（2022，光罩費用）</li>
+      <li><a href="https://semiengineering.com/first-time-silicon-success-plummets/">Semiconductor Engineering：First-Time Silicon Success Plummets</a></li>
+      <li><a href="https://www.design-reuse.com/article/60791-metal-eco-implementation-using-mask-programmable-cells">Design And Reuse：只改金屬層的工程變更</a>（NXP 作者，2015）</li>
+      <li><a href="https://tinytapeout.com/faq/">Tiny Tapeout：常見問題</a>（時程、每格大小）</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© <span id="y"></span> ongtsinging24</span>
+    <span><a href="./">回半導體設計分類</a> · <a href="../">回首頁</a></span>
+  </footer>
+</div>
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+const $ = id => document.getElementById(id), css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const press=(box,b)=>box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+
+/* S_4：各層矩形 [x0,y0,x1,y1,...]（nm，窗內座標） */
+const LV={"w":12000,"h":9000,"L":{"nwell":[0,0,12000,1215,0,3825,12000,6655],"diff":[6035,35,6715,455,6985,35,8525,675,9845,105,10595,325,9000,325,10595,745,4675,35,5765,1035,11095,35,12000,1035,8940,1635,10515,2055,4675,1635,5765,2285,6035,1865,8525,2285,11095,1635,11765,2285,2355,2755,4385,3175,3725,3175,4385,3405,4675,2755,5765,3405,6075,2755,8985,3405,9295,2755,12000,3405,3725,4005,4385,4020,2355,4020,4385,4440,3725,4440,4385,4710,3715,4710,4385,5005,4675,4005,5765,5005,6075,4005,8005,5005,8275,4005,8985,5005,9295,4005,11225,5005,11495,4005,12000,5005,2370,5475,3925,6475,4205,5475,4875,6475,5145,5475,6675,6475,9735,5475,10825,6475,2370,7075,3925,7725,4205,7075,6675,7725,9735,7075,10825,7725,2815,8195,3905,8845,4195,8195,4865,8485,4195,8485,4855,8845,5135,8195,7145,8575,5125,8575,7145,8845,9400,8425,10975,8845],"tap":[11105,5560,11275,6435,11105,7115,11275,7640],"poly":[6910,840,7400,1455,6715,1455,7400,1725,7070,1725,7400,1750,7070,1750,7220,2415,3500,3815,3650,4570,2615,3775,2765,4645,3035,3930,3185,4650,3975,3845,4125,5135,4935,3845,5085,5135,5355,3845,5505,5135,6335,3845,6485,5135,6755,3515,7325,3845,6755,3845,6905,5135,7175,3845,7325,5135,7595,3845,7745,5135,8535,3845,8685,5135,9555,3845,9705,5135,9975,3845,10125,5135,10395,3845,10545,5135,10815,3845,10965,5135,11755,3845,11905,5135,6735,8955,7160,9000,9685,6635,10145,6965,9995,6965,10145,7855,10415,5345,10565,6635,10415,6635,10855,6965,10415,6965,10565,7855,9995,5345,10145,6635,9660,8295,9810,8955,9370,8955,9870,9000,10080,8295,10230,8955,10080,8955,10350,9000,10565,8295,10715,8955,10565,8955,10895,9000,5405,5345,5555,6635,5130,6635,5555,6965,5405,6965,5555,7855,5830,5345,5980,6635,5770,6635,6040,6965,5830,6965,5980,7855,6260,5345,6410,6635,6260,6635,6680,6965,6260,6965,6410,7855,3035,4650,3305,4980,2635,5345,2785,6635,2325,6635,2785,6965,2635,6965,2785,7855,3065,5345,3215,6635,3030,6635,3300,6965,3075,8065,3225,8955,2790,8955,3225,9000,3495,8065,3645,8955,3495,8955,3955,9000,4455,8065,4605,8955,4305,8955,4605,9000,5385,8065,5535,8955,5195,8955,5535,9000,5805,8065,5955,8955,5775,8955,6045,9000,6315,8065,6465,8955,6255,8955,6525,9000,6735,8065,6885,8955,3065,6965,3215,7855,3510,5345,3660,6635,3510,6635,3930,6965,3510,6965,3660,7855,4465,5345,4615,6635,4465,6635,4890,6965,4465,6965,4615,7855,3335,3370,3545,3485,3335,3485,3665,3650,3395,3650,3665,3815,5355,1195,5795,1525,2615,2625,2765,3250,2345,3250,2765,3775,5355,1525,5505,2415,2975,2625,3125,3805,2975,3805,3185,3930,6300,0,6450,635,6300,635,6650,1255,3975,2625,4125,3515,3875,3515,4145,3845,6300,1255,6450,2415,4935,2625,5085,3515,4625,3515,5085,3845,4935,0,5085,1195,5355,2625,5505,3515,5355,3515,5795,3845,4625,1195,5085,1525,6335,2625,6485,3515,6275,3515,6545,3845,4935,1525,5085,2415,6755,2625,6905,3515,5355,0,5505,1195,3335,2625,3485,3250,3335,3250,3520,3370,9620,195,9770,1195,7595,2625,7745,3515,7535,3515,7805,3845,7680,0,7830,1085,8515,2625,8665,3515,8015,3515,8665,3680,8015,3680,8685,3845,7630,1085,7900,1755,9555,2625,9705,3515,9495,3515,9765,3845,7750,1755,7900,2415,9975,2625,10125,3515,10395,2625,10545,3515,9975,3515,10545,3845,8110,0,8260,1085,8110,1085,8470,1755,10815,2625,10965,3515,10755,3515,11025,3845,8110,1755,8260,2415,11735,2625,11885,3515,11235,3515,11885,3680,11235,3680,11905,3845,11375,0,11525,1195,11355,1195,11775,1525,11355,1525,11505,2415,9620,1195,9890,1525,9620,1525,9770,2185,10105,0,10255,1195,10105,1195,10435,1525,10105,1525,10255,2185,7250,0,7400,840,9260,195,9410,1195,7175,2625,7325,3515,8910,1195,9410,1525,9200,1525,9350,2185],"licon1":[7025,270,7195,440,4175,4365,4345,4535,6955,4385,7125,4555,7375,4385,7545,4555,8315,4385,8485,4555,10175,4385,10345,4555,10595,4385,10765,4555,11535,4385,11705,4555,8735,4395,8905,4565,11955,4395,12000,4565,9335,4435,9505,4605,7375,4725,7545,4895,7795,4725,7965,4895,8315,4725,8485,4895,10175,4725,10345,4895,10595,4725,10765,4895,11015,4725,11185,4895,11535,4725,11705,4895,8735,4735,8905,4905,11955,4735,12000,4905,9335,4775,9505,4945,9775,5535,9945,5705,10195,5535,10365,5705,10615,5535,10785,5705,11105,5680,11275,5850,9775,5875,9945,6045,10195,5875,10365,6045,10615,5875,10785,6045,11105,6145,11275,6315,9775,6215,9945,6385,10195,6215,10365,6385,10615,6215,10785,6385,9760,6715,9930,6885,10600,6715,10770,6885,9775,7155,9945,7325,10615,7155,10785,7325,11105,7235,11275,7405,9775,7495,9945,7665,10615,7495,10785,7665,9440,8535,9610,8705,9860,8535,10030,8705,10340,8535,10510,8705,10765,8560,10935,8730,6465,5675,6635,5845,3085,4730,3255,4900,2410,5695,2580,5865,5185,5695,5355,5865,6035,5855,6205,6025,4665,5875,4835,6045,5555,4435,5725,4605,6115,4435,6285,4605,3755,4775,3925,4945,3715,5885,3885,6055,2840,5925,3010,6095,5605,6045,5775,6215,6465,6045,6635,6215,2410,6065,2580,6235,5185,6065,5355,6235,4245,6105,4415,6275,4715,4775,4885,4945,5135,4775,5305,4945,5555,4775,5725,4945,6115,4775,6285,4945,3715,6225,3885,6395,2375,6715,2545,6885,3080,6715,3250,6885,3710,6715,3880,6885,4670,6715,4840,6885,5180,6715,5350,6885,5820,6715,5990,6885,6460,6715,6630,6885,4715,4435,4885,4605,3270,5515,3440,5685,6035,5515,6205,5685,4665,5535,4835,5705,4175,4705,4345,4875,4245,7315,4415,7485,2840,7325,3010,7495,5605,7325,5775,7495,3715,7345,3885,7515,6465,7345,6635,7515,2410,7495,2580,7665,6955,4725,7125,4895,5135,4435,5305,4605,4755,7515,4925,7685,5095,7515,5265,7685,6515,8235,6685,8405,2855,8265,3025,8435,3275,8265,3445,8435,3695,8265,3865,8435,4655,8265,4825,8435,5585,8265,5755,8435,6935,8265,7105,8435,4235,8470,4405,8640,6005,8535,6175,8705,3715,5545,3885,5715,2840,5585,3010,5755,4245,5665,4415,5835,5605,5675,5775,5845,2855,8605,3025,8775,3275,8605,3445,8775,3695,8605,3865,8775,5165,8605,5335,8775,6935,8605,7105,8775,5555,775,5725,945,6400,1035,6570,1205,4700,1275,4870,1445,5540,1275,5710,1445,6795,1505,6965,1675,4715,1715,4885,1885,5555,1715,5725,1885,6075,1990,6245,2160,6505,1990,6675,2160,6845,1990,7015,2160,4715,2055,4885,2225,5555,2055,5725,2225,2395,2815,2565,2985,4715,2815,4885,2985,5555,2815,5725,2985,6115,2825,6285,2995,6955,2825,7125,2995,3755,2895,3925,3065,6535,2935,6705,3105,4175,2945,4345,3115,4715,3155,4885,3325,5555,3155,5725,3325,2395,3365,2565,3535,3445,3565,3615,3735,3925,3595,4095,3765,4700,3595,4870,3765,5540,3595,5710,3765,6325,3595,6495,3765,6910,3595,7080,3765,2395,4080,2565,4250,4715,4095,4885,4265,5135,4095,5305,4265,5555,4095,5725,4265,3280,4135,3450,4305,2815,4230,2985,4400,5135,95,5305,265,5555,95,5725,265,6075,135,6245,305,6505,135,6675,305,4715,95,4885,265,4715,435,4885,605,5135,435,5305,605,5555,435,5725,605,6400,695,6570,865,4715,775,4885,945,5135,775,5305,945,7455,465,7625,635,11155,475,11325,645,7275,1990,7445,2160,8315,2005,8485,2175,11135,2040,11305,2210,9040,485,9210,655,11585,95,11755,265,11555,2055,11725,2225,11155,135,11325,305,10385,215,10555,385,9885,225,10055,395,11155,815,11325,985,11955,95,12000,265,9335,2825,9505,2995,10175,2825,10345,2995,7795,2835,7965,3005,8295,2835,8465,3005,11015,2835,11185,3005,11515,2835,11685,3005,8745,2850,8915,3020,11965,2850,12000,3020,7680,1165,7850,1335,8250,1165,8420,1335,9755,2935,9925,3105,7455,105,7625,275,8315,105,8485,275,8990,1275,9160,1445,8745,3190,8915,3360,11965,3190,12000,3360,9670,1275,9840,1445,10185,1275,10355,1445,11555,1275,11725,1445,7885,95,8055,265,7680,1505,7850,1675,8250,1505,8420,1675,11135,1700,11305,1870,7585,3595,7755,3765,8065,3595,8235,3765,9545,3595,9715,3765,10130,3595,10300,3765,10805,3595,10975,3765,11285,3595,11455,3765,8735,4055,8905,4225,11955,4055,12000,4225,11585,435,11755,605,11955,435,12000,605,10305,1750,10475,1920,8980,1775,9150,1945,9400,1775,9570,1945,9880,1775,10050,1945,8315,445,8485,615],"li1":[5995,55,6255,435,5995,435,6200,1490,5995,1490,7045,1740,5995,1740,6280,2240,0,2435,12000,2605,4160,4285,4435,4985,5055,4005,5385,4985,5985,3175,8235,3345,5985,3345,6155,4305,5985,4305,6365,4985,7295,4475,7625,4985,8135,4475,8535,4985,8715,4055,9035,4985,9205,4305,9585,4985,10515,4475,10845,4985,11355,4475,11755,4985,11935,4055,12000,4985,5555,6215,6715,6455,4605,4015,4885,5155,5555,4015,5815,5155,6955,4305,7125,5155,10175,4305,10345,5155,0,5155,12000,5325,5955,5325,6285,6035,5720,6635,6245,6945,5070,8605,6280,8655,5070,8655,7195,8785,0,7875,12000,8045,5585,8955,6045,9000,11045,5325,11335,6490,10520,6635,10855,6885,9675,6635,10010,6905,6425,6635,6725,6965,11015,4645,11185,5155,6015,6945,6245,7585,10115,5495,10445,6475,10180,6475,10350,7075,10180,7075,10875,7705,6005,8240,6280,8605,7795,4645,7965,5155,6855,8240,7195,8655,6455,5505,6715,6215,6165,8785,7195,8825,6425,7145,6715,7875,9665,7075,9975,7875,11045,7150,11335,7875,9665,5325,9945,6465,6515,8045,6685,8485,9370,8045,9610,8785,10300,8045,10515,8785,10615,5325,10875,6465,9265,8955,9620,9000,9790,8385,10070,8785,9790,8785,9960,9000,10130,8955,10455,9000,10645,8955,10815,9000,10685,8485,11300,8785,10985,8785,11300,9000,11965,8615,12000,9000,4605,6455,4895,7125,4605,7125,5835,7325,5525,7325,5835,7695,3260,5325,3455,5765,2305,4600,2910,5155,4585,5325,4925,6055,4575,8265,5835,8435,3735,4610,3990,5155,3635,5505,3965,5935,2760,5935,3965,6105,3070,6105,3965,6435,5555,5505,5785,6215,2330,7485,2660,7875,3665,7145,3965,7875,4675,7505,5345,7875,5075,6635,5540,6945,3665,6635,3960,6965,3085,4645,3565,4985,2315,6635,2555,7285,3070,6635,3485,6965,3255,6965,3485,7585,2760,5505,3090,5935,2785,8045,3025,8855,3695,8045,3965,8855,3195,8215,3525,8855,3285,8855,3455,9000,4145,8955,4525,9000,4145,8325,4405,8605,4145,8605,4900,8785,4695,8785,4900,9000,5070,8955,5415,9000,2305,4500,2920,4600,2315,5505,2590,6275,2315,6275,2900,6465,2725,6465,2900,7135,2725,7135,3055,7315,2830,7315,3055,7695,4155,5505,4415,7695,5105,5505,5375,6235,4605,6235,5375,6455,3205,4110,3990,4120,3220,4120,3990,4155,2305,3880,2565,4330,3235,4155,3990,4405,5555,0,5815,1025,4175,2775,4435,3255,4265,3255,4435,4285,5460,1195,5795,1445,5120,2775,5815,3405,5120,3405,5290,4005,4615,1195,4950,1465,5055,55,5385,1035,5120,1035,5290,1635,5120,1635,5815,2265,4605,1635,4915,2435,4605,0,4885,1025,3755,2605,4005,3145,4605,2605,4915,3405,2305,3155,2855,3540,3365,2825,3585,3310,3365,3310,3695,3735,4615,3575,4950,3845,5460,3595,5795,3845,2305,2815,3195,2985,3025,2985,3195,3710,2305,3710,3195,3780,2305,3780,3200,3805,2305,3805,3210,3820,2735,4230,3065,4475,2735,4475,2920,4500,2305,3820,3215,3835,2305,3835,3225,3840,2305,3840,3230,3850,2305,3850,3235,3860,2305,3860,3245,3865,2305,3865,3255,3875,2305,3875,3265,3880,2930,3880,3265,3885,2930,3885,3280,3890,2930,3890,3295,3900,2930,3900,3320,3905,3865,3510,4095,3905,2930,3905,4095,3910,2960,3910,4095,3945,2995,3945,4095,3970,3025,3970,4095,4000,3045,4000,4095,4030,3065,4030,4095,4060,3135,4060,4095,4070,3160,4070,4095,4080,3180,4080,4095,4095,3200,4095,4095,4110,11555,1045,11840,1615,11555,1615,12000,1805,11965,1805,12000,2265,11495,0,12000,660,6450,1910,7045,2435,8235,1925,8565,2435,8910,1695,9150,2435,9840,1695,10055,2435,11555,1975,11725,2435,8805,905,9160,1525,6035,2605,6365,2995,6875,2605,7205,2995,9255,2605,9585,2995,10095,2605,10425,2995,9670,905,9995,1525,7680,905,8070,1755,8745,2605,9035,3440,11965,2605,12000,3440,8240,1085,8515,1755,10305,55,10840,385,10525,385,10840,1695,6535,2855,6705,3175,6740,3595,7290,3795,8005,3345,8235,3845,9960,3595,10510,3795,10225,1695,10840,1995,7295,4305,8535,4475,8930,390,9320,565,7460,3595,7835,3765,7620,2835,8575,3005,8405,3005,8575,3885,8405,3885,9035,4055,6325,3515,6570,3965,9755,2855,9925,3175,9205,3175,11455,3345,11225,3345,11455,3845,9205,3345,9375,4305,7460,3765,7630,3965,10515,4305,11755,4475,6325,3965,7630,4135,10680,3595,11055,3765,10840,2835,11795,3005,11625,3005,11795,3885,11625,3885,12000,4055,9545,3515,9790,3965,10680,3765,10850,3965,9545,3965,10850,4135,8930,565,10355,735,10185,735,10355,1525,9330,735,9500,1695,9330,1695,9610,2095,7375,55,7705,515,8235,55,8565,515,7375,515,8565,695,6425,0,6755,345,7875,0,8065,345,6370,565,6795,1320,9805,0,10135,395,6965,55,7205,865,6965,865,7510,1320,7215,1320,7510,2265,11045,55,11325,1490,11045,1490,11385,2265,11555,830,12000,1045],"mcon":[8805,4645,8975,4815,6045,5155,6215,5325,6505,5155,6675,5325,6965,5155,7135,5325,7425,5155,7595,5325,7885,5155,8055,5325,8345,5155,8515,5325,8805,5155,8975,5325,9265,5155,9435,5325,9725,5155,9895,5325,10185,5155,10355,5325,10645,5155,10815,5325,11105,5155,11275,5325,11565,5155,11735,5325,6505,6685,6675,6855,9725,6685,9895,6855,10530,6685,10700,6855,6045,7025,6215,7195,10185,7365,10355,7535,6045,7875,6215,8045,6505,7875,6675,8045,6965,7875,7135,8045,7425,7875,7595,8045,7885,7875,8055,8045,8345,7875,8515,8045,8805,7875,8975,8045,9265,7875,9435,8045,9725,7875,9895,8045,10185,7875,10355,8045,10645,7875,10815,8045,11105,7875,11275,8045,11565,7875,11735,8045,5125,6685,5295,6855,5125,5155,5295,5325,5585,5155,5755,5325,5125,4645,5295,4815,3285,4645,3455,4815,3285,7365,3455,7535,4205,7365,4375,7535,65,5155,235,5325,65,7875,235,8045,525,7875,695,8045,985,7875,1155,8045,1445,7875,1615,8045,1905,7875,2075,8045,2365,7875,2535,8045,2825,7875,2995,8045,3285,7875,3455,8045,3745,7875,3915,8045,4205,7875,4375,8045,4665,7875,4835,8045,5125,7875,5295,8045,5585,7875,5755,8045,525,5155,695,5325,985,5155,1155,5325,1445,5155,1615,5325,1905,5155,2075,5325,2365,5155,2535,5325,2825,5155,2995,5325,3285,5155,3455,5325,3745,5155,3915,5325,4205,5155,4375,5325,4665,5155,4835,5325,2365,6005,2535,6175,2365,6685,2535,6855,3745,6685,3915,6855,65,2435,235,2605,525,2435,695,2605,985,2435,1155,2605,1445,2435,1615,2605,1905,2435,2075,2605,2365,2435,2535,2605,2825,2435,2995,2605,3285,2435,3455,2605,3745,2435,3915,2605,4205,2435,4375,2605,4665,2435,4835,2605,5125,2435,5295,2605,5585,2435,5755,2605,2365,3285,2535,3455,3400,3285,3570,3455,4665,3625,4835,3795,5470,3625,5640,3795,4205,4305,4375,4475,4780,1245,4950,1415,5585,1245,5755,1415,5125,1925,5295,2095,6390,905,6560,1075,7310,1925,7480,2095,11105,1925,11275,2095,10530,905,10700,1075,6965,3625,7135,3795,9610,3625,9780,3795,10300,3625,10470,3795,6390,3965,6560,4135,8345,1245,8515,1415,8805,1245,8975,1415,9725,1245,9895,1415,7885,1585,8055,1755,6045,2435,6215,2605,6505,2435,6675,2605,6965,2435,7135,2605,7425,2435,7595,2605,7885,2435,8055,2605,8345,2435,8515,2605,8805,2435,8975,2605,9265,2435,9435,2605,9725,2435,9895,2605,10185,2435,10355,2605,10645,2435,10815,2605,11105,2435,11275,2605,11565,2435,11735,2605],"met1":[0,0,12000,40,5970,860,6290,875,5970,875,6620,920,1830,920,10760,1060,5970,1060,6620,1105,5970,1105,6405,1120,5970,1120,6330,1200,5970,1200,6290,1260,5525,1260,6290,1400,5970,1400,6290,1460,0,2280,12000,2760,5410,3640,7210,3780,4590,3980,6750,4120,3225,4660,6750,4800,0,5000,12000,5480,5985,6995,6275,7040,1370,7040,6275,7180,5985,7180,6275,7225,0,7720,12000,8200,9650,4600,9970,4660,11965,4615,12000,4660,9650,4660,12000,4800,11965,4800,12000,4845,9650,4800,9970,4860,6430,4165,6750,4180,6430,6640,6750,6900,9190,6640,9510,6700,9650,6640,9970,6700,9190,6700,9970,6840,9190,6840,9510,6900,9650,6840,9970,6900,10110,6640,10430,6655,10110,6655,10760,6885,10110,6885,10430,6900,6430,4600,6750,4660,6330,4120,6750,4165,6430,4800,6750,4860,9650,7320,9970,7380,10125,7335,10415,7380,9650,7380,10415,7520,10125,7520,10415,7565,9650,7520,9970,7580,8730,4600,9050,4860,3670,6640,3990,6900,5050,6640,5370,6900,3225,4615,3515,4660,3670,4600,3990,4660,5065,4615,5355,4660,4590,4120,4910,4180,4130,4260,4450,4520,3225,4800,3515,4845,5065,4800,5355,4845,3670,4800,3990,4860,1830,5960,2150,6020,1370,6980,1690,7040,2305,5975,2595,6020,1830,6020,2595,6160,2305,6160,2595,6205,1370,7180,1690,7380,3225,7335,3515,7380,1370,7380,3515,7520,3225,7520,3515,7565,1370,7520,1690,7580,4130,7320,4450,7580,1830,6160,2150,6220,2305,6655,2595,6700,3210,6640,3530,6700,2305,6700,3530,6840,2305,6840,2595,6885,3210,6840,3530,6900,1830,3240,2150,3300,2305,3255,2595,3300,1370,3300,2595,3440,2305,3440,2595,3485,1370,3440,1690,3500,1830,3440,2150,3500,3210,3240,3530,3255,3210,3255,3630,3300,4130,3240,4450,3300,3210,3300,4450,3440,3210,3440,3630,3485,3210,3485,3530,3500,4130,3440,4450,3500,5410,3595,5700,3640,4720,1215,5370,1445,5410,3780,5700,3825,4590,3580,4910,3980,5525,1215,5815,1260,5050,1445,5370,1460,5050,1200,5370,1215,5525,1400,5815,1445,1830,1060,2150,1120,5050,1880,5370,2140,1830,860,2150,920,1370,3240,1690,3300,9550,3780,9840,3825,8730,3780,9050,3840,10570,3580,10890,3595,10240,3595,10890,3825,10570,3825,10890,3840,6430,3920,6750,3935,10110,1940,11335,2080,6330,3935,6750,3980,11045,2080,11335,2125,10110,2080,10430,2140,10470,1060,10760,1105,9665,1400,9955,1445,10470,875,10760,920,9665,1215,9955,1260,8285,1215,8575,1260,8730,1200,9050,1260,8285,1260,9050,1400,8285,1400,8575,1445,8730,1400,9050,1460,7825,1555,8115,1600,7825,1600,12000,1740,7825,1740,8115,1785,9665,1260,12000,1400,6890,1880,7210,1895,6890,1895,7540,2125,6890,2125,7210,2140,6890,3580,7210,3640,10110,1880,10430,1940,11045,1895,11335,1940,6890,3780,7210,3840,8730,3580,9050,3640,9550,3595,9840,3640,8730,3640,9840,3780],"via":[1915,915,2065,1065,6055,915,6205,1065,5135,1255,5285,1405,6055,1255,6205,1405,8815,1255,8965,1405,5135,1935,5285,2085,6975,1935,7125,2085,10195,1935,10345,2085,2425,2445,2575,2595,2745,2445,2895,2595,3065,2445,3215,2595,3385,2445,3535,2595,3705,2445,3855,2595,1455,3295,1605,3445,1915,3295,2065,3445,3295,3295,3445,3445,4215,3295,4365,3445,4675,3635,4825,3785,6975,3635,7125,3785,8815,3635,8965,3785,10655,3635,10805,3785,4675,3975,4825,4125,6515,3975,6665,4125,4215,4315,4365,4465,3755,4655,3905,4805,6515,4655,6665,4805,8815,4655,8965,4805,9735,4655,9885,4805,1915,6015,2065,6165,3295,6695,3445,6845,3755,6695,3905,6845,5135,6695,5285,6845,6515,6695,6665,6845,9275,6695,9425,6845,9735,6695,9885,6845,10195,6695,10345,6845,1455,7035,1605,7185,1455,7375,1605,7525,4215,7375,4365,7525,9735,7375,9885,7525,2425,7885,2575,8035,2745,7885,2895,8035,3065,7885,3215,8035,3385,7885,3535,8035,3705,7885,3855,8035],"met2":[5140,0,5280,1170,5080,1170,5340,1490,6000,830,6260,1490,11970,1315,12000,1685,5080,1850,5340,1995,5070,1995,5350,2365,2340,2280,3940,2760,1860,830,2120,1150,1920,1150,2060,3210,1860,3210,2120,3530,4220,0,4360,3210,4160,3210,4420,3530,6980,0,7120,1850,6920,1850,7180,2170,6980,2170,7120,3550,6920,3550,7180,3870,8760,1170,9020,1315,8750,1315,9030,1685,8820,1685,8960,3550,8760,3550,9020,3870,10590,3355,10870,3725,10600,3725,10860,3870,4620,3550,4880,4210,6520,0,6660,3890,6460,3890,6720,4210,4160,4230,4420,4550,4220,4550,4360,4715,4150,4715,4430,5085,3700,4570,3960,4890,3760,4890,3900,6610,3700,6610,3960,6930,6460,4570,6720,4890,6520,4890,6660,6610,6460,6610,6720,6930,9680,4570,9940,4890,9740,4890,9880,6610,9680,6610,9940,6930,3240,3210,3500,3530,3300,3530,3440,6610,3240,6610,3500,6755,3230,6755,3510,7125,5080,6610,5340,6755,5070,6755,5350,7125,1400,3210,1660,3530,1460,3530,1600,6950,1400,6950,1660,7610,2340,7720,3940,8200,1860,5930,2120,6250,1920,6250,2060,8795,1850,8795,2130,9000,2780,8990,3040,9000,3230,8795,3510,9000,4160,7290,4420,7610,4220,7610,4360,8990,4160,8990,4420,9000,4610,4715,4890,5085,4680,5085,4820,9000,5070,8795,5350,9000,5600,0,5740,8990,5540,8990,5800,9000,6910,8795,7190,9000,7440,0,7580,8795,7370,8795,7650,9000,8760,4570,9020,4890,8820,4890,8960,9000,9220,6610,9480,6930,9280,6930,9420,8990,9220,8990,9480,9000,9680,7290,9940,7610,9740,7610,9880,9000,10140,1850,10400,2170,10200,2170,10340,6610,10140,6610,10400,6930,10200,6930,10340,8990,10140,8990,10400,9000],"via2":[8790,1400,8990,1600,5110,2080,5310,2280,2440,2420,2640,2620,2840,2420,3040,2620,3240,2420,3440,2620,3640,2420,3840,2620,10630,3440,10830,3640,4190,4800,4390,5000,4650,4800,4850,5000,3270,6840,3470,7040,5110,6840,5310,7040,2440,7860,2640,8060,2840,7860,3040,8060,3240,7860,3440,8060,3640,7860,3840,8060,1890,8880,2090,9000,3270,8880,3470,9000,5110,8880,5310,9000,6950,8880,7150,9000,7410,8880,7610,9000],"met3":[8725,1335,9055,1350,11945,1335,12000,1350,8725,1350,12000,1650,8725,1650,9055,1665,11945,1650,12000,1665,5045,2015,5375,2020,4790,2020,5375,2030,4790,2030,5705,2330,4790,2330,5375,2340,5045,2340,5375,2345,2340,2280,3940,2760,10565,3375,10895,3390,10565,3390,12000,3690,10565,3690,10895,3705,4125,4735,4915,4750,4125,4750,5015,5050,4125,5050,4915,5065,3205,6775,3535,6790,5045,6775,5375,6790,3205,6790,5375,7090,3205,7090,3535,7105,5045,7090,5375,7105,2340,7720,3940,8200,1825,8815,2155,8830,3205,8815,3535,8830,1825,8830,3535,9000,5045,8815,5375,8820,4790,8820,5375,8830,4790,8830,5705,9000,6885,8815,7675,8830,6885,8830,7775,9000],"via3":[4880,2080,5080,2280,2440,2420,2640,2620,2840,2420,3040,2620,3240,2420,3440,2620,3640,2420,3840,2620,2440,7860,2640,8060,2840,7860,3040,8060,3240,7860,3440,8060,3640,7860,3840,8060,4880,8880,5080,9000],"met4":[2340,0,3940,9000,4815,2015,5145,2345,4830,2345,5130,8815,4815,8815,5145,9000],"via4":[],"met5":[0,0,12000,600]}};
+const LN=[['nwell','井','在矽裡摻雜，劃出放 P 型電晶體的區域。'],['diff','擴散區','電晶體的本體，電流從這裡流過。'],['tap','接井','把井和基板接到電源或接地。'],['poly','多晶矽','閘極。它跨過擴散區的每一處，就是一個電晶體。'],['licon1','接點','從電晶體往上開洞，準備接線。'],['li1','局部連線 li1','元件內部的短線。到這裡，一顆顆邏輯閘成形。'],['mcon','接點 mcon','接到第 1 層金屬。'],['met1','第 1 層金屬','元件之間的短線，以及貫穿每一列的電源細軌。'],['via','導孔 via','接到第 2 層金屬。'],['met2','第 2 層金屬','主要走直向。'],['via2','導孔 via2','接到第 3 層金屬。'],['met3','第 3 層金屬','較粗，走橫向長線。'],['via3','導孔 via3','接到第 4 層金屬。'],['met4','第 4 層金屬','直向的長線和電源條。'],['via4','導孔 via4','接到第 5 層。這個範圍裡剛好沒有。'],['met5','第 5 層金屬','最粗的一層，主要用來送電。']];
+function lay(){const n=+$('lr').value,c=$('lc').getContext('2d'),k=960/LV.w;c.fillStyle=css('--paper');c.fillRect(0,0,960,720);
+  for(let i=0;i<n;i++){const a=LV.L[LN[i][0]],top=i===n-1;const o=document.createElement('canvas');o.width=960;o.height=720;const q=o.getContext('2d');q.fillStyle=top?css('--c1'):css('--ink');for(let j=0;j<a.length;j+=4)q.fillRect(a[j]*k,720-a[j+3]*k,(a[j+2]-a[j])*k,(a[j+3]-a[j+1])*k);c.globalAlpha=top?.85:.13;c.drawImage(o,0,0);}c.globalAlpha=1;
+  const L=LN[n-1];$('lo').textContent=n+' / 16';$('lt').innerHTML='<b>'+L[1]+'</b><br>'+L[2];}
+let tm=0;const stop=()=>{clearInterval(tm);tm=0;$('lp').textContent='自動播放';};
+$('lr').oninput=()=>{stop();lay();};$('lp').onclick=()=>{if(tm)return stop();if(+$('lr').value===16)$('lr').value=1;lay();$('lp').textContent='停止';tm=setInterval(()=>{$('lr').value=+$('lr').value+1;lay();if(+$('lr').value===16)stop();},900);};
+/* S_6 成本 */
+let M=10;const f=v=>'$'+(v>=100?Math.round(v).toLocaleString():v.toFixed(2));
+const dpw=S=>Math.floor(Math.PI*150*150/S-Math.PI*300/Math.sqrt(2*S));
+function cost(){const S=+$('ca').value,w=+$('cw').value,y=+$('cy').value/100,n=dpw(S),u=w/(n*y);$('cao').textContent=S+' mm²';$('cwo').textContent='$'+w.toLocaleString();$('cyo').textContent=Math.round(y*100)+'%';
+  const be=M*1e6/u;$('ct').innerHTML='一片 300 mm 晶圓約 '+n+' 顆，良品 '+Math.floor(n*y)+' 顆，每顆晶圓成本 '+f(u)+'。做到約 <b>'+(be>=1e4?Math.round(be/1e4).toLocaleString()+' 萬':Math.round(be).toLocaleString())+'顆</b>，光罩和晶圓才各佔一半。';
+  $('cr').innerHTML=[['100',100],['1 萬',1e4],['10 萬',1e5],['100 萬',1e6],['1,000 萬',1e7]].map(([t,N])=>{const m=M*1e6/N,p=m/(m+u)*100;return `<tr><td class="num">${t}</td><td class="num">${f(m+u)}</td><td class="num">${f(m)}</td><td><div style="display:flex;gap:8px;align-items:center"><i style="display:block;height:10px;border-radius:0 4px 4px 0;background:var(--c1);width:${(p*1.6).toFixed(1)}px"></i><span>${p<1?p.toFixed(1):Math.round(p)}%</span></div></td></tr>`;}).join('');}
+$('cb').onclick=e=>{const b=e.target.closest('button');if(b){M=+b.dataset.m;press($('cb'),b);cost();}};press($('cb'),$('cb').children[2]);
+['ca','cw','cy'].forEach(i=>$(i).oninput=cost);cost();lay();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',lay);
+</script>
+</body>
+</html>

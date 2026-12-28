@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>實體驗證｜DRC 與 LVS</title>
+<meta name="description" content="晶片後段第 6 步（全流程第 12 步）：確認版圖做得出來，而且還是原本的電路。在 634 顆元件的教學晶片上實跑 DRC 與 LVS，抓到兩個真錯誤：DRC 全過卻有 6 顆元件沒接地，以及時脈主幹的天線效應；再植入 145 個錯誤，看兩種檢查各抓到哪些。附可操作的版圖找錯練習。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6; --c1:#1C76B0; --c2:#B7791F;
+    --night:#6B5B95;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei";
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+      --night:#9C8CCB;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416; --c1:#3F8FBF; --c2:#B9822F;
+    --night:#9C8CCB;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+  nav.toc a::before{content:counter(s,decimal-leading-zero) " ";color:var(--warn)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+  .verdict div{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--sheet);padding:14px 16px}
+  .verdict b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  .verdict span{font-size:15px;color:var(--muted)}
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.t{font-family:var(--mono);font-size:14px;white-space:nowrap}
+  td.num{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+  th.num{text-align:right}
+  td.up{color:var(--bull);font-weight:500}
+  td.dn{color:var(--bear);font-weight:500}
+  .mut{color:var(--muted)}
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  ul.pts,ol.pts{max-width:44em;padding-left:1.3em}
+  ul.pts li,ol.pts li{margin:6px 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;width:100%;height:auto}
+  .fig svg.wide{min-width:720px}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--sans);font-size:12px}
+  .fig svg text.hd{font-size:15px;font-weight:700}
+  .fig svg text.sub{fill:var(--muted);font-size:11px}
+  .fig svg text.mono{font-family:var(--mono);font-size:11px}
+  .fig svg text.ok{fill:var(--bull);font-weight:700}
+  .fig svg text.no{fill:var(--bear);font-weight:700}
+  .fig svg text.half{fill:var(--warn);font-weight:700}
+  .fig svg .box{fill:var(--sheet);stroke:var(--rule);stroke-width:1.2}
+  .fig svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+  .fig svg .arrh{fill:var(--muted)}
+  .fig svg .fe{fill:var(--accent)}
+  .fig svg .be{fill:var(--warn)}
+  .fig svg .back{stroke:var(--bear);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+  .fig svg .backh{fill:var(--bear)}
+  .fig svg text.bk{fill:var(--bear)}
+
+  ul.src{max-width:none;padding-left:1.3em;font-size:15px}
+  ul.src li{margin:4px 0;overflow-wrap:anywhere}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .verdict{grid-template-columns:1fr}
+    body{font-size:16px}
+  }
+
+  .verdict div:nth-child(2){border-top-color:var(--warn)}
+  .verdict div:nth-child(3){border-top-color:var(--night)}
+  section > p.formula{font-family:var(--mono);background:var(--soft);padding:10px 16px;border-left:4px solid var(--accent)}
+  section > p.cap{font-size:13px;color:var(--muted);max-width:none}
+  .fig svg .chip{fill:none;stroke:var(--muted);stroke-width:1.5}
+  .fig svg .off{fill:var(--sheet);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+  .fig svg .c1{fill:var(--c1)} .fig svg .c2{fill:var(--c2)} .fig svg .cn{fill:var(--muted)}
+  .plot{position:relative}
+  nav.toc ol{max-width:1280px;justify-content:center}
+  .fig svg text.tick{fill:var(--muted);font-size:12px} .fig svg text.lbl{font-size:13px}
+  .fig svg .grid,.fig svg .base{stroke:var(--rule);stroke-width:1}
+  .fig svg .roof{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .fig svg .ref{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+  .fig svg .pt{stroke:var(--paper);stroke-width:2}
+  .fig svg .p1,.fig svg .b1{fill:var(--c1)} .fig svg .p2{fill:var(--c2)}
+  .fig svg .hit{fill:transparent}
+  .tip{position:absolute;pointer-events:none;background:var(--sheet);border:1px solid var(--rule);padding:6px 10px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:2}
+  .ctl{display:grid;grid-template-columns:120px 1fr 190px;gap:14px;align-items:center;font-size:15px;margin:6px 0}
+  .ctl input{width:100%;accent-color:var(--accent)} .ctl output{font-family:var(--mono);font-size:14px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .presets button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .presets button[aria-pressed="true"]{background:var(--accent);color:var(--sheet);border-color:var(--accent)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:3px}
+  .legend .k1{background:var(--c1);border-radius:50%} .legend .k2{background:var(--c2);border-radius:50%}
+  .legend .kl{height:0;width:20px;border-top:2px solid var(--accent);vertical-align:4px;border-radius:0} .legend .kd{height:0;width:20px;border-top:2px dashed var(--muted);vertical-align:4px;border-radius:0}
+  .seg5{display:flex;gap:2px;height:28px} .seg5 div{border-radius:4px;color:#fff;font-size:13px;line-height:28px;padding-left:8px}
+  .seg5 div.s4{padding:0}
+  .s1{background:var(--c1)} .s2{background:var(--c2)} .s3{background:#6B5B95} .s4{background:#B23A3A} .s5{background:#6B7883}
+  .tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .tiles4 div{background:var(--sheet);border:1px solid var(--rule);padding:10px 14px} .tiles4 span{display:block;font-size:13px;color:var(--muted)} .tiles4 b{font-size:24px;line-height:1.3}
+  .tag{display:inline-block;font-size:13px;border:1px solid;padding:0 7px;margin-right:4px} .tag.ok{color:var(--bull)} .tag.bad{color:var(--bear)} .tag.mid{color:var(--warn)}
+  pre.sv{font-family:var(--mono);font-size:14px;line-height:1.6;background:var(--paper);border:1px solid var(--rule);padding:14px 16px;margin:14px 0;overflow-x:auto;tab-size:2}
+  pre.sv .k{color:var(--accent);font-weight:500} pre.sv .c{color:var(--muted)} pre.sv .n{color:var(--night)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} .two pre.sv{margin:0;font-size:13px}
+  .ph{margin:0 0 6px;font-weight:700;font-size:15px} .ph.bad{color:var(--bear)} .ph.ok{color:var(--bull)}
+  .pair > p{max-width:44em} .pair[hidden]{display:none} .pair h3{margin-top:14px}
+  td.bar{width:24%;min-width:120px;vertical-align:middle} td.bar i{display:block;height:14px;background:var(--c1);border-radius:0 4px 4px 0}
+  table.wave{font-size:14px} table.wave th{white-space:nowrap;font-weight:500} table.wave thead th,table.wave td{text-align:center} table.wave thead th:first-child{text-align:left}
+  table.wave td,table.wave th{vertical-align:middle} table.wave td{font-family:var(--mono);padding:5px 4px;border:1px solid var(--rule);color:var(--muted)} table.wave td.on{background:var(--soft);color:var(--ink);font-weight:500}
+  table.wave td.go{background:var(--bull);color:var(--sheet)} table.wave td.lost{background:var(--bear);color:var(--sheet)}
+  table.wave button{font:inherit;color:inherit;width:100%;min-width:34px;border:1px solid var(--accent);background:transparent;cursor:pointer;padding:2px 0} table.wave button:disabled{border-style:dashed;border-color:var(--muted);cursor:not-allowed}
+  .fig svg .dot{fill:var(--muted);opacity:.45} .fig svg .f1{fill:none;stroke:var(--c1);stroke-width:2} .fig svg .f2{fill:none;stroke:var(--c2);stroke-width:2}
+  .fig svg .tgt{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4} .fig svg .ring{fill:none;stroke:var(--ink);stroke-width:2}
+  .legend .kc{border-radius:0;height:0;width:20px;vertical-align:4px;border-top:2px solid var(--c1)} .legend .kc.b{border-color:var(--c2)} .legend .kg{background:var(--muted);opacity:.5;border-radius:50%}
+  .tiles4 small{font-size:13px;color:var(--muted);font-weight:400;display:block;line-height:1.5}
+  .tiles2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0} .tiles2 div{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--c1);padding:10px 14px} .tiles2 div+div{border-left-color:var(--c2)} .tiles2 span{display:block;font-size:13px;color:var(--muted)} .tiles2 b{font-size:22px}
+  .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px;margin:0 0 10px} .row .presets{margin:0}
+  .fig svg .hb{fill:var(--c1)} .fig svg .hb.bad{fill:var(--bear)} .fig svg .edge{stroke:var(--ink);stroke-width:2} .fig svg .win{fill:var(--bear);opacity:.16}
+  .fig svg .wire{stroke:var(--ink);stroke-width:1.6;fill:none} .fig svg .gate{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6}
+  .cells{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0} .cells button{font:inherit;font-family:var(--mono);font-size:13px;line-height:1.5;padding:6px 2px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+  .cells button:hover{border-color:var(--accent)} .cells button.same{border-color:var(--bull);background:var(--soft)} .cells button.diff{background:var(--bear);border-color:var(--bear);color:var(--sheet);font-weight:500}
+  .say{min-height:1.8em;font-size:15px;margin:8px 0 0}
+  :root{--m3:#8A5BB5;--m4:#2F8F5B;--li:#8B949B} @media (prefers-color-scheme:dark){:root{--m3:#9A70C8;--m4:#3C9A66;--li:#6F7A82}}
+  .lay{display:grid;grid-template-columns:minmax(0,480px) 1fr;gap:24px;align-items:start} .lay canvas,.two canvas{width:100%;height:auto;display:block;border:1px solid var(--rule)} .lay .tiles2{grid-template-columns:1fr}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px} .two h4{margin:0 0 6px;font-size:15px}
+  .lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:10px 0} .lg label{display:inline-flex;gap:6px;align-items:center;cursor:pointer} .lg i{width:12px;height:12px;border-radius:2px;display:inline-block}
+  .sl{display:grid;grid-template-columns:130px minmax(0,320px) auto;gap:14px;align-items:center;font-size:15px;margin:6px 0} .sl input{width:100%} .lay .sl{grid-template-columns:auto 1fr auto}
+  .hex td{font-family:var(--mono,monospace);font-size:13px}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#what">兩個問題</a></li>
+    <li><a href="#fill">先補空格</a></li>
+    <li><a href="#drc">DRC</a></li>
+    <li><a href="#notch">小縫</a></li>
+    <li><a href="#lvs">LVS</a></li>
+    <li><a href="#case">真實案例</a></li>
+    <li><a href="#play">自己找錯</a></li>
+    <li><a href="#inject">植入實驗</a></li>
+    <li><a href="#ant">天線與密度</a></li>
+    <li><a href="#done">交件檢查</a></li>
+    <li><a href="#src">資料說明</a></li>
+  </ol>
+</nav>
+<div class="wrap">
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">半導體設計</a> / 實體驗證</div>
+  <header>
+    <p class="eyebrow">Semiconductor · Back End 12</p>
+    <h1>實體驗證：做得出來，而且是同一個電路</h1>
+    <p class="lede">投片前的最後一道檢查。不再管快不快、省不省電，只看那張圖：工廠做不做得出來，做出來的還是不是你設計的電路。</p>
+    <div class="verdict">
+      <div><b>兩種檢查各管一半</b><span>植入 145 個錯誤，DRC 抓到 46 個、LVS 抓到 94 個，兩邊都抓到的只有 11 個</span></div>
+      <div><b>合規不等於正確</b><span>DRC 0 個違規的版圖，仍有 6 顆元件沒有接地</span></div>
+      <div><b>修完要全部重跑</b><span>第一次修接地斷線，反而把兩支訊號接腳短路</span></div>
+    </div>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_0</span>縮寫</h2>
+    <dl class="abbr">
+      <dt>版圖</dt><dd>layout，每一層要做成什麼形狀的圖，由大量矩形組成</dd>
+      <dt>DRC</dt><dd>Design Rule Check，設計規則檢查：形狀符不符合晶圓廠的製造限制</dd>
+      <dt>LVS</dt><dd>Layout Versus Schematic，版圖與電路比對：從圖形抽回電路，和網表比</dd>
+      <dt>網表</dt><dd>netlist，「誰接誰」的清單，在這裡是標準答案</dd>
+      <dt>met1 到 met5</dt><dd>第 1 到第 5 層金屬，數字越大越上層；li1 是更底下的局部連線層</dd>
+      <dt>導孔</dt><dd>via，連接上下兩層金屬的小洞；mcon 是 li1 與 met1 之間的那種</dd>
+      <dt>開路／短路</dt><dd>open／short，該接的沒接到／不該接的接在一起</dd>
+      <dt>閘極</dt><dd>gate，電晶體的控制端，底下是很薄、容易被打穿的絕緣層</dd>
+      <dt>規則檔</dt><dd>rule deck，晶圓廠把製造限制寫成程式，給檢查工具跑</dd>
+    </dl>
+  </section>
+
+  <section id="what">
+    <h2><span class="sid">S_1</span>這一步回答兩個問題</h2>
+    <p>前面的步驟都在算：時序夠不夠、壓降多少。這一步不算效能，只檢查那張圖：</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>DRC</th><th>LVS</th></tr></thead>
+      <tbody>
+        <tr><td><strong>問的問題</strong></td><td>這張圖工廠做得出來嗎？</td><td>這張圖還是原本那個電路嗎？</td></tr>
+        <tr><td><strong>拿什麼比</strong></td><td>晶圓廠的規則檔</td><td>合成後的網表</td></tr>
+        <tr><td><strong>只看</strong></td><td>形狀、距離、面積</td><td>誰和誰連在一起</td></tr>
+        <tr><td><strong>看不到</strong></td><td>電路對不對</td><td>線太細、太近</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>兩個都要過，一個都不能少。</strong>後面會看到，有些致命錯誤只有其中一個抓得到。</p>
+    <p>檢查對象是這個系列一路做下來的教學晶片：634 顆元件（含<a href="clock_tree_synthesis.html">第 9 步</a>的 11 顆時脈緩衝器）、656 條線、<a href="routing.html">第 10 步</a>的繞線。我寫了自己的檢查程式，再用開源流程附的 SkyWater 130 奈米規則檔複核。</p>
+    <div class="tiles4"><div><span>最終版 DRC</span><b>0 個違規</b><small>開源規則檔，後段金屬部分</small></div><div><span>最終版 LVS</span><b>相符</b><small>比到每一個電晶體</small></div><div><span>電晶體閘極</span><b>6,721 個</b><small>由圖形數出來</small></div><div><span>途中抓到的真錯誤</span><b>2 個</b><small>接地斷線、天線效應</small></div></div>
+  </section>
+
+  <section id="fill">
+    <h2><span class="sid">S_2</span>先把空格補滿，否則一開始就不合格</h2>
+    <p>擺放只用了約六成的面積，元件之間有很多空格。直接拿去檢查：</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th class="num">違規數</th><th>違反什麼</th></tr></thead>
+      <tbody>
+        <tr><td>只放 623 顆邏輯元件</td><td class="num dn">77</td><td>底層的井（nwell）和相關植入層斷成一段一段，太窄或靠太近</td></tr>
+        <tr><td>補上填充元件後</td><td class="num up">0</td><td>井連成一整片</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>填充元件沒有邏輯功能。</strong>它的工作是讓電源細軌和底層的井不中斷。最終版補了 741 顆。</li>
+      <li><strong>還要放接井元件。</strong>最終版另有 72 顆，把井與基板固定在電源和接地的電位。標準元件自己沒有這個接點。</li>
+      <li><strong>這就是「未完成」和「錯誤」的差別。</strong>77 個違規不代表擺錯，是還有步驟沒做。看報告要先分清楚這兩種。</li>
+    </ul>
+  </section>
+
+  <section id="drc">
+    <h2><span class="sid">S_3</span>DRC：畫出來的圖，工廠做得出來嗎</h2>
+    <p>每一層都有自己的限制。最常見的是這幾種（SkyWater 130 奈米，單位 µm）：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>規則</th><th>為什麼</th><th class="num">met1</th><th class="num">met3</th><th class="num">met5</th></tr></thead>
+      <tbody>
+        <tr><td>最小寬度</td><td>太細會斷</td><td class="num">0.14</td><td class="num">0.30</td><td class="num">1.60</td></tr>
+        <tr><td>最小間距</td><td>太近會黏在一起</td><td class="num">0.14</td><td class="num">0.30</td><td class="num">1.60</td></tr>
+        <tr><td>最小面積</td><td>太小的金屬片附著不住</td><td class="num">0.083 µm²</td><td class="num">0.24 µm²</td><td class="num">4.0 µm²</td></tr>
+        <tr><td>包住下方切孔</td><td>上下層對準會有誤差，要留餘裕</td><td class="num">0.03</td><td class="num">0.065</td><td class="num">0.31</td></tr>
+        <tr><td>最大密度</td><td>研磨後要平整</td><td class="num">70%</td><td class="num">70%</td><td class="num">-</td></tr>
+      </tbody>
+    </table></div>
+    <p>實際的規則檔長得多。這次跑的開源版本，完整跑一次會檢查 381 個項目，光是後段金屬就有 145 個。先進製程的規則又多又複雜，而且不公開。</p>
+    <h3>程式怎麼檢查寬度和間距</h3>
+    <p>把整張圖切成一條一條水平細帶。同一條細帶裡，金屬和空白會交替出現：<strong>金屬段太短就是線太細，空白段太短就是靠太近。</strong>再把圖轉 90 度做一次，最後補查斜對角的角落。</p>
+    <p>我用這個方法寫了約 100 行的引擎。這一頁所有拿去複核的版圖，在它涵蓋的規則上「有沒有違規」都和開源規則檔一致。</p>
+  </section>
+
+  <section id="notch">
+    <h2><span class="sid">S_4</span>同一條線自己夾出的小縫，也算違規</h2>
+    <p>繞線完成時，不同線之間沒有任何違規。但繞線器另外補了 684 個小矩形。拿掉它們會怎樣？</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th class="num">met1</th><th class="num">met2</th><th class="num">met3</th><th class="num">合計</th></tr></thead>
+      <tbody>
+        <tr><td>有補縫</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num up">0</td></tr>
+        <tr><td>故意拿掉補縫</td><td class="num">541</td><td class="num">316</td><td class="num">74</td><td class="num dn">931</td></tr>
+      </tbody>
+    </table></div>
+    <p>這 931 個違規，多半是<strong>一條線和自己</strong>靠太近：導孔的金屬墊比線寬一點，和旁邊的轉彎之間夾出幾十奈米的小縫。</p>
+    <ul class="pts">
+      <li><strong>電路上無所謂，製造上不行。</strong>本來就是同一條線，黏在一起也沒關係。問題是這麼窄的縫曝光不穩，會留下殘渣或尖角。</li>
+      <li><strong>修法是把縫填滿</strong>，不是把線移開。</li>
+      <li><strong>我自己也踩到。</strong>第一次讀繞線檔時漏讀了補縫欄位，看到八百多個違規，差點以為繞線有問題。<strong>違規突然暴增，先懷疑資料有沒有讀完整。</strong></li>
+    </ul>
+  </section>
+
+  <section id="lvs">
+    <h2><span class="sid">S_5</span>LVS：畫出來的，還是同一個電路嗎</h2>
+    <p>LVS 把過程倒著走一遍，分三步：</p>
+    <ol class="pts">
+      <li><strong>認元件。</strong>多晶矽跨過擴散區的地方，就是一個電晶體。</li>
+      <li><strong>追連線。</strong>同一層碰在一起的金屬算同一條線；有導孔的地方，上下層也算同一條。</li>
+      <li><strong>比對。</strong>抽出來的電路和網表，結構要完全相同。</li>
+    </ol>
+    <h3>沒有名字，怎麼比？</h3>
+    <p>圖形上沒有寫「這是 c242」。做法是<strong>看鄰居</strong>：先只看每顆元件的型號，再看它接到什麼樣的線，再看那些線又接到什麼樣的元件，一圈一圈往外擴。擴到第 3 圈，634 顆元件就全部有了獨一無二的特徵，兩邊直接對上。</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>網表（標準答案）</th><th>從圖形抽出</th></tr></thead>
+      <tbody>
+        <tr><td>元件</td><td>634</td><td>634</td></tr>
+        <tr><td>接腳</td><td>2,362</td><td>2,362</td></tr>
+        <tr><td>線</td><td>656</td><td>656</td></tr>
+        <tr><td>結果</td><td></td><td><span class="tag ok">完全相符</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>標準答案一定要<strong>獨立來源</strong>。這裡用的是第 6 步的網表，加上第 8、9 步公告的改動；不能拿繞線檔裡寫的連線來比，那等於自己改自己的考卷。</p>
+  </section>
+
+  <section id="case">
+    <h2><span class="sid">S_6</span>真實案例：DRC 全過，卻有元件沒接地</h2>
+    <p>第一版繞線送來檢查時，DRC 是 0 個違規，644 條訊號線也全通。LVS 卻說不相符：<strong>接地線分成了 3 塊。</strong></p>
+    <p>原因是最上面和最下面兩條接地細軌，漏了往上接到粗電源條的導孔。底邊那條上面有 6 顆邏輯元件，做出來會完全不能動。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>版本</th><th>DRC</th><th>LVS</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td>第一版</td><td><span class="tag ok">0</span></td><td><span class="tag bad">不相符</span></td><td>接地分成 3 塊，6 顆邏輯元件沒接地</td></tr>
+        <tr><td>修法一：照其他列複製導孔</td><td><span class="tag bad">4</span></td><td><span class="tag bad">不相符</span></td><td>新加的金屬壓到兩支訊號接腳，把它們和接地短路</td></tr>
+        <tr><td>修法二：避開接腳</td><td><span class="tag ok">0</span></td><td><span class="tag ok">相符</span></td><td>只在有空間的地方加</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>每塊金屬都合規，電路還是錯的。</strong>「少畫了東西」不會違反任何形狀規則。</li>
+      <li><strong>修一個錯，很容易生出兩個。</strong>所以每次修改後，兩種檢查都要從頭重跑，不能只看原本那一項。</li>
+      <li><strong>模擬也抓不到。</strong>功能模擬假設每顆元件都有電，不知道實際上有沒有接。</li>
+    </ul>
+  </section>
+
+  <section id="play">
+    <h2><span class="sid">S_7</span>自己找錯：同一塊版圖，五種破壞</h2>
+    <p>下面是最終版的真實版圖，每塊 3.4 µm 見方。選一種破壞，左邊是原本，右邊是破壞後。先自己猜 DRC 和 LVS 誰會抓到，再看答案：</p>
+    <div class="fig">
+      <div class="row"><div class="presets" id="xb"></div></div>
+      <div class="lg" id="xl"></div>
+      <div class="two"><div><h4>原本</h4><canvas id="xa" width="800" height="800" role="img" aria-label="破壞前的版圖"></canvas></div><div><h4 id="xt">破壞後</h4><canvas id="xc" width="800" height="800" role="img" aria-label="破壞後的版圖"></canvas></div></div>
+      <div class="row" style="margin-top:14px"><div class="presets"><button type="button" id="xs">看答案</button></div><span id="xr" aria-live="polite"></span></div>
+      <p class="cap">可勾選要顯示的層。紅色虛線框是 DRC 標出的位置。五個例子的判定都經開源規則檔複核，結果一致。</p>
+    </div>
+  </section>
+
+  <section id="inject">
+    <h2><span class="sid">S_8</span>植入 145 個錯誤，看誰抓到</h2>
+    <p>隨機挑位置，每種破壞做 20 到 25 次，共 145 個壞掉的版圖，各跑一次兩種檢查：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>破壞</th><th class="num">次數</th><th class="num">DRC 抓到</th><th></th><th class="num">LVS 抓到</th><th></th><th class="num">都沒抓到</th></tr></thead>
+      <tbody>
+        <tr><td>把線削細 40 奈米</td><td class="num">25</td><td class="num">25</td><td class="bar"><i style="width:100%"></i></td><td class="num">0</td><td class="bar"><i style="width:0%"></i></td><td class="num">0</td></tr>
+        <tr><td>整條線平移 100 奈米</td><td class="num">25</td><td class="num">10</td><td class="bar"><i style="width:40%"></i></td><td class="num">0</td><td class="bar"><i style="width:0%"></i></td><td class="num">15</td></tr>
+        <tr><td>把線切斷 0.4 µm</td><td class="num">25</td><td class="num">2</td><td class="bar"><i style="width:8%"></i></td><td class="num">25</td><td class="bar"><i style="width:100%"></i></td><td class="num">0</td></tr>
+        <tr><td>拿掉一個切孔</td><td class="num">25</td><td class="num">0</td><td class="bar"><i style="width:0%"></i></td><td class="num">24</td><td class="bar"><i style="width:96%"></i></td><td class="num">1</td></tr>
+        <tr><td>在兩條線之間多畫一塊</td><td class="num">20</td><td class="num">3</td><td class="bar"><i style="width:15%"></i></td><td class="num">20</td><td class="bar"><i style="width:100%"></i></td><td class="num">0</td></tr>
+        <tr><td>換成腳位相同的另一種元件</td><td class="num">25</td><td class="num">6</td><td class="bar"><i style="width:24%"></i></td><td class="num">25</td><td class="bar"><i style="width:100%"></i></td><td class="num">0</td></tr>
+        <tr><td><strong>合計</strong></td><td class="num">145</td><td class="num">46</td><td class="bar"><i style="width:32%"></i></td><td class="num">94</td><td class="bar"><i style="width:65%"></i></td><td class="num">16</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>兩者幾乎不重疊。</strong>145 個裡，兩邊都抓到的只有 11 個。</li>
+      <li><strong>斷線對 DRC 幾乎是隱形的。</strong>25 次只抓到 2 次，因為留下的缺口比最小間距寬，看起來就是兩條合規的線。</li>
+      <li><strong>都沒抓到的 16 個，在這兩種檢查裡是合格的。</strong>15 個是平移後仍合規、也沒碰到別人；1 個是拿掉切孔後，還有別的路徑連著。</li>
+      <li><strong>換錯元件時 LVS 全抓到。</strong>我把 NAND 換成 NOR，腳位名稱相同、寬度也相同，靠型號就能分出來。</li>
+    </ul>
+  </section>
+
+  <section id="ant">
+    <h2><span class="sid">S_9</span>天線與密度：圖沒錯，製造時才出事</h2>
+    <h3>天線效應：製造途中打壞電晶體</h3>
+    <p>金屬是一層一層做上去的。蝕刻時的電漿會讓裸露的金屬累積電荷。如果這時它只接到閘極、還沒接到能洩放電荷的地方，薄薄的絕緣層就可能被打穿。<strong>金屬越長、閘極越小，越危險。</strong></p>
+    <p class="formula">比值 ＝ 這一層金屬的側壁面積 ÷ 所接的閘極面積　（上限 400）</p>
+    <p>我逐層算了一遍，抓到第 2 個真錯誤：時脈主幹在第 3 層有 66.5 µm 長，直接接到一顆小緩衝器的閘極，而它的驅動端要等第 4 層做好才接得上。</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th class="num">最高比值</th><th></th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>修正前</td><td class="num dn">503</td><td class="bar"><i style="width:100%"></i></td><td><span class="tag bad">超過 400</span></td></tr>
+        <tr><td>修正後</td><td class="num">330</td><td class="bar"><i style="width:66%"></i></td><td><span class="tag ok">合格</span></td></tr>
+      </tbody>
+    </table></div>
+    <ul class="pts">
+      <li><strong>修法是「跳線」。</strong>在線段中間把第 3 層切開 1.2 µm，改從第 4 層繞過去。這樣做第 3 層時，兩段金屬還沒相連，閘極只接到其中一段，累積的電荷就少了。</li>
+      <li><strong>電路完全沒變。</strong>修完後 DRC 仍是 0，LVS 仍相符。</li>
+      <li><strong>這次用的開源規則檔不檢查天線。</strong>「報告沒有違規」只代表它有查的項目沒有違規，要知道它沒查什麼。</li>
+    </ul>
+    <h3>金屬密度</h3>
+    <p>每做完一層都要研磨平整。某一區金屬太多或太少，磨出來就會高低不平。本晶片各層的覆蓋率：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>層</th><th class="num">覆蓋率</th><th></th><th>上限 70%</th></tr></thead>
+      <tbody>
+        <tr><td>met1</td><td class="num">27.4%</td><td class="bar"><i style="width:39%"></i></td><td><span class="tag ok">合格</span></td></tr>
+        <tr><td>met2</td><td class="num">10.4%</td><td class="bar"><i style="width:15%"></i></td><td><span class="tag ok">合格</span></td></tr>
+        <tr><td>met3</td><td class="num">8.0%</td><td class="bar"><i style="width:11%"></i></td><td><span class="tag ok">合格</span></td></tr>
+        <tr><td>met4</td><td class="num">14.7%</td><td class="bar"><i style="width:21%"></i></td><td><span class="tag ok">合格</span></td></tr>
+        <tr><td>met5</td><td class="num">11.4%</td><td class="bar"><i style="width:16%"></i></td><td><span class="tag ok">合格</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>上限都沒問題。偏低的區域，實務上會撒滿不接電的小金屬塊來補，稱為<strong>金屬填充</strong>。這通常在併入整顆晶片時一起做，這裡沒有做。</p>
+  </section>
+
+  <section id="done">
+    <h2><span class="sid">S_10</span>交件前檢查，與常見錯誤</h2>
+    <ol class="pts">
+      <li><strong>規則檔是晶圓廠的最新版嗎？</strong>版本不對，全過也沒意義。</li>
+      <li><strong>DRC 真的是 0 嗎？</strong>要放行的例外，必須有晶圓廠的書面同意。</li>
+      <li><strong>LVS 的標準答案是最後那份網表嗎？</strong>有沒有漏掉時脈樹或後來換過的元件？</li>
+      <li><strong>電源和接地各是一整塊嗎？</strong></li>
+      <li><strong>天線、密度、電遷移都查了嗎？</strong>它們可能在另外的規則檔裡。</li>
+      <li><strong>最後一次修改之後，全部重跑了嗎？</strong></li>
+    </ol>
+    <h3>常見錯誤</h3>
+    <ul class="pts">
+      <li><strong>DRC 過了就以為完工。</strong>這裡的接地斷線就是反例。</li>
+      <li><strong>違規太多，挑幾個看就放行。</strong>上千個違規常常只有一兩個原因，要先歸類。</li>
+      <li><strong>LVS 不相符時，改網表去配合版圖。</strong>除非確定網表是舊的，否則等於把錯誤合法化。</li>
+      <li><strong>最後一刻手動改一小塊，沒有重跑。</strong></li>
+    </ul>
+    <p>下一步是〈<a href="tapeout.html">投片</a>〉：把這張圖變成檔案，交給晶圓廠。完整的 13 個步驟見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉，上一步見〈<a href="signoff.html">簽核</a>〉。</p>
+  </section>
+
+  <section id="src">
+    <h2><span class="sid">S_11</span>資料說明</h2>
+    <ul class="pts">
+      <li>整理時點 2026-12-28。電路是同系列的教學用內積電路，不是真實產品。</li>
+      <li><strong>複核用的規則檔</strong>是開源流程 OpenROAD-flow-scripts 附的 SKY130 DRC 與 LVS，跑在 KLayout 上。這不是晶圓廠的正式簽核工具；開源規則檔自己也註明有些規則沒寫進去。</li>
+      <li><strong>底層的檢查範圍：</strong>含電晶體層的完整 381 項，是在繞線前（623 顆加填充與接井元件）跑的，結果 0。加上繞線後的最終版，只確認了後段金屬的 145 項；元件內部沿用元件庫原圖，沒有改動。</li>
+      <li><strong>自寫 DRC</strong> 涵蓋寬度、間距、最小面積、切孔大小與間距、包覆；不含格點對齊、寬金屬加大間距、金屬孔洞面積。</li>
+      <li><strong>植入實驗</strong>由自寫程式判定，只有 S_7 的五個例子再用開源規則檔複核。兩線之間多畫一塊原訂 25 次，有 5 次找不到合適位置，所以是 20 次。破壞方式是我設計的，抓到率不能推論到真實晶片。</li>
+      <li><strong>天線比值</strong>是自己算的，只用「沒有接到擴散區」的上限 400；有接到的情況上限高很多，這裡沒有逐一比對。</li>
+      <li>最大密度的檢查窗是 700 µm 見方，比這顆晶片還大，所以直接算整顆的平均。</li>
+      <li>S_1、S_10 的清單與各規則的製造原因是業界通用說法的整理，沒有逐項附來源。</li>
+    </ul>
+    <h3>來源與延伸閱讀</h3>
+    <ul class="src">
+      <li><a href="https://skywater-pdk.readthedocs.io/en/main/rules/periphery.html">SkyWater SKY130：設計規則</a>、<a href="https://skywater-pdk.readthedocs.io/en/main/rules/antenna.html">天線規則</a></li>
+      <li><a href="https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/tree/master/flow/platforms/sky130hd">OpenROAD-flow-scripts：sky130hd 平台（DRC、LVS 規則檔、元件版圖與電路檔）</a></li>
+      <li><a href="https://pypi.org/project/klayout/">KLayout Python 套件</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© <span id="y"></span> ongtsinging24</span>
+    <span><a href="./">回半導體設計分類</a> · <a href="../">回首頁</a></span>
+  </footer>
+</div>
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+const $ = id => document.getElementById(id), css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const press=(box,b)=>box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+
+/* S_7：a 破壞前、b 破壞後，每層 [x0,y0,x1,y1,...]（nm，窗內座標）；drc、op 開路、sh 短路；V 違規框 */
+const X={"h":1700,"E":[{"k":"thin","t":"\u628a\u4e00\u689d\u7dda\u524a\u7d30 40 \u5948\u7c73","a":{"li1":[-67,1295,233,1685,-17,555,213,955,1708,1125,4928,1295,193,-205,363,215,1393,2315,1563,2485,473,615,643,785,-1512,1125,328,1295,1793,2205,1963,2625,3103,2035,4013,2115,2133,2455,2378,2655,933,1975,1103,2145,2133,2285,2378,2455,3173,325,3483,1125,1283,2705,1613,3845,1343,1295,1613,2105,2198,2655,2368,2825,413,2285,763,2535,3233,-65,3403,105,2133,2205,2378,2285,-972,3065,233,3235,3118,2315,3288,2485,473,2315,643,2485,2763,3335,3393,3845,1273,2285,1623,2535,-297,475,213,555,2628,1125,3088,1295,423,2705,1103,2875,383,385,703,865,328,1125,1708,1295,1793,2795,1963,2995,3103,1865,3433,1945,13,2315,183,2485,2763,1295,2933,1685,2133,2655,3673,2825,-1037,385,213,475,2638,2285,3333,2485,1793,2035,1963,2205,2263,3165,2593,3675,1793,3335,2093,3845,1793,2625,1963,2795,3183,-115,3518,155,3103,1465,3433,1865,-67,2205,228,2535,1793,2995,4013,3165,-2432,1125,788,1295,3103,1945,4353,2035,843,1465,1173,2105,533,-545,703,385,2763,1685,2933,2115,788,1125,2628,1295,-67,1685,233,2025,-97,3235,233,3665,933,2105,1103,2705,1793,1490,2258,2035,-662,2735,233,3065,433,1295,673,2105,423,2875,753,3660,3088,1125,4468,1295],"met1":[398,2270,718,2530,3088,970,4468,1450,-432,2330,168,2470,413,2285,703,2515,1333,2285,1623,2515,398,3290,718,3550,2138,2625,2428,2855,413,585,703,815,-432,2670,2353,2810,-1352,1990,1088,2130,488,3350,4193,3490,3058,2285,3348,2515,-44292,970,55068,1450,1318,2270,1638,2530,2628,970,3088,1450,1708,970,4928,1450,-47,2285,243,2515,788,970,2628,1450,3173,-95,3463,135,3133,2330,3848,2470,-1512,970,328,1450,3158,-110,3478,150,-432,630,628,770,328,970,1708,1450,-2432,970,788,1450,-432,1650,3848,1790,873,1945,1163,2175],"via":[483,2325,633,2475,1403,2325,1553,2475,483,3345,633,3495,3243,-55,3393,95],"met2":[428,3260,688,3580,28,-7870,168,2300,428,2240,688,2560,488,2330,628,5190,1408,-7870,1548,2470,1348,2240,1608,2560,3248,-50,3388,260,3188,-140,3448,180,-42,2045,238,2415,3178,5,3458,375,1408,2330,1548,5530],"via2":[-2,2130,198,2330,3218,90,3418,290],"met3":[3153,25,3483,355,-6032,2080,248,2380,-67,2065,263,2395,3168,40,6688,340],"via3":[],"met4":[]},"b":{"li1":[-67,1295,233,1685,-17,555,213,955,1708,1125,4928,1295,193,-205,363,215,1393,2315,1563,2485,473,615,643,785,-1512,1125,328,1295,1793,2205,1963,2625,3103,2035,4013,2115,2133,2455,2378,2655,933,1975,1103,2145,2133,2285,2378,2455,3173,325,3483,1125,1283,2705,1613,3845,1343,1295,1613,2105,2198,2655,2368,2825,413,2285,763,2535,3233,-65,3403,105,2133,2205,2378,2285,-972,3065,233,3235,3118,2315,3288,2485,473,2315,643,2485,2763,3335,3393,3845,1273,2285,1623,2535,-297,475,213,555,2628,1125,3088,1295,423,2705,1103,2875,383,385,703,865,328,1125,1708,1295,1793,2795,1963,2995,3103,1865,3433,1945,13,2315,183,2485,2763,1295,2933,1685,2133,2655,3673,2825,-1037,385,213,475,2638,2285,3333,2485,1793,2035,1963,2205,2263,3165,2593,3675,1793,3335,2093,3845,1793,2625,1963,2795,3183,-115,3518,155,3103,1465,3433,1865,-67,2205,228,2535,1793,2995,4013,3165,-2432,1125,788,1295,3103,1945,4353,2035,843,1465,1173,2105,533,-545,703,385,2763,1685,2933,2115,788,1125,2628,1295,-67,1685,233,2025,-97,3235,233,3665,933,2105,1103,2705,1793,1490,2258,2035,-662,2735,233,3065,433,1295,673,2105,423,2875,753,3660,3088,1125,4468,1295],"met1":[398,2270,718,2530,3088,970,4468,1450,-432,2330,168,2470,413,2285,703,2515,1333,2285,1623,2515,398,3290,718,3550,2138,2625,2428,2855,413,585,703,815,-432,2670,2353,2810,-1352,1990,1088,2130,488,3350,4193,3490,3058,2285,3348,2515,-44292,970,55068,1450,1318,2270,1638,2530,2628,970,3088,1450,1708,970,4928,1450,-47,2285,243,2515,788,970,2628,1450,3173,-95,3463,135,3133,2330,3848,2470,-1512,970,328,1450,3158,-110,3478,150,-432,630,628,770,328,970,1708,1450,-2432,970,788,1450,-432,1650,3848,1750,873,1945,1163,2175],"via":[483,2325,633,2475,1403,2325,1553,2475,483,3345,633,3495,3243,-55,3393,95],"met2":[428,3260,688,3580,28,-7870,168,2300,428,2240,688,2560,488,2330,628,5190,1408,-7870,1548,2470,1348,2240,1608,2560,3248,-50,3388,260,3188,-140,3448,180,-42,2045,238,2415,3178,5,3458,375,1408,2330,1548,5530],"via2":[-2,2130,198,2330,3218,90,3418,290],"met3":[3153,25,3483,355,-6032,2080,248,2380,-67,2065,263,2395,3168,40,6688,340],"via3":[],"met4":[]},"drc":{"met1.width":1},"V":[[-217,1650,3618,1750]],"op":[],"sh":[],"ly":"met1"},{"k":"shift","t":"\u6574\u689d\u7dda\u5e73\u79fb 100 \u5948\u7c73","a":{"li1":[1413,1055,1713,1445,1463,315,1693,715,3188,885,6408,1055,78,1055,408,1445,2873,2075,3043,2245,943,495,1293,885,1953,375,2123,545,-32,885,1808,1055,63,2655,338,3425,3273,1965,3443,2385,2413,1735,2583,1905,2763,2465,3093,3605,1033,1395,1203,1565,2823,1055,3093,1865,1893,2045,2243,2295,1003,1345,1233,1965,508,2825,1713,2995,113,1735,283,1905,1953,2075,2123,2245,63,2465,648,2655,2753,2045,3103,2295,1183,235,1693,315,1903,2465,2583,2635,1863,145,2183,625,1808,885,3188,1055,3273,2555,3443,2755,1493,2075,1663,2245,63,1645,303,2295,443,145,1693,235,3273,1795,3443,1965,103,495,273,885,3273,3095,3573,3605,3273,2385,3443,2555,1008,3165,1203,3605,443,315,773,715,443,235,773,315,1413,1965,1708,2295,3273,2755,5493,2925,-952,885,2268,1055,103,65,273,495,2323,1225,2653,1865,578,1235,803,1615,113,3095,283,3265,2013,-785,2183,145,473,1615,803,1795,2268,885,4108,1055,1413,1445,1713,1785,443,65,1353,145,473,1795,648,2465,1383,2995,1713,3425,2413,1865,2583,2465,508,2995,838,3425,3273,1250,3738,1795,818,2495,1713,2825,1913,1055,2153,1865,1903,2635,2233,3420,818,1965,1233,2295],"met1":[1878,2030,2198,2290,958,2370,1278,2630,1048,2090,1648,2230,1893,2045,2183,2275,2813,2045,3103,2275,1878,3050,2198,3310,1893,345,2183,575,1048,2430,3833,2570,958,2030,1278,2290,128,1750,2568,1890,53,1705,343,1935,1968,3110,5673,3250,38,3050,358,3310,-42812,730,56548,1210,958,330,1278,590,2798,2030,3118,2290,3188,730,6408,1210,1433,2045,1723,2275,2268,730,4108,1210,973,1365,1263,1595,53,3065,343,3295,-32,730,1808,1210,1048,390,2108,530,1808,730,3188,1210,-952,730,2268,1210,958,2290,1278,2370,1048,1410,5328,1550,2353,1705,2643,1935],"via":[1963,2085,2113,2235,1043,2085,1193,2235,2883,2085,3033,2235,1043,2425,1193,2575,123,3105,273,3255,1963,3105,2113,3255,1043,385,1193,535],"met2":[988,2320,1248,2340,1908,3020,2168,3340,1508,-8110,1648,2060,1908,2000,2168,2320,1048,390,1188,2230,1968,2090,2108,4950,2888,-8110,3028,2230,988,300,1248,620,2828,2000,3088,2320,128,3110,268,7670,1048,2090,1188,2570,68,3020,328,3340,1438,1805,1718,2175,2888,2090,3028,5290,988,2000,1248,2320,988,2340,1248,2660],"via2":[1478,1890,1678,2090],"met3":[-4552,1840,1728,2140,1413,1825,1743,2155],"via3":[],"met4":[]},"b":{"li1":[1413,1055,1713,1445,1463,315,1693,715,3188,885,6408,1055,78,1055,408,1445,2873,2075,3043,2245,943,495,1293,885,1953,375,2123,545,-32,885,1808,1055,63,2655,338,3425,3273,1965,3443,2385,2413,1735,2583,1905,2763,2465,3093,3605,1033,1395,1203,1565,2823,1055,3093,1865,1893,2045,2243,2295,1003,1345,1233,1965,508,2825,1713,2995,113,1735,283,1905,1953,2075,2123,2245,63,2465,648,2655,2753,2045,3103,2295,1183,235,1693,315,1903,2465,2583,2635,1863,145,2183,625,1808,885,3188,1055,3273,2555,3443,2755,1493,2075,1663,2245,63,1645,303,2295,443,145,1693,235,3273,1795,3443,1965,103,495,273,885,3273,3095,3573,3605,3273,2385,3443,2555,1008,3165,1203,3605,443,315,773,715,443,235,773,315,1413,1965,1708,2295,3273,2755,5493,2925,-952,885,2268,1055,103,65,273,495,2323,1225,2653,1865,578,1235,803,1615,113,3095,283,3265,2013,-785,2183,145,473,1615,803,1795,2268,885,4108,1055,1413,1445,1713,1785,443,65,1353,145,473,1795,648,2465,1383,2995,1713,3425,2413,1865,2583,2465,508,2995,838,3425,3273,1250,3738,1795,818,2495,1713,2825,1913,1055,2153,1865,1903,2635,2233,3420,818,1965,1233,2295],"met1":[1878,2030,2198,2290,958,2370,1278,2630,1048,2090,1648,2230,1048,1510,5328,1650,1893,2045,2183,2275,2813,2045,3103,2275,1878,3050,2198,3310,1893,345,2183,575,1048,2430,3833,2570,958,2030,1278,2290,128,1750,2568,1890,53,1705,343,1935,1968,3110,5673,3250,38,3050,358,3310,-42812,730,56548,1210,958,330,1278,590,2798,2030,3118,2290,3188,730,6408,1210,1433,2045,1723,2275,2268,730,4108,1210,973,1365,1263,1595,53,3065,343,3295,-32,730,1808,1210,1048,390,2108,530,1808,730,3188,1210,-952,730,2268,1210,958,2290,1278,2370,2353,1705,2643,1935],"via":[1963,2085,2113,2235,1043,2085,1193,2235,2883,2085,3033,2235,1043,2425,1193,2575,123,3105,273,3255,1963,3105,2113,3255,1043,385,1193,535],"met2":[988,2320,1248,2340,1908,3020,2168,3340,1508,-8110,1648,2060,1908,2000,2168,2320,1048,390,1188,2230,1968,2090,2108,4950,2888,-8110,3028,2230,988,300,1248,620,2828,2000,3088,2320,128,3110,268,7670,1048,2090,1188,2570,68,3020,328,3340,1438,1805,1718,2175,2888,2090,3028,5290,988,2000,1248,2320,988,2340,1248,2660],"via2":[1478,1890,1678,2090],"met3":[-4552,1840,1728,2140,1413,1825,1743,2155],"via3":[],"met4":[]},"drc":{"met1.space":2},"V":[[1048,1650,2353,1750],[2353,1650,2643,1705]],"op":[],"sh":[],"ly":"met1"},{"k":"open","t":"\u628a\u7dda\u5207\u65b7 0.4 \u5fae\u7c73","a":{"li1":[-75,1275,225,1665,-25,535,205,935,1700,1105,4920,1275,185,-225,355,195,1385,2295,1555,2465,465,595,635,765,-1520,1105,320,1275,1785,2185,1955,2605,3095,2015,4005,2095,2125,2435,2370,2635,925,1955,1095,2125,2125,2265,2370,2435,3165,305,3475,1105,1275,2685,1605,3825,1335,1275,1605,2085,2190,2635,2360,2805,405,2265,755,2515,3225,-85,3395,85,2125,2185,2370,2265,-980,3045,225,3215,3110,2295,3280,2465,465,2295,635,2465,2755,3315,3385,3825,1265,2265,1615,2515,-305,455,205,535,2620,1105,3080,1275,415,2685,1095,2855,375,365,695,845,320,1105,1700,1275,1785,2775,1955,2975,3095,1845,3425,1925,5,2295,175,2465,2755,1275,2925,1665,2125,2635,3665,2805,-1045,365,205,455,2630,2265,3325,2465,1785,2015,1955,2185,2255,3145,2585,3655,1785,3315,2085,3825,1785,2605,1955,2775,3175,-135,3510,135,3095,1445,3425,1845,-75,2185,220,2515,1785,2975,4005,3145,-2440,1105,780,1275,3095,1925,4345,2015,835,1445,1165,2085,525,-565,695,365,2755,1665,2925,2095,780,1105,2620,1275,-75,1665,225,2005,-105,3215,225,3645,925,2085,1095,2685,1785,1470,2250,2015,-670,2715,225,3045,425,1275,665,2085,415,2855,745,3640,3080,1105,4460,1275],"met1":[390,2250,710,2510,3080,950,4460,1430,-440,2310,160,2450,405,2265,695,2495,1325,2265,1615,2495,390,3270,710,3530,2130,2605,2420,2835,405,565,695,795,-440,2650,2345,2790,-1360,1970,1080,2110,480,3330,4185,3470,3050,2265,3340,2495,-44300,950,55060,1430,1310,2250,1630,2510,2620,950,3080,1430,1700,950,4920,1430,-55,2265,235,2495,780,950,2620,1430,3165,-115,3455,115,3125,2310,3840,2450,-1520,950,320,1430,3150,-130,3470,130,-440,610,620,750,320,950,1700,1430,-2440,950,780,1430,-440,1630,3840,1770,865,1925,1155,2155],"via":[475,2305,625,2455,1395,2305,1545,2455,475,3325,625,3475,3235,-75,3385,75],"met2":[420,3240,680,3560,20,-7890,160,2280,420,2220,680,2540,480,2310,620,5170,1400,-7890,1540,2450,1340,2220,1600,2540,3240,-70,3380,240,3180,-160,3440,160,-50,2025,230,2395,3170,-15,3450,355,1400,2310,1540,5510],"via2":[-10,2110,190,2310,3210,70,3410,270],"met3":[3145,5,3475,335,-6040,2060,240,2360,-75,2045,255,2375,3160,20,6680,320],"via3":[],"met4":[]},"b":{"li1":[-75,1275,225,1665,-25,535,205,935,1700,1105,4920,1275,185,-225,355,195,1385,2295,1555,2465,465,595,635,765,-1520,1105,320,1275,1785,2185,1955,2605,3095,2015,4005,2095,2125,2435,2370,2635,925,1955,1095,2125,2125,2265,2370,2435,3165,305,3475,1105,1275,2685,1605,3825,1335,1275,1605,2085,2190,2635,2360,2805,405,2265,755,2515,3225,-85,3395,85,2125,2185,2370,2265,-980,3045,225,3215,3110,2295,3280,2465,465,2295,635,2465,2755,3315,3385,3825,1265,2265,1615,2515,-305,455,205,535,2620,1105,3080,1275,415,2685,1095,2855,375,365,695,845,320,1105,1700,1275,1785,2775,1955,2975,3095,1845,3425,1925,5,2295,175,2465,2755,1275,2925,1665,2125,2635,3665,2805,-1045,365,205,455,2630,2265,3325,2465,1785,2015,1955,2185,2255,3145,2585,3655,1785,3315,2085,3825,1785,2605,1955,2775,3175,-135,3510,135,3095,1445,3425,1845,-75,2185,220,2515,1785,2975,4005,3145,-2440,1105,780,1275,3095,1925,4345,2015,835,1445,1165,2085,525,-565,695,365,2755,1665,2925,2095,780,1105,2620,1275,-75,1665,225,2005,-105,3215,225,3645,925,2085,1095,2685,1785,1470,2250,2015,-670,2715,225,3045,425,1275,665,2085,415,2855,745,3640,3080,1105,4460,1275],"met1":[390,2250,710,2510,1900,1630,3840,1770,-440,1630,1500,1770,3080,950,4460,1430,-440,2310,160,2450,405,2265,695,2495,1325,2265,1615,2495,390,3270,710,3530,2130,2605,2420,2835,405,565,695,795,-440,2650,2345,2790,-1360,1970,1080,2110,480,3330,4185,3470,3050,2265,3340,2495,-44300,950,55060,1430,1310,2250,1630,2510,2620,950,3080,1430,1700,950,4920,1430,-55,2265,235,2495,780,950,2620,1430,3165,-115,3455,115,3125,2310,3840,2450,-1520,950,320,1430,3150,-130,3470,130,-440,610,620,750,320,950,1700,1430,-2440,950,780,1430,865,1925,1155,2155],"via":[475,2305,625,2455,1395,2305,1545,2455,475,3325,625,3475,3235,-75,3385,75],"met2":[420,3240,680,3560,20,-7890,160,2280,420,2220,680,2540,480,2310,620,5170,1400,-7890,1540,2450,1340,2220,1600,2540,3240,-70,3380,240,3180,-160,3440,160,-50,2025,230,2395,3170,-15,3450,355,1400,2310,1540,5510],"via2":[-10,2110,190,2310,3210,70,3410,270],"met3":[3145,5,3475,335,-6040,2060,240,2360,-75,2045,255,2375,3160,20,6680,320],"via3":[],"met4":[]},"drc":{},"V":[],"op":["n104"],"sh":[],"ly":"met1"},{"k":"novia","t":"\u62ff\u6389\u4e00\u500b\u5207\u5b54","a":{"li1":[2535,1785,2705,1955,3310,595,3770,765,1165,2670,1335,2975,1685,2140,2100,2215,1950,1045,2120,1125,1145,85,1315,595,665,935,835,1500,2025,2875,2355,2935,3310,2670,3480,2975,2920,1465,3090,2215,550,3315,1470,3485,1685,2215,2715,2405,160,765,490,1045,2545,2670,2715,2975,1155,1105,1325,1275,1505,2860,1835,2875,3310,1945,3480,2140,1115,1415,1360,2330,2885,2215,3090,2385,2325,-85,2725,425,2025,2935,2355,3315,1095,935,1360,1415,1950,1265,2120,1360,1610,1715,1780,1945,2905,-505,3225,425,3310,2215,3480,2405,1145,-255,1315,85,1685,2405,1855,2500,1505,2855,1835,2860,2025,2575,2355,2840,-230,1775,120,2425,2545,2405,2715,2500,3090,1215,3260,1295,665,1500,945,1670,1610,1345,1780,1715,3310,1715,3480,1945,290,1605,495,2075,160,1145,490,1205,1950,1125,2120,1145,1950,1145,2120,1205,160,1045,490,1125,2365,1615,2750,2045,3090,935,3260,965,1165,2975,1335,3005,145,2935,475,3315,1505,2840,1835,2855,160,1125,490,1145,-1290,3315,550,3485,1165,2500,1855,2670,290,2075,605,2405,3310,2140,3480,2215,2545,2500,2715,2670,90,595,3310,765,2025,2860,2355,2875,1470,3315,4230,3485,2025,2840,2355,2855,2495,935,2750,1615,2885,2685,3055,2725,3310,2405,3480,2500,3310,2500,3480,2670,1950,765,2120,1045,2885,2385,3055,2505,290,2405,465,2595,2995,85,3165,255,775,1670,945,2725,-1290,595,90,765,2920,1295,4705,1465,2025,2855,2355,2860,3090,965,3260,1215,1610,1945,2100,2140,1950,1205,2120,1225,1505,2935,1835,3315,160,1225,490,1265,645,2725,945,3055,1950,1225,2120,1265,-275,2595,465,2765,160,1205,490,1225,2545,2975,3480,3005,-370,3315,11130,3485,175,-255,555,425,1530,1000,1780,1345,2545,3005,3480,3145,-370,595,11130,765,2885,2505,3055,2685,1485,-85,1815,425,1985,85,2155,595,1505,2875,1835,2935,-280,1435,495,1605],"met1":[-370,440,11130,920,-300,2080,20,2340,-88230,3160,11130,3640,-1290,3160,550,3640,-88230,440,11130,920,600,1460,8305,1600,3310,440,3770,920,-1290,440,90,920,1540,1060,1860,1320,1080,2420,1400,2680,2550,1120,10970,1260,-370,3160,11130,3640,600,1600,900,1645,2935,55,3225,285,375,2095,665,2140,2550,1800,5910,1940,2460,1060,2780,1320,2475,1755,2765,1985,1170,1120,1770,1260,1095,1075,1385,1305,600,1415,900,1460,90,440,3310,920,1170,2480,3840,2620,375,2140,8265,2280,2920,40,3240,300,1470,3160,4230,3640,375,2280,665,2325,550,3160,1470,3640,-285,2095,5,2325],"via":[1625,1115,1775,1265,3005,95,3155,245,1165,2475,1315,2625,2545,1115,2695,1265],"met2":[1630,950,1770,1260,1560,835,1840,1205,1570,1030,1830,1350,3010,100,3150,1770,2940,1515,3220,1885,1630,1630,1770,7380,2950,10,3210,330,1110,2390,1370,2710,1560,1515,1840,1885,1170,-410,1310,2620,2550,-580,2690,6530,2490,1030,2750,1350],"via2":[2980,1600,3180,1800,1600,920,1800,1120,1600,1600,1800,1800],"met3":[2915,1535,3245,1865,-520,2230,10,2530,-520,2230,355,2530,1535,1535,1865,1865,-305,2215,25,2545,1320,870,1850,1170,1320,870,2195,1170,1535,855,1865,1185,1550,1550,3230,1850,1280,860,1660,1180],"via3":[1370,920,1570,1120],"met4":[1320,-10010,1620,1170,1305,855,1635,1185,2240,-34490,2540,13410,1320,870,1620,7290,3160,-1170,3460,4570,400,-29730,700,5250]},"b":{"li1":[2535,1785,2705,1955,3310,595,3770,765,1165,2670,1335,2975,1685,2140,2100,2215,1950,1045,2120,1125,1145,85,1315,595,665,935,835,1500,2025,2875,2355,2935,3310,2670,3480,2975,2920,1465,3090,2215,550,3315,1470,3485,1685,2215,2715,2405,160,765,490,1045,2545,2670,2715,2975,1155,1105,1325,1275,1505,2860,1835,2875,3310,1945,3480,2140,1115,1415,1360,2330,2885,2215,3090,2385,2325,-85,2725,425,2025,2935,2355,3315,1095,935,1360,1415,1950,1265,2120,1360,1610,1715,1780,1945,2905,-505,3225,425,3310,2215,3480,2405,1145,-255,1315,85,1685,2405,1855,2500,1505,2855,1835,2860,2025,2575,2355,2840,-230,1775,120,2425,2545,2405,2715,2500,3090,1215,3260,1295,665,1500,945,1670,1610,1345,1780,1715,3310,1715,3480,1945,290,1605,495,2075,160,1145,490,1205,1950,1125,2120,1145,1950,1145,2120,1205,160,1045,490,1125,2365,1615,2750,2045,3090,935,3260,965,1165,2975,1335,3005,145,2935,475,3315,1505,2840,1835,2855,160,1125,490,1145,-1290,3315,550,3485,1165,2500,1855,2670,290,2075,605,2405,3310,2140,3480,2215,2545,2500,2715,2670,90,595,3310,765,2025,2860,2355,2875,1470,3315,4230,3485,2025,2840,2355,2855,2495,935,2750,1615,2885,2685,3055,2725,3310,2405,3480,2500,3310,2500,3480,2670,1950,765,2120,1045,2885,2385,3055,2505,290,2405,465,2595,2995,85,3165,255,775,1670,945,2725,-1290,595,90,765,2920,1295,4705,1465,2025,2855,2355,2860,3090,965,3260,1215,1610,1945,2100,2140,1950,1205,2120,1225,1505,2935,1835,3315,160,1225,490,1265,645,2725,945,3055,1950,1225,2120,1265,-275,2595,465,2765,160,1205,490,1225,2545,2975,3480,3005,-370,3315,11130,3485,175,-255,555,425,1530,1000,1780,1345,2545,3005,3480,3145,-370,595,11130,765,2885,2505,3055,2685,1485,-85,1815,425,1985,85,2155,595,1505,2875,1835,2935,-280,1435,495,1605],"met1":[-370,440,11130,920,-300,2080,20,2340,-88230,3160,11130,3640,-1290,3160,550,3640,-88230,440,11130,920,600,1460,8305,1600,3310,440,3770,920,-1290,440,90,920,1540,1060,1860,1320,1080,2420,1400,2680,2550,1120,10970,1260,-370,3160,11130,3640,600,1600,900,1645,2935,55,3225,285,375,2095,665,2140,2550,1800,5910,1940,2460,1060,2780,1320,2475,1755,2765,1985,1170,1120,1770,1260,1095,1075,1385,1305,600,1415,900,1460,90,440,3310,920,1170,2480,3840,2620,375,2140,8265,2280,2920,40,3240,300,1470,3160,4230,3640,375,2280,665,2325,550,3160,1470,3640,-285,2095,5,2325],"via":[1625,1115,1775,1265,3005,95,3155,245,1165,2475,1315,2625,2545,1115,2695,1265],"met2":[1630,950,1770,1260,1560,835,1840,1205,1570,1030,1830,1350,3010,100,3150,1770,2940,1515,3220,1885,1630,1630,1770,7380,2950,10,3210,330,1110,2390,1370,2710,1560,1515,1840,1885,1170,-410,1310,2620,2550,-580,2690,6530,2490,1030,2750,1350],"via2":[2980,1600,3180,1800,1600,920,1800,1120],"met3":[2915,1535,3245,1865,-520,2230,10,2530,-520,2230,355,2530,1535,1535,1865,1865,-305,2215,25,2545,1320,870,1850,1170,1320,870,2195,1170,1535,855,1865,1185,1550,1550,3230,1850,1280,860,1660,1180],"via3":[1370,920,1570,1120],"met4":[1320,-10010,1620,1170,1305,855,1635,1185,2240,-34490,2540,13410,1320,870,1620,7290,3160,-1170,3460,4570,400,-29730,700,5250]},"drc":{},"V":[],"op":["n361"],"sh":[],"ly":"via2"},{"k":"bridge","t":"\u5728\u5169\u689d\u7dda\u4e4b\u9593\u591a\u756b\u4e00\u5c0f\u584a","a":{"li1":[2320,2465,2570,2745,335,2825,705,2845,885,1495,1155,1835,25,735,375,905,885,1835,1155,2295,-1035,2995,125,3165,465,1785,635,1955,335,2905,705,2925,3080,2745,3410,2825,885,1155,1155,1495,25,485,205,735,415,3095,1100,3265,1975,2985,2170,3065,335,2465,705,2745,-485,1075,170,1155,2320,2745,2570,2825,3080,2295,4000,2465,385,-85,715,565,3335,3185,3505,3775,2320,2845,2570,2905,885,-255,1155,145,335,2745,705,2825,415,3265,675,3335,-755,3335,675,3505,1975,2975,2150,2985,545,565,715,1155,2740,3015,3505,3185,-45,2725,125,2995,1240,2295,3080,2465,1270,3165,1830,3435,3080,2825,3410,2845,385,1155,715,2125,1280,2635,2150,2975,-2475,1155,170,1325,2740,2725,2910,3015,2320,2825,2570,2845,-2815,315,205,485,930,2635,1100,3095,-265,-255,65,145,2000,3065,2170,3355,1270,3145,1800,3165,2000,3355,3165,3525,-7040,2295,4460,2465,-2900,2295,1240,2465,335,2845,705,2905,885,145,1155,565,3080,2465,3410,2745],"met1":[-7040,2140,4460,2620,-94900,2140,4460,2620,-6070,3160,1635,3300,-1360,1800,620,1940,250,2250,570,2510,1240,2140,3080,2620,3080,2140,4000,2620,-70,2250,250,2510,-4120,2820,4300,2960,570,2250,890,2510,1345,3115,1635,3160,405,1755,695,1985,-2900,2140,1240,2620,1345,3300,1635,3345],"via":[15,2305,165,2455,655,2305,805,2455,335,2305,485,2455],"met2":[1400,-920,1540,6360,550,2195,830,2565,3240,-5340,3380,4830,280,2220,540,2540,-40,2220,220,2540,1860,-6700,2000,4320,-710,2140,890,2620,600,2220,860,2540,150,2195,430,2565,-250,2195,30,2565],"via2":[590,2280,790,2480,190,2280,390,2480],"met3":[125,2215,455,2545,-300,2220,80,2540,-710,2140,890,2620,525,2215,855,2545,100,2220,480,2540,500,2220,880,2540,-275,2215,55,2545],"via3":[590,2280,790,2480,190,2280,390,2480],"met4":[125,2215,455,2545,525,2215,855,2545,-710,-60420,890,37980,-275,2215,55,2545]},"b":{"li1":[2320,2465,2570,2745,335,2825,705,2845,885,1495,1155,1835,25,735,375,905,885,1835,1155,2295,-1035,2995,125,3165,465,1785,635,1955,335,2905,705,2925,3080,2745,3410,2825,885,1155,1155,1495,25,485,205,735,415,3095,1100,3265,1975,2985,2170,3065,335,2465,705,2745,-485,1075,170,1155,2320,2745,2570,2825,3080,2295,4000,2465,385,-85,715,565,3335,3185,3505,3775,2320,2845,2570,2905,885,-255,1155,145,335,2745,705,2825,415,3265,675,3335,-755,3335,675,3505,1975,2975,2150,2985,545,565,715,1155,2740,3015,3505,3185,-45,2725,125,2995,1240,2295,3080,2465,1270,3165,1830,3435,3080,2825,3410,2845,385,1155,715,2125,1280,2635,2150,2975,-2475,1155,170,1325,2740,2725,2910,3015,2320,2825,2570,2845,-2815,315,205,485,930,2635,1100,3095,-265,-255,65,145,2000,3065,2170,3355,1270,3145,1800,3165,2000,3355,3165,3525,-7040,2295,4460,2465,-2900,2295,1240,2465,335,2845,705,2905,885,145,1155,565,3080,2465,3410,2745],"met1":[-7040,2140,4460,2620,-94900,2140,4460,2620,-6070,3160,1635,3300,-1360,1800,620,1940,250,2250,570,2510,1240,2140,3080,2620,3080,2140,4000,2620,-70,2250,250,2510,-4120,2820,4300,2960,570,2250,890,2510,1345,3115,1635,3160,405,1755,695,1985,-2900,2140,1240,2620,1345,3300,1635,3345],"via":[15,2305,165,2455,655,2305,805,2455,335,2305,485,2455],"met2":[1400,-920,1540,6360,550,2195,830,2565,3240,-5340,3380,4830,280,2220,540,2540,-40,2220,220,2540,1860,-6700,2000,4320,-710,2140,890,2620,600,2220,860,2540,150,2195,430,2565,-250,2195,30,2565,1480,1625,1920,1775],"via2":[590,2280,790,2480,190,2280,390,2480],"met3":[125,2215,455,2545,-300,2220,80,2540,-710,2140,890,2620,525,2215,855,2545,100,2220,480,2540,500,2220,880,2540,-275,2215,55,2545],"via3":[590,2280,790,2480,190,2280,390,2480],"met4":[125,2215,455,2545,525,2215,855,2545,-710,-60420,890,37980,-275,2215,55,2545]},"drc":{},"V":[],"op":[],"sh":[["n474","rst_n"]],"ly":"met2"}]};
+const LY=[['li1','--li','li1'],['met1','--c1','met1'],['met2','--c2','met2'],['met3','--m3','met3'],['met4','--m4','met4']],CUTS=['via','via2','via3'];
+const on={li1:false,met1:true,met2:true,met3:true,met4:true};let xi=0,sh=false;
+$('xl').innerHTML=LY.map(l=>`<label><input type="checkbox" data-l="${l[0]}" ${on[l[0]]?'checked':''}><i style="background:var(${l[1]})"></i>${l[2]}</label>`).join('')+'<span><i style="background:var(--ink)"></i> 導孔</span>';
+$('xb').innerHTML=X.E.map((e,i)=>`<button type="button" data-i="${i}">${e.t}</button>`).join('');
+function draw(id,L,V){const c=$(id).getContext('2d'),k=800/(2*X.h);c.clearRect(0,0,800,800);c.fillStyle=css('--paper');c.fillRect(0,0,800,800);const R=(l,f)=>{const a=L[l]||[];for(let i=0;i<a.length;i+=4)f(a[i]*k,800-a[i+3]*k,(a[i+2]-a[i])*k,(a[i+3]-a[i+1])*k);};
+  LY.forEach(l=>{if(!on[l[0]])return;c.fillStyle=css(l[1]);
+    /* 同層先畫在離屏畫布再半透明貼上，重疊處才不會變深 */
+    const o=document.createElement('canvas');o.width=o.height=800;const q=o.getContext('2d');q.fillStyle=css(l[1]);R(l[0],(x,y,w,h)=>q.fillRect(x,y,w,h));c.globalAlpha=.72;c.drawImage(o,0,0);c.globalAlpha=1;});
+  const near={via:['met1','met2'],via2:['met2','met3'],via3:['met3','met4']};c.fillStyle=css('--ink');CUTS.forEach(v=>{if(near[v].some(m=>on[m]))R(v,(x,y,w,h)=>c.fillRect(x,y,w,h));});
+  if(V){c.strokeStyle='#C0392B';c.lineWidth=4;c.setLineDash([10,6]);for(const b of V){const m=60;c.strokeRect((b[0]-m)*k,800-(b[3]+m)*k,(b[2]-b[0]+2*m)*k,(b[3]-b[1]+2*m)*k);}c.setLineDash([]);}}
+const RN={width:'太細',space:'太近',area:'面積太小'};
+function ex(){const e=X.E[xi];draw('xa',e.a);draw('xc',e.b,sh?e.V:null);$('xt').textContent='破壞後：'+e.t;
+  if(!sh){$('xr').textContent='';return;}const d=Object.entries(e.drc),L=e.op.length?'開路：'+e.op.join('、')+' 斷成兩截':e.sh.length?'短路：'+e.sh.map(s=>s.join(' 和 ')).join('、'):'';
+  $('xr').innerHTML='<b>DRC：</b>'+(d.length?'抓到，'+d.map(x=>x[0].split('.')[0]+' '+(RN[x[0].split('.')[1]]||x[0])+' '+x[1]+' 處').join('、'):'沒抓到')+'　<b>LVS：</b>'+(L?'抓到，'+L:'沒抓到，連線沒有變');}
+$('xb').onclick=e=>{const b=e.target.closest('button');if(b){xi=+b.dataset.i;sh=false;press($('xb'),b);ex();}};press($('xb'),$('xb').firstElementChild);
+$('xs').onclick=()=>{sh=true;ex();};$('xl').onchange=e=>{on[e.target.dataset.l]=e.target.checked;ex();};
+ex();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',ex);
+</script>
+</body>
+</html>
