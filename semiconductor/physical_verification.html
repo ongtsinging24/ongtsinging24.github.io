@@ -205,7 +205,8 @@
       <dt>LVS</dt><dd>Layout Versus Schematic，版圖與電路比對：從圖形抽回電路，和網表比</dd>
       <dt>網表</dt><dd>netlist，「誰接誰」的清單，在這裡是標準答案</dd>
       <dt>met1 到 met5</dt><dd>第 1 到第 5 層金屬，數字越大越上層；li1 是更底下的局部連線層</dd>
-      <dt>導孔</dt><dd>via，連接上下兩層金屬的小洞；mcon 是 li1 與 met1 之間的那種</dd>
+      <dt>導孔</dt><dd>via，上下兩層金屬的連接處，包含上下兩塊金屬墊和中間的洞；mcon 是 li1 與 met1 之間的那種</dd>
+      <dt>切孔</dt><dd>cut，導孔裡真正打穿絕緣層的那個洞。一個導孔可以有一個或多個切孔</dd>
       <dt>開路／短路</dt><dd>open／short，該接的沒接到／不該接的接在一起</dd>
       <dt>閘極</dt><dd>gate，電晶體的控制端，底下是很薄、容易被打穿的絕緣層</dd>
       <dt>規則檔</dt><dd>rule deck，晶圓廠把製造限制寫成程式，給檢查工具跑</dd>
@@ -226,7 +227,7 @@
     </table></div>
     <p><strong>兩個都要過，一個都不能少。</strong>後面會看到，有些致命錯誤只有其中一個抓得到。</p>
     <p>檢查對象是這個系列一路做下來的教學晶片：634 顆元件（含<a href="clock_tree_synthesis.html">第 9 步</a>的 11 顆時脈緩衝器）、656 條線、<a href="routing.html">第 10 步</a>的繞線。我寫了自己的檢查程式，再用開源流程附的 SkyWater 130 奈米規則檔複核。</p>
-    <div class="tiles4"><div><span>最終版 DRC</span><b>0 個違規</b><small>開源規則檔，後段金屬部分</small></div><div><span>最終版 LVS</span><b>相符</b><small>比到每一個電晶體</small></div><div><span>電晶體閘極</span><b>6,721 個</b><small>由圖形數出來</small></div><div><span>途中抓到的真錯誤</span><b>2 個</b><small>接地斷線、天線效應</small></div></div>
+    <div class="tiles4"><div><span>最終版 DRC</span><b>0 個違規</b><small>開源規則檔，381 個項目</small></div><div><span>最終版 LVS</span><b>相符</b><small>比到每一個電晶體</small></div><div><span>電晶體閘極</span><b>6,721 個</b><small>由圖形數出來</small></div><div><span>途中抓到的真錯誤</span><b>2 個</b><small>接地斷線、天線效應</small></div></div>
   </section>
 
   <section id="fill">
@@ -417,10 +418,11 @@
     <ul class="pts">
       <li>整理時點 2026-12-28。電路是同系列的教學用內積電路，不是真實產品。</li>
       <li><strong>複核用的規則檔</strong>是開源流程 OpenROAD-flow-scripts 附的 SKY130 DRC 與 LVS，跑在 KLayout 上。這不是晶圓廠的正式簽核工具；開源規則檔自己也註明有些規則沒寫進去。</li>
-      <li><strong>底層的檢查範圍：</strong>含電晶體層的完整 381 項，是在繞線前（623 顆加填充與接井元件）跑的，結果 0。加上繞線後的最終版，只確認了後段金屬的 145 項；元件內部沿用元件庫原圖，沒有改動。</li>
+      <li><strong>檢查範圍：</strong>最終版用完整規則檔檢查，381 個項目含電晶體層，結果 0 個違規。S_7 的五個例子與 S_4 的補縫對照只跑金屬部分的 145 項，因為底層沒有改動。</li>
       <li><strong>自寫 DRC</strong> 涵蓋寬度、間距、最小面積、切孔大小與間距、包覆；不含格點對齊、寬金屬加大間距、金屬孔洞面積。</li>
       <li><strong>植入實驗</strong>由自寫程式判定，只有 S_7 的五個例子再用開源規則檔複核。兩線之間多畫一塊原訂 25 次，有 5 次找不到合適位置，所以是 20 次。破壞方式是我設計的，抓到率不能推論到真實晶片。</li>
       <li><strong>天線比值</strong>是自己算的，只用「沒有接到擴散區」的上限 400；有接到的情況上限高很多，這裡沒有逐一比對。</li>
+      <li><strong>不含簽核的最後修正。</strong><a href="signoff.html">第 11 步</a>為了補時序，把 c433 和 c310 換成推力較強的版本，同列有 3 顆元件跟著讓位。本頁驗證的版圖沒有包含這次更換。實務上，簽核後的每次改動都要重新繞線、重跑 DRC 和 LVS，才能出檔。</li>
       <li>最大密度的檢查窗是 700 µm 見方，比這顆晶片還大，所以直接算整顆的平均。</li>
       <li>S_1、S_10 的清單與各規則的製造原因是業界通用說法的整理，沒有逐項附來源。</li>
     </ul>

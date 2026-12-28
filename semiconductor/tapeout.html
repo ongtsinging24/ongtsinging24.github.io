@@ -219,7 +219,7 @@
     <p>前 12 步的產出是一張圖。投片就是把這張圖交給晶圓廠，開始做光罩。</p>
     <p><strong>這是整個流程裡最難回頭的一步。</strong>在這之前，改錯的代價是工程師的時間和電腦；在這之後，要重做光罩、重跑晶圓，再等好幾個月。</p>
     <div class="tiles4"><div><span>教學晶片尺寸</span><b>約 0.1 mm 見方</b><small>634 顆元件、656 條線</small></div><div><span>交件檔</span><b>2.23 MB</b><small>GDSII，未壓縮</small></div><div><span>這個製程的光罩</span><b>34 片</b><small>SkyWater 130 奈米</small></div><div><span>等晶片回來</span><b>6 到 9 個月</b><small>Tiny Tapeout 公布的製造時間</small></div></div>
-    <p>這顆教學晶片<strong>沒有真的投片</strong>。它走到這裡，形狀檢查與電路比對都通過了；速度是否達標，由〈<a href="signoff.html">簽核</a>〉判定。真實專案中，簽核有一項沒過就不能投。</p>
+    <p>這顆教學晶片<strong>沒有真的投片</strong>。這個檔案通過了形狀檢查與電路比對，但<strong>還不能算可以送件</strong>：〈<a href="signoff.html">簽核</a>〉為了讓速度達標換大了 2 顆元件，這個檔案沒有包含那次修改。真實專案必須先重新繞線、重跑檢查，再重新出檔。</p>
   </section>
 
   <section id="file">
@@ -422,6 +422,7 @@
     <h2><span class="sid">S_13</span>資料說明</h2>
     <ul class="pts">
       <li>整理時點 2026-12-28。版圖是同系列的教學電路，<strong>沒有真的投片</strong>。</li>
+      <li><strong>不含簽核的最後修正。</strong>第 11 步把 c433（a211oi_1 換成 a211oi_4）和 c310（maj3_1 換成 maj3_4）換大，同列有 3 顆元件讓位。本頁的 GDSII 是更換前的版本，沒有重新繞線與出檔。</li>
       <li><strong>檔案大小、紀錄數、圖層差異</strong>都由程式實際算出。GDSII 是自己寫的程式產生，攤平版與 OASIS 用 KLayout 產生。</li>
       <li><strong>S_7 的 NAND 換 NOR</strong> 只比對元件本身，沒有真的重新繞線，所以金屬層數沒有列出。補接地線的比較用的是第一版繞線。</li>
       <li><strong>34 片光罩</strong>是從 SkyWater 公開的光罩表數出來的，只算標示用於 SKY130 的項目。</li>
