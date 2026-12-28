@@ -28,7 +28,7 @@
     <section class="group">
       <div class="group-head">
         <h2>全部文章</h2>
-        <span class="count">11</span>
+        <span class="count">14</span>
         <span class="rule"></span>
       </div>
 
@@ -253,6 +253,74 @@
           </ul>
           <div class="tags">
             <span>後段</span><span>時脈樹</span><span>CTS</span><span>skew</span><span>setup / hold</span><span>互動圖</span>
+          </div>
+          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
+        </a>
+        <a class="card" href="routing.html">
+          <h3>繞線 · 把線真的畫成金屬</h3>
+          <p>晶片後段第 4 步：把 656 條接線真的畫成金屬。用自寫程式實測：先到先走有 19% 的線接不上，協商繞線全部接通、零短路；實際線長比估計多三成，時序餘裕從 ＋0.14 掉到 −0.90 ns。附可放大的實際繞線圖與瀏覽器內即時繞線。</p>
+          <ul class="toc">
+            <li><span class="n">00</span>縮寫</li>
+            <li><span class="n">01</span>這一步在做什麼</li>
+            <li><span class="n">02</span>四層金屬，像四層單向道路</li>
+            <li><span class="n">03</span>先粗繞：把晶片切成大格，看哪裡會塞</li>
+            <li><span class="n">04</span>再細繞：三種搶路的規則</li>
+            <li><span class="n">05</span>自己跑一次：先到先走，還是協商</li>
+            <li><span class="n">06</span>繞完的樣子</li>
+            <li><span class="n">07</span>少一層金屬會怎樣</li>
+            <li><span class="n">08</span>線比估計的長三成</li>
+            <li><span class="n">09</span>繞完之後，時序又轉負</li>
+            <li><span class="n">10</span>交件前檢查，與常見錯誤</li>
+            <li><span class="n">11</span>資料說明</li>
+          </ul>
+          <div class="tags">
+            <span>後段</span><span>繞線</span><span>routing</span><span>協商繞線</span><span>金屬層</span><span>互動圖</span>
+          </div>
+          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
+        </a>
+        <a class="card" href="physical_verification.html">
+          <h3>實體驗證 · DRC 與 LVS</h3>
+          <p>晶片後段第 6 步（全流程第 12 步）：確認版圖做得出來，而且還是原本的電路。在 634 顆元件的教學晶片上實跑 DRC 與 LVS，抓到兩個真錯誤：DRC 全過卻有 6 顆元件沒接地，以及時脈主幹的天線效應；再植入 145 個錯誤，看兩種檢查各抓到哪些。附可操作的版圖找錯練習。</p>
+          <ul class="toc">
+            <li><span class="n">00</span>縮寫</li>
+            <li><span class="n">01</span>這一步回答兩個問題</li>
+            <li><span class="n">02</span>先把空格補滿，否則一開始就不合格</li>
+            <li><span class="n">03</span>DRC：畫出來的圖，工廠做得出來嗎</li>
+            <li><span class="n">04</span>同一條線自己夾出的小縫，也算違規</li>
+            <li><span class="n">05</span>LVS：畫出來的，還是同一個電路嗎</li>
+            <li><span class="n">06</span>真實案例：DRC 全過，卻有元件沒接地</li>
+            <li><span class="n">07</span>自己找錯：同一塊版圖，五種破壞</li>
+            <li><span class="n">08</span>植入 145 個錯誤，看誰抓到</li>
+            <li><span class="n">09</span>天線與密度：圖沒錯，製造時才出事</li>
+            <li><span class="n">10</span>交件前檢查，與常見錯誤</li>
+            <li><span class="n">11</span>資料說明</li>
+          </ul>
+          <div class="tags">
+            <span>後段</span><span>實體驗證</span><span>DRC</span><span>LVS</span><span>天線效應</span><span>互動圖</span>
+          </div>
+          <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
+        </a>
+        <a class="card" href="tapeout.html">
+          <h3>投片 · 把版圖交給晶圓廠</h3>
+          <p>晶片設計最後一步（全流程第 13 步）：把版圖變成檔案交給晶圓廠。用 634 顆元件的教學晶片實際產生 GDSII，拆開檔案看每個位元組、比較四種存法相差 108 倍；一層一層看版圖怎麼疊起來；光罩費怎麼攤、投片後改錯要換幾片光罩、第一次就成功的比例，最後回顧 13 個步驟。附逐層檢視與成本試算。</p>
+          <ul class="toc">
+            <li><span class="n">00</span>縮寫</li>
+            <li><span class="n">01</span>投片：把圖交出去，之後就改不了</li>
+            <li><span class="n">02</span>交出去的檔案長什麼樣</li>
+            <li><span class="n">03</span>同一張圖，檔案可以差一百倍</li>
+            <li><span class="n">04</span>從矽到最上層金屬，一層一層疊上去</li>
+            <li><span class="n">05</span>一層圖，至少一片光罩</li>
+            <li><span class="n">06</span>成本試算：光罩費靠數量攤平</li>
+            <li><span class="n">07</span>投片後才發現錯，要換幾片光罩</li>
+            <li><span class="n">08</span>第一次就成功的比例</li>
+            <li><span class="n">09</span>小量怎麼做：很多人合租一套光罩</li>
+            <li><span class="n">10</span>投片之後的幾個月</li>
+            <li><span class="n">11</span>按下送出前的清單</li>
+            <li><span class="n">12</span>13 步回顧</li>
+            <li><span class="n">13</span>資料說明</li>
+          </ul>
+          <div class="tags">
+            <span>後段</span><span>投片</span><span>GDSII</span><span>光罩</span><span>成本試算</span><span>互動圖</span>
           </div>
           <div class="card-meta"><span>講義</span><span class="go">閱讀 →</span></div>
         </a>
