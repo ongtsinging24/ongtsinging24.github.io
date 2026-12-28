@@ -185,6 +185,11 @@
       <dt>前段／後段</dt><dd>前段是架構與邏輯設計；後段是實體佈局繞線到投片（tape-out）</dd>
       <dt>A0 / B0</dt><dd>晶片的步進版本：A0 是首版矽，B0 是修訂版</dd>
       <dt>GW</dt><dd>Gigawatt，十億瓦，用來描述資料中心的電力規模</dd>
+      <dt>網表</dt><dd>gate-level netlist，邏輯閘的連接表，前段交給後段的產出</dd>
+      <dt>RTL</dt><dd>Register-Transfer Level，用 Verilog 這類語言描述電路行為的程式碼</dd>
+      <dt>DFT</dt><dd>Design for Test，插入掃描鏈等電路，讓量產時能測出製造瑕疵</dd>
+      <dt>STA</dt><dd>Static Timing Analysis，靜態時序分析，確認訊號趕得上時脈</dd>
+      <dt>PHY</dt><dd>Physical Layer，實體層介面電路，負責晶片對外收發訊號</dd>
       <dt>SerDes</dt><dd>Serializer/Deserializer，高速傳輸介面的矽智財</dd>
       <dt>CoWoS</dt><dd>Chip-on-Wafer-on-Substrate，台積電的先進封裝</dd>
       <dt>HBM</dt><dd>High Bandwidth Memory，高頻寬記憶體</dd>
@@ -208,7 +213,7 @@
         <thead><tr><th>模式</th><th>代表</th><th>自己做什麼</th><th>外包什麼</th></tr></thead>
         <tbody>
           <tr><td><strong>全自研（COT）</strong></td><td>Apple M 系列</td><td>架構、前段、後段全包，直接對台積電</td><td>只買設計工具與 Arm 架構授權</td></tr>
-          <tr><td><strong>自做架構＋設計服務</strong></td><td>Google、Amazon、Microsoft</td><td>架構與前段</td><td>後段實體設計、高速介面矽智財、投片與封裝產能管理</td></tr>
+          <tr><td><strong>自做架構＋設計服務</strong></td><td>Google、Amazon、Microsoft</td><td>架構與前段（第 4 到 6 步常與夥伴重疊）</td><td>後段實體設計、高速介面矽智財、投片與封裝產能管理</td></tr>
           <tr><td><strong>共同開發</strong></td><td>Meta、OpenAI、SpaceX</td><td>定規格、提需求、部分設計</td><td>晶片設計到部署大半交給夥伴，OpenAI 連機櫃與網路一起包</td></tr>
         </tbody>
       </table>
@@ -217,6 +222,27 @@
       <p><strong>Apple 沒有博通這類角色。</strong>Apple 自 A4 起累積完整的晶片團隊，M 系列前後段都自己做。博通賣給 Apple 的是 Wi-Fi／藍牙與射頻零件，而且 Apple 正逐步自研替換。唯一的例外是 2024 年底報導的 AI 伺服器晶片（代號 Baltra），據稱找博通合作網路技術，但那不是 M 系列。</p>
     </div>
     <p>前段把規格變成邏輯閘連接表，後段把它變成晶圓廠能製造的佈局。後段高度綁定製程，需要大量與晶圓廠磨合的經驗，這是設計服務商的價值所在。13 個步驟的完整流程見〈<a href="semiconductor_design_intro.html">半導體設計概論</a>〉。</p>
+    <h3>「自做架構＋設計服務」的前段是哪幾步</h3>
+    <p>對映到 13 步流程的第 1 到 6 步，典型的交接點是網表。第 1 到 3 步是大廠的核心，第 4 到 6 步常與夥伴重疊，不能當成全部自己做。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>步驟</th><th>名稱</th><th>大廠做什麼</th><th>自己做的程度</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td style="white-space:nowrap"><a href="spec_and_architecture.html">規格與架構</a></td><td>依自家模型的負載定算力、HBM 容量、晶片互連與功耗，並切模組</td><td>幾乎全部；夥伴只回饋製程、封裝、面積是否可行</td></tr>
+          <tr><td>2</td><td><a href="rtl_coding.html">RTL 編寫</a></td><td>寫矩陣運算單元、資料流、晶片內網路與控制邏輯</td><td>核心運算自己寫；SerDes、HBM PHY 等介面多半用夥伴或矽智財商的</td></tr>
+          <tr><td>3</td><td><a href="functional_verification.html">功能驗證</a></td><td>確認 RTL 符合規格，並和編譯器、軟體一起跑</td><td>主要自己做；外購矽智財由供應商先驗，大廠再驗整合</td></tr>
+          <tr><td>4</td><td><a href="logic_synthesis.html">邏輯合成</a></td><td>把 RTL 轉成邏輯閘</td><td><strong>重疊區</strong>：大廠會跑，夥伴也常為了後段時序重跑</td></tr>
+          <tr><td>5</td><td><a href="dft_insertion.html">DFT 插入</a></td><td>加掃描鏈與記憶體自測電路</td><td><strong>重疊區</strong>：常由夥伴做或共同做，因為牽涉量產測試</td></tr>
+          <tr><td>6</td><td style="white-space:nowrap"><a href="post_synthesis_checks.html">合成後檢查</a></td><td>初步 STA 與邏輯等價檢查</td><td><strong>重疊區</strong>：等於交接驗收，雙方都會看</td></tr>
+          <tr><td style="white-space:nowrap">7–13</td><td>後段</td><td>看時序與功耗結果，必要時回頭改 RTL</td><td>主要由夥伴做</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="pts">
+      <li><strong>交網表：</strong>大廠做完第 1 到 6 步，夥伴從第 7 步接手。</li>
+      <li><strong>交 RTL：</strong>大廠做完第 1 到 3 步，夥伴從第 4 步接手，拿走的工作較多。</li>
+    </ul>
+    <p>這是依產業一般做法整理的對映。Google、Amazon、Microsoft 都沒有公開逐步分工，無法確認個別公司停在哪一步。</p>
   </section>
 
   <section id="layers">
@@ -440,6 +466,7 @@
     </div>
     <ul class="pts">
       <li>整理時點：2026-12-23；OpenAI Jalapeño 進度於 2026-12-26 更新。報價來源 yfinance，抓取時間 2026-12-23 15:43 至 16:01（台北時間），為 12-22 收盤價。</li>
+      <li>S_1 的前段步驟對映於 2026-12-28 補入，屬產業一般做法的整理，沒有逐項附來源，不是各公司的官方分工。</li>
       <li>Google TPU v8／v9 的供應商份額，各來源說法不一，分配尚未定案；聯發科從未官方確認這筆業務。</li>
       <li>Microsoft 從未點名 Maia 的夥伴。創意是業界普遍推測，邁威爾有多家報導，但也有券商報告認為邁威爾只供應網路晶片。</li>
       <li>SpaceX 的晶片計畫只有 Reuters 2026-12-16 一則報導，雙方未證實；有追蹤來源稱 Musk 已否認，但找不到第二個來源佐證。</li>
