@@ -116,6 +116,7 @@
     <li><a href="#back">後段</a></li>
     <li><a href="#diff">前後段對照</a></li>
     <li><a href="#who">誰做哪一段</a></li>
+    <li><a href="#eda">設計工具</a></li>
     <li><a href="#src">資料說明</a></li>
   </ol>
 </nav>
@@ -138,6 +139,8 @@
       <dt>CTS</dt><dd>Clock Tree Synthesis，建立時脈分配網路</dd>
       <dt>DRC / LVS</dt><dd>Design Rule Check／Layout Versus Schematic，佈局是否合乎製程規則／是否與網表一致</dd>
       <dt>GDSII</dt><dd>交給晶圓廠製作光罩的佈局檔格式</dd>
+      <dt>EDA</dt><dd>Electronic Design Automation，電子設計自動化，也就是晶片設計軟體</dd>
+      <dt>SNPS / CDNS</dt><dd>新思科技（Synopsys）／益華電腦（Cadence Design Systems），兩大 EDA 工具商</dd>
       <dt>COT</dt><dd>Customer-Owned Tooling，客戶自己做完前後段設計，直接向晶圓廠投片</dd>
     </dl>
   </section>
@@ -288,13 +291,50 @@
     <p>各家的協助者、確定程度與投資含義，見〈<a href="ai_custom_chip_models.html">自研 AI 晶片的三種模式</a>〉。</p>
   </section>
 
+  <section id="eda">
+    <h2><span class="sid">S_6</span>設計工具：新思與益華支援哪幾步</h2>
+    <p>新思（Synopsys，SNPS）與益華（Cadence，CDNS）的工具都涵蓋第 3 到 12 步。第 1、2 步主要靠人，工具只是輔助；第 13 步是交付，由工具輸出檔案。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>步驟</th><th>名稱</th><th>新思 SNPS</th><th>益華 CDNS</th><th>工具的角色</th></tr></thead>
+        <tbody>
+          <tr><td style="white-space:nowrap">1</td><td>規格與架構</td><td>Platform Architect</td><td>Stratus（高階合成，跨第 1、2 步）</td><td>輔助</td></tr>
+          <tr><td style="white-space:nowrap">2</td><td>RTL 編寫</td><td>SpyGlass（程式碼檢查）</td><td>Jasper（檢查）、Joules（功耗估算）</td><td>輔助</td></tr>
+          <tr><td style="white-space:nowrap">3</td><td>功能驗證</td><td>VCS、Verdi；ZeBu、HAPS（硬體輔助驗證）</td><td>Xcelium、Jasper；Palladium、Protium（硬體輔助驗證）</td><td><strong>核心</strong></td></tr>
+          <tr><td style="white-space:nowrap">4</td><td>邏輯合成</td><td>Design Compiler、Fusion Compiler</td><td>Genus</td><td><strong>核心</strong></td></tr>
+          <tr><td style="white-space:nowrap">5</td><td>DFT 插入</td><td>TestMAX</td><td>Modus</td><td>核心；另一主要選擇是 Siemens Tessent</td></tr>
+          <tr><td style="white-space:nowrap">6</td><td>合成後檢查</td><td>PrimeTime、Formality</td><td>Tempus、Conformal</td><td><strong>核心</strong></td></tr>
+          <tr><td style="white-space:nowrap">7–10</td><td>平面與電源到繞線</td><td>Fusion Compiler、IC Compiler II</td><td>Innovus</td><td><strong>核心</strong></td></tr>
+          <tr><td style="white-space:nowrap">11</td><td>簽核</td><td>PrimeTime、StarRC、RedHawk</td><td>Tempus、Quantus、Voltus</td><td><strong>核心</strong></td></tr>
+          <tr><td style="white-space:nowrap">12</td><td>實體驗證</td><td>IC Validator</td><td>Pegasus</td><td>核心；業界廣泛使用 Siemens Calibre</td></tr>
+          <tr><td style="white-space:nowrap">13</td><td>投片</td><td>由上述工具輸出 GDSII</td><td>由上述工具輸出 GDSII</td><td>交付</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="pts">
+      <li><strong>新思</strong>的招牌是邏輯合成與時序簽核（PrimeTime）。它也賣高速介面等矽智財，用在第 2 步的整合。電源簽核工具 RedHawk 來自 2025 年 7 月完成的 Ansys 收購。</li>
+      <li><strong>益華</strong>的招牌是佈局繞線（Innovus）與硬體模擬（Palladium）。類比與客製電路工具 Virtuoso 也是強項，但不在這 13 步裡。</li>
+      <li><strong>實務上常混用。</strong>例如用 Innovus 佈局繞線，再用 PrimeTime 簽核、Calibre 做實體驗證。</li>
+      <li><strong>前後段由誰做，都要用這些工具。</strong>分工移動主要影響設計服務商，對工具商的影響較小。</li>
+    </ul>
+  </section>
+
   <section id="src">
-    <h2><span class="sid">S_6</span>資料說明</h2>
+    <h2><span class="sid">S_7</span>資料說明</h2>
     <ul class="pts">
       <li>本頁由〈自研 AI 晶片的三種模式〉的前段與後段一節抽出獨立成篇，整理時點 2026-12-26。</li>
       <li>內容是數位晶片設計的通用流程，屬一般性整理，沒有逐項附來源。類比電路的設計流程不同，不在本頁範圍。</li>
       <li>各公司的步驟切法與名稱略有出入，例如 DFT 有時算前段、有時獨立成一個階段。</li>
       <li>S_5 的公司歸類沿用〈自研 AI 晶片的三種模式〉，資料來源與不確定之處見該頁的資料說明。</li>
+      <li>S_6 於 2026-12-28 補入。工具名稱對照過兩家的產品資料；步驟對映、強項與混用情形是依產業一般認知整理，沒有市占數據佐證。</li>
+    </ul>
+    <h3>S_6 來源</h3>
+    <ul class="src">
+      <li><a href="https://www.synopsys.com/products.html">Synopsys：產品列表</a></li>
+      <li><a href="https://news.synopsys.com/2025-07-17-Synopsys-Completes-Acquisition-of-Ansys">Synopsys 2025-07-17：完成收購 Ansys</a></li>
+      <li><a href="https://www.cadence.com/zh_TW/home/tools/digital-design-and-signoff.html">Cadence：數位設計與簽核</a></li>
+      <li><a href="https://www.cadence.com/zh_TW/home/tools/system-design-and-verification/formal-and-static-verification/jasper-verification-platform.html">Cadence：Jasper 驗證平台</a></li>
+      <li><a href="https://eda.sw.siemens.com/en-US/ic/calibre-design/physical-verification">Siemens：Calibre 實體驗證</a></li>
     </ul>
   </section>
 
