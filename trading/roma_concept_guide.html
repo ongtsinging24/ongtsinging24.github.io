@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROMA 概念導覽</title>
+<meta name="description" content="ROMA 的核心概念：三個問題、五個期權面向、機構流向、估值區間、合議裁決，以及常用的 roma_cli 指令與 alias。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FCFBF8; --ink:#2A251C; --muted:#6B6353; --rule:#E0DACD;
+  --code-bg:#F2EDE2; --accent:#0E6B66; --accent-soft:#DFF0EE;
+  --warn:#A6374B; --warn-soft:#F8E6E9; --local:#1F6B5A; --local-soft:#DFF0EA;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light; box-sizing:border-box;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#17140F; --ink:#EAE4D8; --muted:#A89F8D; --rule:#393327;
+    --code-bg:#242018; --accent:#7FCFA5; --accent-soft:#1B3328;
+    --warn:#E58B9B; --warn-soft:#3A1E25; --local:#7FCFB5; --local-soft:#17332B;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17140F; --ink:#EAE4D8; --muted:#A89F8D; --rule:#393327;
+  --code-bg:#242018; --accent:#7FCFA5; --accent-soft:#1B3328;
+  --warn:#E58B9B; --warn-soft:#3A1E25; --local:#7FCFB5; --local-soft:#17332B;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.75}
+.wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px 48px;max-width:1360px;margin:0 auto;padding:40px 24px 80px}
+.crumb a{color:var(--muted)}
+.crumb{grid-column:1/-1;font-size:13.5px;color:var(--muted)}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:14px;line-height:1.6}
+nav.toc p{margin:0 0 8px;color:var(--muted);font-weight:500}
+nav.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule)}
+nav.toc a{display:block;padding:4px 0 4px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--ink);border-left-color:var(--accent)}
+main{min-width:0}
+main p,main li,.box{max-width:78ch}
+h1{font-size:2rem;line-height:1.3;margin:0 0 .4em}
+.lede{color:var(--muted);margin:0 0 1.6em}
+h2{font-size:1.35rem;margin:2.6em 0 .7em;padding-top:.6em;border-top:1px solid var(--rule)}
+h2 .n{color:var(--accent);font-family:var(--mono);margin-right:.5em}
+h3{font-size:1.05rem;margin:1.8em 0 .4em}
+p,li{margin:.6em 0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:var(--mono);font-size:.87em;background:var(--code-bg);padding:.1em .35em;border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{border-bottom:2px solid var(--ink)}
+td code{white-space:nowrap}
+.scroll{overflow-x:auto;margin:1em 0}
+dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;font-size:15px}
+dl.abbr dt{font-family:var(--mono);font-weight:600}
+dl.abbr dd{margin:0;color:var(--muted)}
+.box{padding:12px 16px;border-radius:0 6px 6px 0;margin:1.2em 0;background:var(--accent-soft);border-left:3px solid var(--accent)}
+.box.warn{background:var(--warn-soft);border-color:var(--warn)}
+.tag{display:inline-block;font-size:12.5px;line-height:1.5;padding:1px 8px;border-radius:4px;white-space:nowrap}
+.tag.daemon{background:var(--accent-soft);color:var(--accent)}
+.tag.local{background:var(--local-soft);color:var(--local)}
+.cmds td:first-child,.cmds th:first-child{width:290px}
+.fig{max-width:900px;margin:1.4em 0}
+.fig svg{width:100%;height:auto;display:block}
+.fig text{fill:var(--ink);font-family:var(--sans);font-size:15px}
+.fig .s{fill:var(--muted);font-size:13px}
+.fig .t{font-weight:700}
+.fig .bx{fill:var(--bg);stroke:var(--rule);stroke-width:1.5}
+.fig .hi{fill:var(--accent-soft);stroke:var(--accent)}
+.fig .ln{fill:none;stroke:var(--muted);stroke-width:1.5}
+.fig .neg{fill:var(--warn-soft)} .fig .pos{fill:var(--local-soft)}
+.fig .mk{stroke:var(--ink);stroke-width:2}
+.fig .px{fill:var(--accent)}
+.fig input{width:100%;accent-color:var(--accent);margin:4px 0 0}
+.fig label{font-size:14px;color:var(--muted)}
+#say{min-height:5.4em;margin:.6em 0 0;font-size:15.5px}
+footer{margin-top:3em;padding-top:1em;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="crumb" aria-label="麵包屑"><a href="../">筆記與教學</a> / <a href="./">交易</a> / ROMA 概念導覽</nav>
+<nav class="toc" aria-label="目錄"><p>目錄</p><ol>
+<li><a href="#abbr">縮寫對照</a></li><li><a href="#s1">1. ROMA 回答什麼</a></li><li><a href="#s2">2. 造市商與 gamma</a></li><li><a href="#s3">3. 五個面向</a></li><li><a href="#s4">4. 機構流向</a></li><li><a href="#s5">5. 估值區間</a></li><li><a href="#s6">6. 合議與風控</a></li><li><a href="#s7">7. 哪些訊號不能信</a></li><li><a href="#s8">8. 常用指令</a></li><li><a href="#s9">9. 常用 alias</a></li>
+</ol></nav>
+<main>
+<h1>ROMA 概念導覽</h1>
+<p class="lede">ROMA 是自用的美股風控與機會監控系統。它把期權結構、機構流向、估值和持倉風險放在一起看，整理成每天的報告；要不要交易仍由人決定。</p>
+
+<section id="abbr"><h2><span class="n">0</span>縮寫對照</h2>
+<dl class="abbr">
+<dt>ROMA</dt><dd>Risk &amp; Opportunity Management Agent，風險與機會管理系統</dd>
+<dt>SG</dt><dd>SpotGamma，主要的期權數據來源</dd>
+<dt>FP</dt><dd>FlowPatrol，SG 的每日機構期權流向報告</dd>
+<dt>FN</dt><dd>Founder's Note，SG 的每日盤勢評論</dd>
+<dt>dealer</dt><dd>期權造市商，賣出或買進期權後會用股票避險</dd>
+<dt>gamma</dt><dd>股價變動時，造市商避險部位要調整多少</dd>
+<dt>CW / PW</dt><dd>Call Wall / Put Wall，call 與 put 的 gamma 最集中的價位</dd>
+<dt>ZG</dt><dd>Zero Gamma，gamma 由正轉負的分界價位</dd>
+<dt>IV / RV</dt><dd>Implied / Realized Volatility，隱含波動率 / 實現波動率</dd>
+<dt>OI</dt><dd>Open Interest，未平倉量</dd>
+<dt>NTM</dt><dd>Next Twelve Months，未來十二個月</dd>
+<dt>EPS / P/E</dt><dd>Earnings Per Share / Price-to-Earnings，每股盈餘 / 本益比</dd>
+<dt>VaR</dt><dd>Value at Risk，風險值</dd>
+<dt>QV / TP</dt><dd>Quick View / Trading Plan，關鍵價位速覽 / 週交易計畫</dd>
+</dl></section>
+
+<section id="s1"><h2><span class="n">1</span>ROMA 回答什麼</h2>
+<p>所有功能都在回答三個問題：</p>
+<ol>
+<li><strong>我現在的風險多大？</strong>看回撤、VaR、槓桿、板塊集中度，以及大盤的波動與信用環境。</li>
+<li><strong>市場結構站在哪一邊？</strong>看造市商的避險壓力、關鍵價位、波動率貴不貴、機構在買賣什麼。</li>
+<li><strong>這個價格合理嗎？</strong>看現價落在估值區間的哪一段。</li>
+</ol>
+<div class="fig"><svg viewBox="0 0 896 116" role="img" aria-label="ROMA 的流程：數據、偵測與分析、合議裁決、報告"><defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ln" d="M0 0L8 4L0 8"/></marker></defs><rect class="bx" x="5" y="20" width="160" height="76" rx="8"/><text class="t" x="85.0" y="53" text-anchor="middle">數據</text><text class="s" x="85.0" y="77" text-anchor="middle">SG、行情、宏觀、持倉</text><rect class="bx" x="247" y="20" width="160" height="76" rx="8"/><text class="t" x="327.0" y="53" text-anchor="middle">偵測與分析</text><text class="s" x="327.0" y="77" text-anchor="middle">被動警示＋主動掃描</text><rect class="hi" x="489" y="20" width="160" height="76" rx="8"/><text class="t" x="569.0" y="53" text-anchor="middle">合議裁決</text><text class="s" x="569.0" y="77" text-anchor="middle">收斂互相矛盾的訊號</text><rect class="bx" x="731" y="20" width="160" height="76" rx="8"/><text class="t" x="811.0" y="53" text-anchor="middle">報告</text><text class="s" x="811.0" y="77" text-anchor="middle">存檔，由人決定</text><path class="ln" d="M167 58H241" marker-end="url(#ar)"/><path class="ln" d="M409 58H483" marker-end="url(#ar)"/><path class="ln" d="M651 58H725" marker-end="url(#ar)"/></svg></div>
+<p>中間分成兩種工作方式。<strong>被動警示</strong>由排程自動偵測，出現異常才提醒；<strong>主動掃描</strong>是你點名一個標的，它把各面向完整算一遍。</p></section>
+
+<section id="s2"><h2><span class="n">2</span>造市商與 gamma</h2>
+<p>這是 ROMA 看市場結構的理論基礎。造市商賣出期權後不想承擔方向風險，會買賣股票避險。股價一動，避險部位就要調整，這些調整本身又會影響股價。</p>
+<ul>
+<li><strong>正 gamma</strong>：造市商跌時買、漲時賣，行情被壓住，容易盤整。</li>
+<li><strong>負 gamma</strong>：造市商跌時賣、漲時買，行情被放大，漲跌都更劇烈。</li>
+</ul>
+<p>拖動下面的現價，看它在不同位置代表什麼。這是示意圖，不是實際價位。</p>
+<div class="fig"><svg viewBox="0 0 900 128" role="img" aria-label="價格軸示意：Put Wall、Zero Gamma、Call Wall 與現價">
+<rect class="neg" x="20" y="50" width="387" height="34"/><rect class="pos" x="407" y="50" width="473" height="34"/>
+<text class="s" x="300" y="72" text-anchor="middle">負 gamma：放大波動</text><text class="s" x="560" y="72" text-anchor="middle">正 gamma：壓制波動</text>
+<path class="mk" d="M192 44V92M407 44V92M708 44V92"/>
+<text class="t" x="192" y="114" text-anchor="middle">PW</text><text class="t" x="407" y="114" text-anchor="middle">ZG</text><text class="t" x="708" y="114" text-anchor="middle">CW</text>
+<g id="px"><path class="px" d="M-9 26H9L0 44Z"/><text x="0" y="18" text-anchor="middle">現價</text></g></svg>
+<label for="sl">移動現價</label><input id="sl" type="range" min="0" max="100" value="62">
+<p id="say" aria-live="polite"></p></div>
+<div class="box"><strong>牆是機率較高的反應區，不是保證。</strong>負 gamma 只說明波動會變大，不說明往哪個方向。</div></section>
+
+<section id="s3"><h2><span class="n">3</span>五個面向</h2>
+<p><code>roma_cli scan</code> 對一個標的同時問五個問題。單看任何一個都容易誤判，所以放在同一份報告裡。</p>
+<div class="scroll"><table><thead><tr><th style="width:170px">面向</th><th style="width:270px">問的問題</th><th>怎麼想</th></tr></thead><tbody>
+<tr><td>結構評分<br><code>bias</code></td><td>期權部位整體偏多還是偏空？</td><td>把 call 與 put 的力量對比、趨勢、牆位移動等彙總成一個分數。描述現況，不預測漲跌。</td></tr>
+<tr><td>機構布局<br><code>positioning</code></td><td>機構在哪裡布局？何時適合進場？</td><td>把估值、訊號燈、持倉、水位、進場時機逐層疊起來看。</td></tr>
+<tr><td>關鍵價位<br><code>levels</code></td><td>支撐、壓力和合理波動範圍在哪？</td><td>牆位給支撐壓力，隱含波動推算一天正常會走多遠。</td></tr>
+<tr><td>波動率<br><code>vol</code></td><td>期權現在貴還是便宜？</td><td>比較 IV 與 RV。IV 明顯較高，表示期權偏貴，較有利賣方；反過來較有利買方。</td></tr>
+<tr><td>造市商動態<br><code>gex</code></td><td>造市商下一步會壓住還是放大行情？</td><td>看現價離 ZG 多遠，以及哪個牆位最可能把價格吸住。</td></tr>
+</tbody></table></div></section>
+
+<section id="s4"><h2><span class="n">4</span>機構流向</h2>
+<p>FP 列出當天的大額期權交易。ROMA 拿它與持倉、觀察清單對照，看大資金有沒有在同一個標的上活動。讀的時候要分清楚兩件事：</p>
+<ul>
+<li><strong>買或賣，不等於開倉或平倉。</strong>買進 call 可能是新的看多部位，也可能是空頭回補。要等隔天的 OI 變化才能判斷。</li>
+<li><strong>讀得懂，不等於能預測。</strong>回測過機構買賣方向，對後續漲跌沒有預測力。因此 FP 用來發現「哪裡有大單」，不用來判斷多空。</li>
+</ul></section>
+
+<section id="s5"><h2><span class="n">5</span>估值區間</h2>
+<p>市場買的是未來盈餘，所以估值用 NTM EPS：把今年與明年的盈餘預估，依財年已過去多久加權混合。</p>
+<div class="box">合理價 = NTM EPS × 基準本益比<br>等待區 = 合理價 × 折價帶（波動大的股票約 0.70 到 0.85，波動小的約 0.80 到 0.92）</div>
+<ul>
+<li><strong>只在有折扣時才感興趣。</strong>等待區是安全邊際，波動越大的股票要求折扣越深。</li>
+<li><strong>本益比保持保守。</strong>股價上漲時不調高本益比去追；只有盈餘預估真的上修，合理價才會上移。</li>
+<li><strong>估值會過期。</strong>財報公布或時間太久，就要重估。ROMA 會列出該重估的標的，但不會自己改數字。</li>
+</ul>
+<p>這個方法不適合盈餘大起大落的景氣循環股，也不適合還沒獲利的公司。</p></section>
+
+<section id="s6"><h2><span class="n">6</span>合議與風控</h2>
+<p>同一個標的常同時出現互相矛盾的訊號，例如估值便宜但結構偏空。ROMA 不把它們簡單相加，而是先歸類再裁決，並列出矛盾在哪。矛盾太多時，結論通常是「暫緩進場」。</p>
+<p>三個原則：</p>
+<ul>
+<li><strong>環境可以否決個股。</strong>利率、信用或能源出現壓力時，個股再漂亮也會降級。</li>
+<li><strong>數據過期就降權。</strong>牆位和估值都有各自的資料日期；舊數據仍會顯示，但會標明落後幾天。</li>
+<li><strong>先看總曝險，再看單筆機會。</strong>期權用等效股數計入槓桿，不能只看付了多少權利金。</li>
+</ul></section>
+
+<section id="s7"><h2><span class="n">7</span>哪些訊號不能信</h2>
+<p>ROMA 會回測自己的訊號，沒有預測力的就降級為參考資訊，或直接移除。目前已知的結論：</p>
+<div class="scroll"><table><thead><tr><th style="width:250px">訊號</th><th>實測結果與現在的用法</th></tr></thead><tbody>
+<tr><td>結構評分</td><td>對後續漲跌沒有預測力。只描述目前結構。</td></tr>
+<tr><td>FP 買賣方向</td><td>買 call 與賣 call 之後的上漲比例幾乎相同（43.9% 與 43.8%）。不列入評分。</td></tr>
+<tr><td>美債殖利率水位</td><td>只能解釋當天行情，不能當進出場訊號。</td></tr>
+<tr><td>突破 Call Wall</td><td>SG 的統計是突破後續航偏弱。等站穩再確認，不追。</td></tr>
+</tbody></table></div></section>
+
+<section id="s8"><h2><span class="n">8</span>常用指令</h2>
+<p>報告類每天早上七點有新數據時會自動跑，平常直接看存檔即可。其餘指令與參數用 <code>roma_cli -h</code> 查。</p>
+<h3>每天看盤</h3><div class="scroll"><table class="cmds"><thead><tr><th>指令</th><th>用途</th></tr></thead><tbody><tr><td><code>roma_cli report</code></td><td>整合報告：水位、持倉風險、廣度、利率、能源</td></tr><tr><td><code>roma_cli scan</code></td><td>QQQ 與 SPY 的五個面向</td></tr><tr><td><code>roma_cli scan NVDA</code></td><td>單一個股的五個面向</td></tr><tr><td><code>roma_cli scan all val</code></td><td>整個觀察清單，最便宜的排前面</td></tr><tr><td><code>roma_cli scout</code></td><td>財報或事件前的異常偵測</td></tr><tr><td><code>roma_cli fp_holdings</code></td><td>持倉與觀察清單對照機構大單</td></tr></tbody></table></div><h3>估值與宏觀</h3><div class="scroll"><table class="cmds"><thead><tr><th>指令</th><th>用途</th></tr></thead><tbody><tr><td><code>roma_cli val_watch</code></td><td>已進入折價區的標的</td></tr><tr><td><code>roma_cli val_check</code></td><td>今天哪些標的該重估</td></tr><tr><td><code>roma_cli val_refresh --syms NVDA</code></td><td>產生重估提案</td></tr><tr><td><code>roma_cli rates --both</code></td><td>美債、日債與美日利差</td></tr><tr><td><code>roma_cli vd</code> <code>roma_cli vdc</code></td><td>英文、中文博主影片轉逐字稿</td></tr><tr><td><code>roma_cli vdmacro</code></td><td>大行公開的宏觀觀點</td></tr></tbody></table></div><h3>維運</h3><div class="scroll"><table class="cmds"><thead><tr><th>指令</th><th>用途</th></tr></thead><tbody><tr><td><code>roma_cli ibapply2</code></td><td>載入最新持倉檔</td></tr><tr><td><code>roma_cli sgfetch</code></td><td>手動下載 SG 數據，約 6 到 8 分鐘</td></tr><tr><td><code>roma_cli datafresh</code></td><td>檢查數據有沒有停更</td></tr><tr><td><code>roma_cli ping</code></td><td>確認 ROMA 還在運行</td></tr><tr><td><code>roma_cli restart</code></td><td>重啟並載入最新程式碼</td></tr></tbody></table></div></section>
+
+<section id="s9"><h2><span class="n">9</span>常用 alias</h2>
+<p>alias 是在 Claude Code 對話裡輸入的代稱，不是終端機指令。ROMA 負責算出數據，alias 負責請 Claude 讀這些數據、寫成分析或存檔。</p>
+<h3>分析</h3><div class="scroll"><table class="cmds"><thead><tr><th>alias</th><th>用途</th></tr></thead><tbody><tr><td><code>TREND2 NVDA</code></td><td>讀過去幾天的掃描結果做跨日分析，快、成本低。通常先跑這個</td></tr><tr><td><code>TREND NVDA</code></td><td>即時抓多個來源深入分析，成本高。用來補最新事件</td></tr><tr><td><code>FP_TREND NVDA</code></td><td>機構流向的跨日趨勢；<code>FP_TREND ALL</code> 看全市場</td></tr><tr><td><code>FN_TREND</code></td><td>SG 每日評論與週報的跨日分析</td></tr><tr><td><code>MACRO</code></td><td>宏觀事件分析，可加來源與主題</td></tr><tr><td><code>VD2A</code></td><td>把今日博主逐字稿整理成文章</td></tr></tbody></table></div><h3>更新計畫</h3><div class="scroll"><table class="cmds"><thead><tr><th>alias</th><th>用途</th></tr></thead><tbody><tr><td><code>UTP</code></td><td>依序更新週交易計畫、關鍵價位速覽、TradingView 腳本</td></tr><tr><td><code>updateTP</code> <code>updateQV</code> <code>updatepine</code></td><td>只更新其中一項</td></tr><tr><td><code>GENBKTBL</code></td><td>產生持倉快照</td></tr></tbody></table></div><h3>存檔</h3><div class="scroll"><table class="cmds"><thead><tr><th>alias</th><th>用途</th></tr></thead><tbody><tr><td><code>SAVEST</code></td><td>個股策略；有明確價格預測時，同時記入預測帳本</td></tr><tr><td><code>SAVETR</code> <code>CHKTR</code></td><td>建立追蹤卡、回頭檢查追蹤卡</td></tr><tr><td><code>SAVEFP</code> <code>SAVEFN</code></td><td>存 FP、FN 的趨勢分析</td></tr><tr><td><code>SAVEKB</code> <code>SAVEANA</code></td><td>方法論筆記：來自 SG 用前者，其他來源用後者</td></tr><tr><td><code>SAVETODO</code> <code>CHKTODOPS2</code></td><td>建立待辦卡、盤點待開工項目</td></tr></tbody></table></div><h3>同步與其他</h3><div class="scroll"><table class="cmds"><thead><tr><th>alias</th><th>用途</th></tr></thead><tbody><tr><td><code>CPP</code></td><td>提交並推送，只包含這次對話改過的檔案</td></tr><tr><td><code>UDCP</code></td><td>更新 ROMA 文件後再 CPP</td></tr><tr><td><code>MEMSYNC</code></td><td>同步 Claude 的記憶檔，開工前與收工前各一次</td></tr><tr><td><code>GOO</code></td><td>照剛才的建議執行；<code>GOO -p A</code> 指定方案</td></tr></tbody></table></div>
+<h3>常見的搭配</h3>
+<ul>
+<li><strong>研究個股</strong>：<code>roma_cli scan NVDA</code>，接著 <code>TREND2 NVDA</code>，需要最新事件再 <code>TREND NVDA</code>，最後 <code>SAVEST</code>。</li>
+<li><strong>整理博主觀點</strong>：<code>roma_cli vdc</code>，接著 <code>VD2A</code>。</li>
+<li><strong>更新交易計畫</strong>：早上看完 <code>report</code>，再 <code>UTP</code>。</li>
+</ul>
+<div class="box">新的 FP 與 FN 下載後，<code>FP_TREND</code> 與 <code>FN_TREND</code> 目前會自動跑，結果檔名帶有 <code>AUTO</code>。</div></section>
+
+<footer>依 2026-12-29 的 ROMA 信號設計文件、估值方法論與 alias 公約整理，對應 v7.66。</footer>
+</main></div>
+<script>
+const sl=document.getElementById("sl"),px=document.getElementById("px"),say=document.getElementById("say");
+const Z=[[20,"跌破 Put Wall","主要支撐失守，仍在負 gamma 區，波動偏大。這裡常是超賣狀態，不能直接推論會加速下跌，所以不適合追空。"],
+[45,"Put Wall 與 Zero Gamma 之間","負 gamma 區。避險買賣會放大漲跌，部位宜小，停損要留更寬的空間。下方的 Put Wall 是可能的支撐。"],
+[80,"Zero Gamma 與 Call Wall 之間","正 gamma 區。避險買賣會壓住波動，行情較容易來回整理。上方的 Call Wall 是可能的壓力。"],
+[101,"突破 Call Wall","越過主要壓力。統計上突破後的續航偏弱，先等站穩，或等 Call Wall 跟著上移再確認。"]];
+function draw(){const v=+sl.value;px.setAttribute("transform","translate("+(20+v*8.6)+" 0)");const z=Z.find(a=>v<a[0]);say.replaceChildren(Object.assign(document.createElement("strong"),{textContent:z[1]+"："}),z[2])}
+sl.oninput=draw;draw();
+</script>
+</body>
+</html>
