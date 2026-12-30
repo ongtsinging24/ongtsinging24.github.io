@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJI Neo 2 與 Avata 2 兩天課程筆記</title>
+<meta name="description" content="依兩天課綱整理的 DJI Neo 2 與 Avata 2 飛行筆記：兩台飛機與 N3、Goggles 3 的差別、返航點與自動返航、8 字與密林穿越的互動航線圖、照片座標換算、失聯處理與找飛機，以及可勾選的檢查表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFCFD; --ink:#1B2830; --muted:#566873; --rule:#D5DFE4;
+  --code-bg:#EAF0F3; --accent:#1F6F8B; --accent-soft:#DFEEF4;
+  --warn:#9A5418; --warn-soft:#F7EADD;
+  --bad:#A6374B; --bad-soft:#F6E1E5;
+  --ok:#1F6B4A; --ok-soft:#DDF0E5;
+  --bar:#4E7A3A; --bar-track:#E3E9E4;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10171B; --ink:#E0E9ED; --muted:#98A9B2; --rule:#2A373E;
+    --code-bg:#1A242A; --accent:#7CC3DC; --accent-soft:#17303A;
+    --warn:#E0A56A; --warn-soft:#3A2A1A;
+    --bad:#E58B9B; --bad-soft:#3A1E25;
+    --ok:#7FCFA5; --ok-soft:#1B3328;
+    --bar:#9CC686; --bar-track:#26302A;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10171B; --ink:#E0E9ED; --muted:#98A9B2; --rule:#2A373E;
+  --code-bg:#1A242A; --accent:#7CC3DC; --accent-soft:#17303A;
+  --warn:#E0A56A; --warn-soft:#3A2A1A;
+  --bad:#E58B9B; --bad-soft:#3A1E25;
+  --ok:#7FCFA5; --ok-soft:#1B3328;
+  --bar:#9CC686; --bar-track:#26302A;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.75}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;row-gap:16px;max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+.crumb{grid-column:1/-1;font-size:13.5px;color:var(--muted)}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.crumb .sep{margin:0 6px}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:14px;line-height:1.6}
+nav.toc p{margin:0 0 8px;color:var(--muted);font-weight:500}
+nav.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule)}
+nav.toc a{display:block;padding:4px 0 4px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--ink);border-left-color:var(--accent)}
+main{max-width:78ch;min-width:0}
+h1{font-size:2rem;line-height:1.3;margin:0 0 .4em;font-weight:700}
+.lede{color:var(--muted);margin:0 0 2.2em}
+h2{font-size:1.35rem;margin:2.6em 0 .7em;padding-top:.6em;border-top:1px solid var(--rule);font-weight:700}
+h2 .n{color:var(--accent);font-family:var(--mono);font-weight:600;margin-right:.5em}
+h3{font-size:1.05rem;margin:1.8em 0 .5em;font-weight:700}
+p,li{margin:.6em 0}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:3px}
+.scroll{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;font-size:15px;margin:1em 0}
+dl.abbr dt{font-family:var(--mono);font-weight:600}
+dl.abbr dd{margin:0;color:var(--muted)}
+.warn,.ok,.note-box,.bad-box{padding:12px 16px;border-radius:0 6px 6px 0;margin:1.2em 0}
+.warn{background:var(--warn-soft);border-left:3px solid var(--warn)}
+.warn strong{color:var(--warn)}
+.bad-box{background:var(--bad-soft);border-left:3px solid var(--bad)}
+.bad-box strong{color:var(--bad)}
+.ok{background:var(--ok-soft);border-left:3px solid var(--ok)}
+.ok strong{color:var(--ok)}
+.note-box{background:var(--accent-soft);border-left:3px solid var(--accent)}
+.yes{color:var(--ok);font-weight:600} .no{color:var(--bad);font-weight:600} .mid{color:var(--warn);font-weight:600}
+.stars{font-family:var(--mono);letter-spacing:1px;white-space:nowrap}
+.cap{font-size:13.5px;color:var(--muted);margin:.4em 0 1.4em}
+
+main{max-width:86ch}
+ol.steps{padding-left:1.4em}
+figure{margin:1.4em 0;border:1px solid var(--rule);border-radius:8px;padding:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:10px}
+svg text{font-family:var(--sans);fill:var(--ink);font-size:14px}
+svg .t2{fill:var(--muted);font-size:12.5px}
+svg .b{font-weight:700}
+svg .body{fill:var(--code-bg);stroke:var(--muted);stroke-width:1.5}
+svg .part{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+svg .lead{stroke:var(--muted);stroke-width:1;fill:none}
+svg .cov{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .blind{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.2;stroke-dasharray:5 4}
+svg .acc{stroke:var(--accent);stroke-width:3;fill:none}
+svg .fing{fill:#F07A1A;fill-opacity:.85;stroke:#A84E06;stroke-width:1.5}
+svg .lock{fill:#F07A1A;stroke:#A84E06;stroke-width:1.5}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin:1.4em 0;border-top:2px solid var(--ink)}
+.facts div{padding:10px 0;border-bottom:1px solid var(--rule)}
+.facts b{display:block;font-size:1.25rem;line-height:1.4}
+.facts span{font-size:13.5px;color:var(--muted)}
+ul.chk{list-style:none;padding:0;margin:1em 0}
+ul.chk li{margin:0;border-bottom:1px solid var(--rule)}
+ul.chk label{display:grid;grid-template-columns:20px 1fr;gap:12px;padding:9px 4px;cursor:pointer}
+ul.chk input{width:18px;height:18px;margin:5px 0 0;accent-color:var(--accent)}
+ul.chk input:checked+span{color:var(--muted);text-decoration:line-through}
+.chkbar{display:flex;gap:16px;align-items:center;font-size:14px;color:var(--muted)}
+button{font:inherit;font-size:14px;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:6px;padding:4px 12px;cursor:pointer}
+button:hover{background:var(--accent-soft)} button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code,dl.abbr dt{font-family:"JetBrains Mono","Noto Sans TC","Microsoft JhengHei",monospace}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.ctl{display:grid;grid-template-columns:auto minmax(120px,1fr) 17em;gap:14px;align-items:center;margin:10px 0}
+.ctl input{width:100%;accent-color:var(--accent)} .ctl output{font-size:14px}
+#tip{font-size:15px;border-top:1px solid var(--rule);padding-top:10px}
+.conv{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;margin:1em 0}
+.conv label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+.conv input{width:100%;font:inherit;font-family:var(--mono);font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--muted);border-radius:6px;padding:7px 10px}
+.conv p{margin:.6em 0 0;min-height:1.75em} .conv b{font-family:var(--mono);margin-right:12px}
+@media (max-width:860px){
+  .ctl{grid-template-columns:auto 1fr} .ctl output{grid-column:1/-1}
+  .wrap{grid-template-columns:1fr;gap:16px;padding:24px 16px 60px}
+  nav.toc{position:static;border-bottom:1px solid var(--rule);padding-bottom:16px}
+  h1{font-size:1.6rem}
+  .facts{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="crumb" aria-label="麵包屑"><a href="../../">筆記與教學</a><span class="sep">/</span><a href="../">戶外</a><span class="sep">/</span>Neo 2 與 Avata 2 兩天課程</nav>
+<nav class="toc" aria-label="目錄"><p>目錄</p><ol><li><a href="#abbr">縮寫說明</a></li><li><a href="#s1">1. 先記住這三件事</a></li><li><a href="#s2">2. 兩天上什麼</a></li><li><a href="#s3">3. Neo 2 和 Avata 2 差在哪</a></li><li><a href="#s4">4. 眼鏡：N3 和 Goggles 3</a></li><li><a href="#s5">5. 起飛前：空域與 H 點</a></li><li><a href="#s6">6. 自動返航</a></li><li><a href="#s7">7. 飛行練習</a></li><li><a href="#s8">8. 格式化、拍照、錄影</a></li><li><a href="#s9">9. 傳到手機、找座標</a></li><li><a href="#s10">10. 失聯與找飛機</a></li><li><a href="#s11">11. 一鍵成片與作業</a></li><li><a href="#s12">12. 檢查表</a></li><li><a href="#s13">13. 台灣法規</a></li><li><a href="#s14">14. 資料來源</a></li></ol></nav>
+<main>
+<h1>DJI Neo 2 與 Avata 2 兩天課程筆記</h1>
+<p class="lede">照兩天的課綱整理，上課前預習、課後複習都能用。這是<a href="avata-360-beginner-guide.html">Avata 360 新手操作與練習</a>的姊妹篇：搖桿的握法、扳機和小搖桿圖解在那一篇，這裡只寫兩台飛機不同的地方，以及課程多教的返航、穿樹、座標和找飛機。</p>
+<section id="abbr">
+<h2><span class="n">0</span>縮寫說明</h2>
+<dl class="abbr"><dt>FPV</dt><dd>First Person View，第一人稱視角飛行，戴眼鏡看即時畫面操控</dd><dt>RTH</dt><dd>Return to Home，自動返航</dd><dt>H 點</dt><dd>Home Point，返航點，自動返航時飛機要回去的位置</dd><dt>GNSS</dt><dd>Global Navigation Satellite System，衛星定位，GPS 是其中一種</dd><dt>N3、G3</dt><dd>DJI Goggles N3 與 Goggles 3，兩款飛行眼鏡</dd><dt>EXIF</dt><dd>Exchangeable Image File Format，照片檔內附的拍攝資訊，包含時間和座標</dd><dt>lux</dt><dd>勒克斯，照度單位</dd></dl>
+</section>
+
+<section id="s1">
+<h2><span class="n">1</span>先記住這三件事</h2>
+<ol class="steps"><li><strong>Avata 2 沒有避障。</strong>往前飛時，前面有樹、有牆，它都不會自己停。Neo 2 有全向避障，但細樹枝和電線一樣看不到。</li><li><strong>看到或聽到「返航點已更新」再飛遠。</strong>沒有這句提示，自動返航可能回錯地方，或根本無法返航。</li><li><strong>有疑慮就按橘色鎖定鍵 1 下。</strong>飛機會煞停懸停，再按 1 下恢復操控。兩台的操作相同。</li></ol>
+<div class="bad-box"><strong>不要連按 4 下：</strong>Neo 2 飛行中連按 4 下鎖定鍵會停槳，直接墜落。Avata 2 出廠預設只在偵測到嚴重故障時才會停槳，但設定可以改，借來的機器不要假設沒改過。</div>
+</section>
+
+<section id="s2">
+<h2><span class="n">2</span>兩天上什麼</h2>
+<p>第一天約 4.5 小時，重點是認識裝備、起降和返航。第二天約 4 小時 35 分，重點是穿樹、拍照，以及失聯時怎麼處理。</p>
+<figure><svg viewBox="0 0 840 170" role="img" aria-label="兩天課程時間分配"><text x="6" y="43" class="b">D1</text><rect x="50.0" y="14" width="169.0" height="46" rx="4" fill="var(--code-bg)" stroke="var(--muted)" stroke-width=".8"/><text x="134.5" y="42" text-anchor="middle" style="font-size:13px">開場</text><rect x="221.0" y="14" width="83.5" height="46" rx="4" fill="var(--code-bg)" stroke="var(--muted)" stroke-width=".8"/><text x="262.8" y="42" text-anchor="middle" style="font-size:13px">裝備</text><rect x="306.5" y="14" width="83.5" height="46" rx="4" fill="var(--accent)" stroke="var(--muted)" stroke-width=".8"/><text x="348.2" y="42" text-anchor="middle" style="font-size:13px;fill:var(--bg);font-weight:700">起降 8字</text><rect x="392.0" y="14" width="126.2" height="46" rx="4" fill="var(--code-bg)" stroke="var(--muted)" stroke-width=".8"/><text x="455.1" y="42" text-anchor="middle" style="font-size:13px">空域 眼鏡</text><rect x="520.2" y="14" width="211.8" height="46" rx="4" fill="var(--accent-soft)" stroke="var(--muted)" stroke-width=".8"/><text x="626.1" y="42" text-anchor="middle" style="font-size:13px">返航、高低空、Z 字</text><rect x="734.0" y="14" width="83.5" height="46" rx="4" fill="var(--code-bg)" stroke="var(--muted)" stroke-width=".8"/><text x="775.8" y="42" text-anchor="middle" style="font-size:13px">清潔</text><text x="6" y="111" class="b">D2</text><rect x="50.0" y="82" width="55.0" height="46" rx="4" fill="var(--code-bg)" stroke="var(--muted)" stroke-width=".8"/><rect x="107.0" y="82" width="83.5" height="46" rx="4" fill="var(--accent)" stroke="var(--muted)" stroke-width=".8"/><text x="148.8" y="110" text-anchor="middle" style="font-size:13px;fill:var(--bg);font-weight:700">8字 Z字</text><rect x="192.5" y="82" width="83.5" height="46" rx="4" fill="var(--code-bg)" stroke="var(--muted)" stroke-width=".8"/><text x="234.2" y="110" text-anchor="middle" style="font-size:13px">格式化</text><rect x="278.0" y="82" width="169.0" height="46" rx="4" fill="var(--accent)" stroke="var(--muted)" stroke-width=".8"/><text x="362.5" y="110" text-anchor="middle" style="font-size:13px;fill:var(--bg);font-weight:700">繞圈、穿樹、拍照</text><rect x="449.0" y="82" width="169.0" height="46" rx="4" fill="var(--code-bg)" stroke="var(--muted)" stroke-width=".8"/><text x="533.5" y="110" text-anchor="middle" style="font-size:13px">座標、失聯、成片</text><rect x="620.0" y="82" width="169.0" height="46" rx="4" fill="var(--accent)" stroke="var(--muted)" stroke-width=".8"/><text x="704.5" y="110" text-anchor="middle" style="font-size:13px;fill:var(--bg);font-weight:700">飛行與拍照</text><rect x="791.0" y="82" width="40.8" height="46" rx="4" fill="var(--code-bg)" stroke="var(--muted)" stroke-width=".8"/><text x="50" y="160" class="t2" text-anchor="middle">0 h</text><path d="M50 136v8" stroke="var(--muted)"/><text x="221" y="160" class="t2" text-anchor="middle">1 h</text><path d="M221 136v8" stroke="var(--muted)"/><text x="392" y="160" class="t2" text-anchor="middle">2 h</text><path d="M392 136v8" stroke="var(--muted)"/><text x="563" y="160" class="t2" text-anchor="middle">3 h</text><path d="M563 136v8" stroke="var(--muted)"/><text x="734" y="160" class="t2" text-anchor="middle">4 h</text><path d="M734 136v8" stroke="var(--muted)"/></svg><figcaption>長度依課綱時數繪製。實心藍色是整段練習，淡藍色是示範和練習合併的一段，灰色是說明與其他。</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>天</th><th>課綱項目</th><th class="num">時間</th><th>先看哪一節</th></tr></thead><tbody>
+<tr><td>D1</td><td>開場、上午重點</td><td class="num">1 h</td><td>—</td></tr>
+<tr><td>D1</td><td>兩人一組領設備，裝備介紹，Neo 2 與 Avata 2 基本操作示範</td><td class="num">0.5 h</td><td><a href="#s3">第 3 節</a></td></tr>
+<tr><td>D1</td><td>練習：起降、目視 8 字</td><td class="num">0.5 h</td><td><a href="#s7">第 7 節</a></td></tr>
+<tr><td>D1</td><td>空域查詢，飛機、搖桿、眼鏡功能，N3 與 G3 差異，兩台飛機差異</td><td class="num">0.75 h</td><td><a href="#s3">第 3</a>、<a href="#s4">4</a>、<a href="#s5">5 節</a></td></tr>
+<tr><td>D1</td><td>起飛前關鍵事項（H 點刷新）、自動返航；示範與練習高低空、低空 Z 字</td><td class="num">1.25 h</td><td><a href="#s5">第 5</a>、<a href="#s6">6</a>、<a href="#s7">7 節</a></td></tr>
+<tr><td>D1</td><td>清潔維護、課後反饋</td><td class="num">0.5 h</td><td><a href="#s12">第 12 節</a></td></tr>
+<tr><td>D2</td><td>開場、課程重點</td><td class="num">20 min</td><td>—</td></tr>
+<tr><td>D2</td><td>練習：8 字、Z 字、高低空</td><td class="num">0.5 h</td><td><a href="#s7">第 7 節</a></td></tr>
+<tr><td>D2</td><td>格式化飛機與眼鏡、拍照錄影切換、密林穿越示範</td><td class="num">0.5 h</td><td><a href="#s7">第 7</a>、<a href="#s8">8 節</a></td></tr>
+<tr><td>D2</td><td>練習：高空平飛公園一圈、低空 Z 字、密林穿越、拍照至少 5 張</td><td class="num">1 h</td><td><a href="#s7">第 7</a>、<a href="#s8">8 節</a></td></tr>
+<tr><td>D2</td><td>下載到手機、提取座標、失聯應對、找回飛機、一鍵成片、課後作業</td><td class="num">1 h</td><td><a href="#s9">第 9</a>、<a href="#s10">10</a>、<a href="#s11">11 節</a></td></tr>
+<tr><td>D2</td><td>練習飛行與拍照</td><td class="num">1 h</td><td><a href="#s7">第 7 節</a></td></tr>
+<tr><td>D2</td><td>清潔維護、課後反饋</td><td class="num">15 min</td><td><a href="#s12">第 12 節</a></td></tr></tbody></table></div>
+<div class="note-box"><strong>兩人一組怎麼分工：</strong>一人飛，另一人當觀察員，看著飛機本體、注意行人，並負責喊停。換手時先降落、停馬達，再交搖桿和眼鏡。</div>
+</section>
+
+<section id="s3">
+<h2><span class="n">3</span>Neo 2 和 Avata 2 差在哪</h2>
+<p>兩台都能用穿越搖桿 3 飛，按鍵和扳機的操作相同。差別在於飛機會不會幫你避開障礙物，以及速度。</p>
+<figure><svg viewBox="0 0 760 310" role="img" aria-label="Neo 2 有全向避障；Avata 2 沒有避障，後方與下方的視覺系統只用於定位">
+<g transform="translate(190 175)"><circle class="cov" r="105"/><g><rect x="-13" y="-30" width="26" height="60" rx="6" class="part"/><circle cx="-28" cy="-20" r="14" class="part"/><circle cx="28" cy="-20" r="14" class="part"/><circle cx="-28" cy="20" r="14" class="part"/><circle cx="28" cy="20" r="14" class="part"/><path d="M0 -46l-7 12h14z" fill="var(--ink)"/></g></g>
+<text x="190" y="24" class="b" text-anchor="middle" style="font-size:16px">Neo 2：全向避障</text><text x="190" y="46" class="t2" text-anchor="middle">普通檔有效；運動檔和花式飛行時關閉</text>
+<g transform="translate(570 175)"><circle class="blind" r="105"/><path d="M0 0L-66 82A105 105 0 0 0 66 82Z" fill="var(--code-bg)" stroke="var(--muted)" stroke-dasharray="3 3"/><g><rect x="-13" y="-30" width="26" height="60" rx="6" class="part"/><circle cx="-28" cy="-20" r="14" class="part"/><circle cx="28" cy="-20" r="14" class="part"/><circle cx="-28" cy="20" r="14" class="part"/><circle cx="28" cy="20" r="14" class="part"/><path d="M0 -46l-7 12h14z" fill="var(--ink)"/></g><text x="0" y="-66" text-anchor="middle" class="b">無避障</text><text x="0" y="76" text-anchor="middle" class="t2">只供定位</text></g>
+<text x="570" y="24" class="b" text-anchor="middle" style="font-size:16px">Avata 2：沒有避障</text><text x="570" y="46" class="t2" text-anchor="middle">後方、下方的視覺系統只幫它停穩</text>
+</svg><figcaption>俯視示意，三角形是機頭。扇形只表示方向，不是實際感測角度。</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>項目</th><th>Neo 2</th><th>Avata 2</th></tr></thead><tbody>
+<tr><td>避障</td><td><span class="yes">全向</span>，加上前方雷射測距</td><td><span class="no">沒有</span></td></tr>
+<tr><td>起飛重量</td><td>151 g；裝圖傳模組 160 g</td><td>約 377 g</td></tr>
+<tr><td>普通檔最高速度</td><td>8 m/s（約 29 km/h）</td><td>8 m/s（約 29 km/h）</td></tr>
+<tr><td>運動檔最高速度</td><td>12 m/s</td><td>16 m/s</td></tr>
+<tr><td>運動檔煞車距離</td><td>至少留 20 m</td><td>至少留 30 m</td></tr>
+<tr><td>最長飛行時間</td><td>約 19 分，裝保護罩約 17 分</td><td>約 23 分</td></tr>
+<tr><td>抗風</td><td>10.7 m/s，5 級</td><td>10.7 m/s，5 級</td></tr>
+<tr><td>感光元件</td><td>1/2 吋</td><td>1/1.3 吋</td></tr>
+<tr><td>照片</td><td>1200 萬像素</td><td>1200 萬像素</td></tr>
+<tr><td>儲存</td><td>內建 49 GB，沒有記憶卡槽</td><td>內建 46 GB，可加 microSD</td></tr>
+<tr><td>不用眼鏡能飛嗎</td><td>可以：手掌起降、手機、一般遙控器</td><td>不行，一定要眼鏡</td></tr>
+<tr><td>自然人要註冊嗎</td><td>未滿 250 g，不用</td><td><strong>要</strong></td></tr></tbody></table></div>
+<p class="cap">飛行時間是官方的無風實驗值，實際會短一些。註冊規定見<a href="#s13">第 13 節</a>。</p>
+<ul><li><strong>Neo 2 要裝圖傳模組</strong>才能搭配眼鏡和搖桿。起飛前輕拉一下，確認裝牢。</li><li><strong>Avata 2 第一次飛是新手模式</strong>，最快只有 1 m/s。覺得飛不快時，先看是不是還在新手模式：<code>設定 &gt; 操控 &gt; 新手模式</code>。</li><li><strong>花式飛行的「空翻」是整台飛機翻過去</strong>，不像 Avata 360 只翻畫面。Neo 2 開啟花式飛行後，避障也會關閉。課堂上不要自己打開。</li></ul>
+<div class="warn"><strong>從 Neo 2 換到 Avata 2 時最容易撞：</strong>習慣了 Neo 2 會自己停，換機後會不自覺飛得太近。換機後先練 5 次煞停，再開始飛航線。</div>
+</section>
+
+<section id="s4">
+<h2><span class="n">4</span>眼鏡：N3 和 Goggles 3</h2>
+<p>兩款都能搭配 Neo 2、Avata 2 和穿越搖桿 3。最大的差別是 <strong>N3 看不到實景</strong>，想看周圍只能摘下來。</p>
+<div class="scroll"><table><thead><tr><th>項目</th><th>N3</th><th>Goggles 3</th></tr></thead><tbody>
+<tr><td>看周圍（實景）</td><td><span class="no">沒有</span>，要摘眼鏡</td><td><span class="yes">有</span>，撥輪連按 2 下切換</td></tr>
+<tr><td>近視的人</td><td>直接戴自己的眼鏡</td><td>轉鏡片調整，遠視 200 度到近視 600 度</td></tr>
+<tr><td>瞳距</td><td>不用調</td><td>要調，56–72 mm</td></tr>
+<tr><td>螢幕</td><td>一整塊 3.5 吋，1080p</td><td>左右各一塊 0.49 吋，1080p</td></tr>
+<tr><td>視角</td><td>54°，畫面比較大</td><td>44°</td></tr>
+<tr><td>更新率</td><td>最高 60 Hz</td><td>最高 100 Hz</td></tr>
+<tr><td>重量</td><td>536 g，含電池和頭帶</td><td>約 470 g，含電池</td></tr>
+<tr><td>續航</td><td>約 2.7 小時</td><td>約 3 小時</td></tr>
+<tr><td>分享畫面到手機</td><td>接傳輸線</td><td>接傳輸線或 Wi-Fi</td></tr></tbody></table></div>
+<ul><li><strong>戴 N3 要看周圍：</strong>先按鎖定鍵 1 下煞停，再摘眼鏡。順序不要反過來。</li><li><strong>眼鏡鏡片不要對著太陽</strong>，放在桌上時也一樣，螢幕會燒壞。</li><li><strong>用 Goggles 3 的人先調度數：</strong>調到選單文字清楚才起飛。散光或超過範圍，請先問助教。</li></ul>
+</section>
+
+<section id="s5">
+<h2><span class="n">5</span>起飛前：空域與 H 點</h2>
+<h3>查空域</h3>
+<p>手機安裝民航局的 <a href="https://apps.apple.com/us/app/-/id1498896499">Drone Map 無人機行動服務</a>，或用<a href="https://dronegis.caa.gov.tw/portal/apps/webappviewer/index.html?id=807bd21438ba4208b4a7e28569fe41aa">網頁版空域地圖</a>。</p>
+<ol class="steps"><li>輸入地址、座標，或直接點地圖，找到起飛點。</li><li>看有沒有落在禁航區、限航區、機場周邊，或縣市政府公告的區域。</li><li>整條路線都要查，不是只查起飛點。</li><li>公園、校園、風景區另外問管理單位。地圖沒有標，不代表可以飛。</li></ol>
+<p class="cap">圖資會變動，每次飛之前都要重查。內容與公告不同時，以公告為準。</p>
+<h3 id="home">H 點刷新：等這一句提示</h3>
+<p>飛機要收到夠強的衛星訊號，才會記下返航點。沒記到就起飛，自動返航就靠不住。</p>
+<div class="scroll"><table><thead><tr><th></th><th>Neo 2</th><th>Avata 2</th></tr></thead><tbody>
+<tr><td><strong>什麼時候記錄</strong></td><td>起飛時衛星訊號良好，就記下起飛位置</td><td>開機後訊號第一次變強時先記一次；起飛時訊號夠強，再記一次</td></tr>
+<tr><td><strong>怎麼確認</strong></td><td>提示「返航點已更新」</td><td>眼鏡顯示「返航點已更新」，機身綠燈快閃</td></tr>
+<tr><td><strong>換位置後</strong></td><td colspan="2">人走到別處，返航點不會跟著人走。要手動更新，或重新起飛</td></tr></tbody></table></div>
+<ol class="steps"><li>飛機放在空曠處，上方沒有樹。大樓旁、樹下、鐵皮屋旁都不適合。</li><li>開機後等衛星圖示變白色，再啟動馬達。</li><li>起飛到約 1.2 m，<strong>先懸停，等提示出現</strong>。</li><li>看眼鏡上的 H 標記，方向要對，距離要接近 0 m。</li><li>距離明顯不對，就降落，等訊號變好再重來。</li></ol>
+</section>
+
+<section id="s6">
+<h2><span class="n">6</span>自動返航</h2>
+<p><strong>啟動：</strong>長按模式鍵。<strong>取消：</strong>短按鎖定鍵。飛機怎麼回來，要看它離 H 點多遠。</p>
+<figure><svg viewBox="0 0 840 400" role="img" aria-label="Avata 2 在 5 公尺內直接降落，5 到 20 公尺以目前高度直飛，超過 20 公尺先升到返航高度；Neo 2 在 5 公尺內直接降落，5 到 50 公尺以目前高度返航，超過 50 公尺依設定的路線或高度返航">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>
+<text x="20" y="24" class="b" style="font-size:16px">Avata 2</text>
+<path d="M60 160H810" stroke="var(--ink)" stroke-width="1.5"/>
+<path d="M150 40V160M360 40V160" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="80" y="153" text-anchor="middle" class="b">H</text>
+<path class="acc" marker-end="url(#ah)" d="M115 90V148"/>
+<circle cx="115" cy="84" r="6" fill="var(--ink)"/>
+<path class="acc" marker-end="url(#ah)" d="M322 110H172"/><circle cx="330" cy="110" r="6" fill="var(--ink)"/>
+<path d="M240 160V96" stroke="var(--ok)" stroke-width="5"/><circle cx="240" cy="90" r="17" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/>
+<path class="acc" marker-end="url(#ah)" d="M740 122V56H380"/><circle cx="740" cy="128" r="6" fill="var(--ink)"/>
+<path d="M560 160V106" stroke="var(--ok)" stroke-width="5"/><circle cx="560" cy="98" r="17" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/>
+<text x="105" y="184" text-anchor="middle" class="t2">5 m 內</text><text x="255" y="184" text-anchor="middle" class="t2">5–20 m</text><text x="585" y="184" text-anchor="middle" class="t2">超過 20 m</text>
+<text x="105" y="204" text-anchor="middle">直接降落</text><text x="255" y="204" text-anchor="middle" style="fill:var(--bad);font-weight:700">目前高度直飛，會撞樹</text><text x="585" y="204" text-anchor="middle">先升到返航高度，再飛回來</text>
+<path d="M20 222H820" stroke="var(--rule)"/>
+<text x="20" y="248" class="b" style="font-size:16px">Neo 2</text>
+<path d="M60 350H810" stroke="var(--ink)" stroke-width="1.5"/>
+<path d="M150 250V350M480 250V350" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="80" y="343" text-anchor="middle" class="b">H</text>
+<path class="acc" marker-end="url(#ah)" d="M115 288V338"/><circle cx="115" cy="282" r="6" fill="var(--ink)"/>
+<path class="acc" marker-end="url(#ah)" d="M442 312C390 312 370 264 315 264S240 312 172 312"/><circle cx="450" cy="312" r="6" fill="var(--ink)"/>
+<path d="M315 350V304" stroke="var(--ok)" stroke-width="5"/><circle cx="315" cy="297" r="17" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/>
+<path class="acc" marker-end="url(#ah)" d="M760 314V268H500"/><circle cx="760" cy="320" r="6" fill="var(--ink)"/>
+<text x="105" y="372" text-anchor="middle" class="t2">5 m 內</text><text x="315" y="372" text-anchor="middle" class="t2">5–50 m</text><text x="645" y="372" text-anchor="middle" class="t2">超過 50 m</text>
+<text x="105" y="392" text-anchor="middle">直接降落</text><text x="315" y="392" text-anchor="middle">目前高度返航，光線夠會繞開</text><text x="645" y="392" text-anchor="middle">依設定的返航高度返航</text>
+</svg><figcaption>側面示意，距離沒有按比例。Neo 2 畫的是返航路線設為「設定高度」；設為「最佳路線」且光線足夠時，它會自己規劃高度和路徑。</figcaption></figure>
+<div class="bad-box"><strong>Avata 2 離 H 點 20 m 內，不要在樹旁按返航：</strong>它會用目前高度直線飛回來，而且不會避開中間的樹。先手動升到樹梢以上，或直接自己飛回來。超過 20 m 時它會先往上升，所以頭頂有樹枝時也不能按。</div>
+<h3>返航高度怎麼設</h3>
+<p>在 <code>設定 &gt; 安全</code> 裡設定。起飛前看一圈，找出範圍內最高的樹或建築，返航高度要比它高，並留一段餘裕。例如最高的樹約 15 m，可以設 30 m。法規上限是離地 120 m。</p>
+<h3>另外兩種會自動觸發的返航</h3>
+<ul><li><strong>低電量：</strong>電量只夠飛回來時，眼鏡會提示返航。取消提示再繼續飛，之後可能在半路強制下降，而且不能取消。強制下降時仍可控制水平方向，把它移到空地上方。</li><li><strong>失聯：</strong>前提是失聯行為設為「返航」，詳見<a href="#s10">第 10 節</a>。</li></ul>
+<p>返航途中要一直看著飛機。快到 H 點時，可以按鎖定鍵取消返航，再自己降落。</p>
+</section>
+
+<section id="s7">
+<h2><span class="n">7</span>飛行練習</h2>
+<p>選一條航線，按播放或拖曳滑桿。俯視圖的下方是你站的位置，三角形是機頭。</p>
+<figure id="drill">
+<div class="tabs" role="group" aria-label="選擇航線"><button type="button" data-p="eight" aria-pressed="true">8 字</button><button type="button" data-p="zed" aria-pressed="false">Z 字</button><button type="button" data-p="loop" aria-pressed="false">高空繞一圈</button><button type="button" data-p="wood" aria-pressed="false">密林穿越</button></div>
+<svg viewBox="0 0 760 420" role="img" aria-label="練習航線俯視動畫">
+<g id="trees"></g>
+<path id="trk" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="7 6"/>
+<path id="done" fill="none" stroke="var(--accent)" stroke-width="4"/>
+<g id="dr"><circle r="25" id="halo" fill="var(--accent-soft)" fill-opacity=".85"/><g transform="rotate(90) scale(.62)"><g><rect x="-13" y="-30" width="26" height="60" rx="6" class="part"/><circle cx="-28" cy="-20" r="14" class="part"/><circle cx="28" cy="-20" r="14" class="part"/><circle cx="-28" cy="20" r="14" class="part"/><circle cx="28" cy="20" r="14" class="part"/><path d="M0 -46l-7 12h14z" fill="var(--ink)"/></g></g></g>
+<circle cx="380" cy="392" r="9" fill="var(--ink)"/><text x="398" y="397" class="b">你站在這裡</text>
+</svg>
+<div class="ctl"><button type="button" id="play">播放</button><input type="range" id="pos" min="0" max="1000" value="0" aria-label="航線位置"><output id="face"></output></div>
+<div id="tip"></div>
+</figure>
+<h3>目視 8 字：左右會顛倒</h3>
+<p>第一天的 8 字是<strong>目視</strong>練習，看的是飛機本體，不是眼鏡畫面。機頭朝外時，搖桿往左傾，飛機就往你的左邊轉。機頭朝向你時，同樣往左傾，看起來卻是往你的右邊轉。上面的動畫會標出哪一段會顛倒。</p>
+<ul><li><strong>搞混時</strong>先按鎖定鍵煞停，原地轉到機頭朝外，再繼續飛。</li><li><strong>一個好記的方法：</strong>想像自己坐在飛機裡，左右以機頭為準。</li><li><strong>眼鏡也要開機，</strong>放在身邊 3 m 內。搖桿的訊號要經過眼鏡，才會傳到飛機。</li><li>戴上眼鏡後，畫面永遠是機頭方向，就沒有顛倒的問題。</li></ul>
+<h3>高空和低空</h3>
+<div class="scroll"><table><thead><tr><th></th><th>低空</th><th>高空</th></tr></thead><tbody>
+<tr><td>看起來的速度</td><td>很快，地面細節一直掠過</td><td>很慢，容易不知不覺飛太快、飛太遠</td></tr>
+<tr><td>主要風險</td><td>撞樹、撞人、撞地面起伏</td><td>風比較大，回程可能逆風、更耗電</td></tr>
+<tr><td>看哪裡</td><td>離地高度、前方障礙物</td><td>H 距離、電量、訊號</td></tr>
+<tr><td>建議</td><td>速度放慢，轉彎前先減速</td><td>先往逆風方向飛，回程順風</td></tr></tbody></table></div>
+<p>眼鏡上的高度是<strong>相對起飛點</strong>，不是離腳下地面的高度。往坡上飛時，數字沒變，實際上可能已經快碰到地面。</p>
+<h3>密林穿越</h3>
+<p>樹林同時有三個問題：細樹枝連 Neo 2 也看不到，樹冠會擋住衛星訊號，樹幹會擋住圖傳訊號。</p>
+<ol class="steps"><li><strong>先用走的：</strong>沿路線走一趟，看清楚垂下的樹枝、藤蔓和電線，選好入口、出口和中途可以降落的空地。</li><li><strong>設定：</strong>普通檔，關閉花式飛行。電量充足再進去，不要用最後一段電。</li><li><strong>問清楚失聯行為要設什麼：</strong>設成返航時，飛機在樹下可能往上升，撞到樹冠。我的看法是樹林裡設「懸停」比較合適，人可以走近讓訊號恢復。先和助教確認，<strong>飛完要改回返航</strong>。</li><li><strong>入口前先懸停：</strong>對準間隙中央，確定畫面清楚、沒有警告。</li><li><strong>慢慢直線通過：</strong>眼睛看間隙，不要盯著樹幹。要轉彎就先停下來轉。</li><li><strong>不要後退：</strong>退路看不到。需要回頭時，先煞停，原地轉 180 度，再往前飛。</li><li><strong>觀察員站在看得到出口的地方，</strong>不要站在航線上。</li></ol>
+<div class="warn"><strong>畫面開始卡頓就停：</strong>按鎖定鍵懸停，等畫面恢復，再沿原路慢慢飛出來。第一次先選兩棵樹之間、間隙大的地方，熟了再加長。</div>
+</section>
+
+<section id="s8">
+<h2><span class="n">8</span>格式化、拍照、錄影</h2>
+<h3>先弄清楚檔案存在哪裡</h3>
+<figure><svg viewBox="0 0 840 215" role="img" aria-label="飛機儲存原始高畫質檔案，眼鏡的記憶卡只錄下螢幕畫面">
+<rect x="30" y="20" width="370" height="175" rx="8" class="cov"/><text x="215" y="50" text-anchor="middle" class="b" style="font-size:16px">飛機</text>
+<text x="215" y="82" text-anchor="middle">原始照片和影片，最高 4K</text><text x="215" y="110" text-anchor="middle">Neo 2：內建 49 GB</text><text x="215" y="134" text-anchor="middle">Avata 2：內建 46 GB 或 microSD</text><text x="215" y="172" text-anchor="middle" class="b" style="fill:var(--ok)">交作業用這一份</text>
+<rect x="440" y="20" width="370" height="175" rx="8" class="body"/><text x="625" y="50" text-anchor="middle" class="b" style="font-size:16px">眼鏡</text>
+<text x="625" y="82" text-anchor="middle">錄下你在眼鏡裡看到的畫面，1080p</text><text x="625" y="110" text-anchor="middle">要自己插 microSD 才會錄</text><text x="625" y="134" text-anchor="middle">高度、距離等數字也會錄進去</text><text x="625" y="172" text-anchor="middle" class="b" style="fill:var(--warn)">回看飛行過程用</text>
+</svg></figure>
+<h3>格式化</h3>
+<ol class="steps"><li>先確認裡面的檔案都已備份。<strong>格式化之後無法復原。</strong></li><li>飛機降落、馬達停止，眼鏡維持開機並連著飛機。</li><li>眼鏡選單：<code>設定 &gt; 拍攝 &gt; 格式化記憶卡</code>。</li><li>選要格式化的裝置。<strong>飛機和眼鏡是分開的，要各做一次。</strong></li></ol>
+<div class="warn"><strong>共用設備先問一聲：</strong>飛機裡可能還有上一組的作業影片。</div>
+<h3>拍照和錄影</h3>
+<p>都用搖桿側面的快門鍵：</p>
+<div class="scroll"><table><thead><tr><th>動作</th><th>操作</th></tr></thead><tbody><tr><td>切換拍照／錄影</td><td><strong>長按</strong>快門鍵，看眼鏡上的圖示</td></tr><tr><td>拍一張</td><td>拍照模式下，短按 1 下</td></tr><tr><td>開始、停止錄影</td><td>錄影模式下，短按 1 下；停止時再按 1 下</td></tr></tbody></table></div>
+<ul><li><strong>最常見的失誤</strong>是以為在錄影，其實在拍照模式。起飛後先錄 3 秒，看到計時在跑再出發。</li><li><strong>拍照前先煞停，</strong>停穩再按，照片比較清楚。</li><li><strong>先停止錄影再關機。</strong>錄影中斷電，檔案可能損壞。</li><li>課堂要拍至少 5 張。可以這樣分：公園全景、正上方俯拍、樹林入口、同伴（先徵得同意）、起飛點。最後一張順便用來核對座標。</li></ul>
+</section>
+
+<section id="s9">
+<h2><span class="n">9</span>傳到手機、找座標</h2>
+<h3>傳到手機</h3>
+<ol class="steps"><li>手機打開藍牙、Wi-Fi 和定位服務。</li><li>飛機開機，放在手機 2 m 內，中間不要有遮蔽物。</li><li>打開 DJI Fly，首頁點<strong>手機快速傳輸</strong>，選這台飛機。</li><li>第一次連線時，App 會要求確認，再長按飛機電源鍵。Avata 2 是 <strong>2 秒</strong>，按太久會進入配對模式。</li><li>進入相簿，挑選檔案下載。</li></ol>
+<ul><li>Avata 2 用快速傳輸時，會暫時中斷和眼鏡、搖桿的連線，離開後自動恢復。</li><li>最高下載速度：Neo 2 約 80 MB/s，Avata 2 約 30 MB/s。</li><li>檔案很大時改接電腦。用傳輸線連接，兩台飛機都不必開機。</li></ul>
+<h3>從照片找座標</h3>
+<p>飛機有收到衛星訊號時，照片的 EXIF 通常會記下拍攝位置。要用下載的<strong>原始檔</strong>，截圖和通訊軟體轉傳過的照片通常沒有。</p>
+<ul><li><strong>iPhone：</strong>在「照片」打開該張，往上滑或點 <code>i</code>，會看到地圖。</li><li><strong>Android：</strong>在相簿或 Google 相簿打開該張，往上滑看詳細資訊。各廠牌的介面不同。</li><li><strong>電腦（Windows）：</strong>在檔案上按右鍵，選「內容」，再點「詳細資料」，往下找 GPS。</li></ul>
+<p>有的軟體顯示度分秒，有的顯示小數。貼到下面可以換算，並在地圖上核對：</p>
+<div class="conv"><label for="geo">貼上座標</label><input id="geo" type="text" value="25°02'01.7&quot;N 121°33'52.2&quot;E" autocomplete="off" spellcheck="false"><p id="geoout" aria-live="polite"></p></div>
+<p class="cap">範例是台北 101。換算只在你的瀏覽器裡進行，點了地圖連結才會把座標傳給 Google。</p>
+<div class="warn"><strong>座標會透露地點：</strong>在家裡或私人土地拍的照片，不要連同座標傳到群組或公開網站。</div>
+</section>
+
+<section id="s10">
+<h2><span class="n">10</span>失聯與找飛機</h2>
+<h3>畫面卡住或中斷時</h3>
+<figure><svg viewBox="0 0 840 300" role="img" aria-label="失聯處理流程：先鬆手站定，訊號恢復就煞停後往回飛；沒有恢復就看向 H 點等待返航，沒有回來才開始找">
+<rect x="20" y="105" width="190" height="90" rx="8" class="body"/><text x="115" y="138" text-anchor="middle" class="b">1 鬆開扳機、站定</text><text x="115" y="160" text-anchor="middle" class="t2">面向飛機最後的方向</text><text x="115" y="179" text-anchor="middle" class="t2">眼鏡和搖桿不要關機</text>
+<path class="acc" marker-end="url(#ah)" d="M212 130L292 72"/><path class="acc" marker-end="url(#ah)" d="M212 170L292 228"/>
+<text x="238" y="82" text-anchor="middle" class="t2">恢復</text><text x="232" y="226" text-anchor="middle" class="t2">沒恢復</text>
+<rect x="298" y="25" width="230" height="90" rx="8" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="413" y="58" text-anchor="middle" class="b">按鎖定鍵 1 下，懸停</text><text x="413" y="80" text-anchor="middle" class="t2">看電量、距離和周圍</text><text x="413" y="99" text-anchor="middle" class="t2">再慢慢往回飛</text>
+<rect x="298" y="185" width="230" height="90" rx="8" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="413" y="218" text-anchor="middle" class="b">2 看向 H 點上空，等</text><text x="413" y="240" text-anchor="middle" class="t2">請觀察員一起找、一起聽</text><text x="413" y="259" text-anchor="middle" class="t2">清空降落區的人</text>
+<path class="acc" marker-end="url(#ah)" d="M530 230H604"/><text x="567" y="218" text-anchor="middle" class="t2">沒回來</text>
+<rect x="612" y="185" width="208" height="90" rx="8" fill="var(--bad-soft)" stroke="var(--bad)"/><text x="716" y="218" text-anchor="middle" class="b">3 開始找飛機</text><text x="716" y="240" text-anchor="middle" class="t2">先看影片和最後位置</text><text x="716" y="259" text-anchor="middle" class="t2">再走過去</text>
+</svg></figure>
+<h3>飛機自己會怎麼做</h3>
+<p>由<strong>失聯行為</strong>決定，可以設為返航、懸停或降落。起飛前到 <code>設定 &gt; 安全</code> 的進階設定裡確認。設為返航時：</p>
+<ul><li><strong>Avata 2：</strong>先沿原路倒著飛 50 m，再開始自動返航。途中不會避開障礙物。</li><li><strong>Neo 2：</strong>失去訊號超過 6 秒開始返航。光線足夠時，會自己規劃路線；光線不足，而且離 H 點超過 50 m 時，先沿原路退 50 m。</li><li>衛星訊號也不好時，兩台都不會返航，會直接降落。</li></ul>
+<h3>找回掉落的飛機</h3>
+<ol class="steps"><li><strong>記下現場狀況：</strong>時間、最後的高度和距離、機頭方向、風向。</li><li><strong>看找飛機影片：</strong><code>設定 &gt; 安全 &gt; 找飛機影片</code>，會播放失聯前的畫面，Avata 2 是最後 30 秒。找出畫面裡的樹、路、屋頂等地標。</li><li><strong>查最後位置：</strong>眼鏡接上手機，打開 DJI Fly，到個人頁面找「找飛機」和飛行記錄。那是<strong>最後連線的位置</strong>，不一定是掉落的位置。</li><li><strong>走到附近：</strong>帶著開機的眼鏡和搖桿。距離變近後，可能會重新連上。</li><li><strong>開馬達鳴叫：</strong>同樣在 <code>設定 &gt; 安全</code>。飛機還有電、也連得上時，馬達會發出聲音。</li><li><strong>沿最後的飛行方向找：</strong>順便抬頭看樹上。聽聲音時，請大家安靜。</li></ol>
+<div class="bad-box"><strong>找到之後：</strong>先確認馬達已停，再關電源、取下電池。電池變形、發燙或有異味就不要再充電，放到遠離易燃物的地方。卡在樹上、屋頂、鐵路旁或私人土地時，不要自己爬上去或闖入，找管理單位協助。</div>
+<p>撞擊後即使外觀完好，也不要馬上再飛。先檢查槳葉、保護罩和鏡頭，再找空曠處低空懸停測試。</p>
+</section>
+
+<section id="s11">
+<h2><span class="n">11</span>一鍵成片與作業</h2>
+<ol class="steps"><li>先把素材下載到手機，在 DJI Fly 的相簿看得到才能用。</li><li>點下方的「創作」，選<strong>一鍵成片</strong>。</li><li>挑選影片和照片，App 會自動剪接並配樂。</li><li>檢查順序和長度，選 16:9 橫式或 9:16 直式，再換音樂。</li><li>選好解析度後匯出，存到手機相簿，再上傳。</li></ol>
+<p class="cap">選單名稱和位置會隨 App 版本改變。</p>
+<h3>素材這樣拍，比較好剪</h3>
+<ul><li>每段 5 到 10 秒，前後各多留 2 秒。</li><li>一段只做一個動作：前進、繞圈，或穿過樹林。</li><li>高空、低空、樹林三種畫面都要有，作業正好需要。</li></ul>
+<h3>課後作業</h3>
+<p>課綱要求當天完成，並上傳到課程群組：</p>
+<ul class="chk"><li><label><input type="checkbox"><span>自己用一鍵成片做的影片</span></label></li><li><label><input type="checkbox"><span>影片包含高空飛行畫面</span></label></li><li><label><input type="checkbox"><span>影片包含低空飛行畫面</span></label></li><li><label><input type="checkbox"><span>影片包含密林穿越畫面</span></label></li><li><label><input type="checkbox"><span>飛行時拍的照片，最少 1 張</span></label></li><li><label><input type="checkbox"><span>那張照片的座標，另外用文字貼上，因為 LINE 轉傳後照片裡可能就沒有了</span></label></li></ul>
+</section>
+
+<section id="s12">
+<h2><span class="n">12</span>檢查表</h2>
+<div class="chkbar"><span id="cnt"></span><button type="button" id="rst">全部清除</button></div>
+<h3>課前一天</h3><ul class="chk"><li><label><input type="checkbox"><span>手機裝好 DJI Fly 並登入，裝好 Drone Map</span></label></li><li><label><input type="checkbox"><span>手機充飽電，留 10 GB 以上空間</span></label></li><li><label><input type="checkbox"><span>帶傳輸線、行動電源、水、帽子，不穿拖鞋</span></label></li><li><label><input type="checkbox"><span>近視的人：戴平常的眼鏡；要用 Goggles 3 的話，先查好度數</span></label></li></ul>
+<h3>每次起飛前</h3><ul class="chk"><li><label><input type="checkbox"><span>鏡頭保護罩已取下，鏡頭和感測器乾淨</span></label></li><li><label><input type="checkbox"><span>槳葉沒有缺角、裂痕，保護罩卡緊</span></label></li><li><label><input type="checkbox"><span>電池插到底；Neo 2 的圖傳模組裝牢</span></label></li><li><label><input type="checkbox"><span>飛機、眼鏡、搖桿電量足夠，儲存空間足夠</span></label></li><li><label><input type="checkbox"><span>空域、風速、天氣都已確認</span></label></li><li><label><input type="checkbox"><span>返航高度高於周圍最高的樹，失聯行為已確認</span></label></li><li><label><input type="checkbox"><span>左下角是 N（普通檔），花式飛行關閉</span></label></li><li><label><input type="checkbox"><span>Neo 2 的避障設為煞停；飛 Avata 2 時提醒自己沒有避障</span></label></li><li><label><input type="checkbox"><span>觀察員就位，起降區沒有人</span></label></li><li><label><input type="checkbox"><span>懸停時看到或聽到「返航點已更新」</span></label></li></ul>
+<h3>下課收裝備</h3><ul class="chk"><li><label><input type="checkbox"><span>照片和影片已下載，再關機</span></label></li><li><label><input type="checkbox"><span>依序關閉飛機、眼鏡、搖桿</span></label></li><li><label><input type="checkbox"><span>清掉槳葉和馬達旁的草屑、泥沙，用乾布擦機身</span></label></li><li><label><input type="checkbox"><span>眼鏡鏡片用擦鏡布擦，不用酒精；天線摺好</span></label></li><li><label><input type="checkbox"><span>裝回鏡頭保護罩，不要壓到槳葉</span></label></li><li><label><input type="checkbox"><span>電池放涼再充電；撞過或變形的電池另外交給助教</span></label></li><li><label><input type="checkbox"><span>把失聯行為改回返航</span></label></li><li><label><input type="checkbox"><span>回報裝備的損傷或異常</span></label></li></ul>
+</section>
+
+<section id="s13">
+<h2><span class="n">13</span>台灣法規</h2>
+<p>完整的條文整理在<a href="avata-360-beginner-guide.html#s9">姊妹篇第 9 節</a>。和這兩台有關的重點：</p>
+<div class="scroll"><table><thead><tr><th></th><th>Neo 2（約 160 g）</th><th>Avata 2（約 377 g）</th></tr></thead><tbody>
+<tr><td>自然人持有</td><td>免註冊</td><td>250 g 以上，要註冊，並把號碼標在機身</td></tr>
+<tr><td>政府機關、學校、法人持有</td><td colspan="2">不論重量都要註冊，操作人也要有操作證</td></tr>
+<tr><td>飛行限制</td><td colspan="2">兩台都要遵守：禁限航區、120 m 高度、日落後不飛、不飛越人群</td></tr></tbody></table></div>
+<ul><li><strong>課堂用的飛機登記在誰名下，</strong>會影響操作人需不需要操作證。第一天可以先問清楚。</li><li><strong>公園繞一圈和穿樹：</strong>離建築物和障礙物 30 m 以上的規定，要先問主辦單位這個場地怎麼適用、有沒有取得同意。</li><li><strong>戴眼鏡飛行</strong>是否符合「目視範圍內操作」仍有疑問，先問民航局無人機客服 0809-086-507。DJI 手冊也寫明，戴眼鏡飛不等於符合視距內飛行，部分地區要求有觀察員。</li></ul>
+</section>
+
+<section id="s14">
+<h2><span class="n">14</span>資料來源</h2>
+<ul><li><a href="https://dl.djicdn.com/downloads/DJI_Neo_2/UM/20260112/DJI_Neo_2_User_Manual_v1.2_zh-tw.pdf">DJI Neo 2 使用者手冊</a>（v1.2，2025-12，繁體中文）、<a href="https://www.dji.com/tw/neo-2/specs">規格</a>、<a href="https://www.dji.com/tw/neo-2/faq">常見問題</a></li><li><a href="https://dl.djicdn.com/downloads/DJI_Avata_2/UM/DJI_Avata_2_User_Manual_v1.0_cht.pdf">DJI Avata 2 使用者手冊</a>（v1.0，繁體中文）、<a href="https://www.dji.com/tw/avata-2/specs">規格</a>、<a href="https://www.dji.com/tw/avata-2/faq">常見問題</a></li><li><a href="https://dl.djicdn.com/downloads/DJI_Goggles_N3/DJI_Goggles_N3_User_Manual_zh-tw.pdf">DJI Goggles N3 使用者手冊</a>、<a href="https://www.dji.com/tw/goggles-n3/specs">規格</a>、<a href="https://www.dji.com/tw/goggles-n3/faq">常見問題</a></li><li><a href="https://dl.djicdn.com/downloads/DJI_Goggles_3/20240528/DJI_Goggles_3_User_Manual_CHT.pdf">DJI Goggles 3 使用者手冊</a>、<a href="https://www.dji.com/tw/goggles-3/specs">規格</a></li><li>一鍵成片步驟：<a href="https://dronexl.co/2025/03/12/how-to-auto-edit-drone-footage-dji-fly-app/">DroneXL</a>（2025-03，英文）</li><li>DJI Fly 找飛機的位置與限制：<a href="https://www.droneblog.com/find-my-drone-dji-fly-app/">Droneblog</a>（英文）</li><li>法規：<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0090001">民用航空法</a>、<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0090083">遙控無人機管理規則</a></li></ul>
+<p class="cap">整理日期 2026-12-30。課程項目、時數和作業來自兩天的課綱；飛機和眼鏡的行為來自 DJI 手冊與官網。練習建議、穿樹步驟、返航高度的例子和攜帶物品是個人整理，現場以教練指示為準。</p>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  var K='neo2-avata2-course-v1',b=[].slice.call(document.querySelectorAll('ul.chk input')),s=[];
+  try{s=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+  function show(){document.getElementById('cnt').textContent='含作業，已完成 '+b.filter(function(x){return x.checked}).length+' / '+b.length}
+  function save(){try{localStorage.setItem(K,JSON.stringify(b.map(function(x){return x.checked})))}catch(e){}show()}
+  b.forEach(function(x,i){x.checked=!!s[i];x.addEventListener('change',save)});
+  document.getElementById('rst').addEventListener('click',function(){b.forEach(function(x){x.checked=false});save()});
+  show();
+})();
+(function(){
+  var P={
+    eight:{d:'M380 190C460 80 620 80 620 190S460 300 380 190C300 80 140 80 140 190S300 300 380 190Z',t:[],
+      h:'<strong>手怎麼動：</strong>扳機扣過變硬的點，力道固定，慢慢前進。往右傾畫右圈，回到中央時把搖桿擺正，再往左傾畫左圈。<br><strong>檢查：</strong>兩個圈一樣大，高度不變，每次都通過同一個中心點。'},
+    zed:{d:'M150 80H610L150 300H610',t:[],
+      h:'<strong>手怎麼動：</strong>直線飛到轉角，放鬆扳機停住；輕扣到變硬的點，搖桿左右傾，原地轉向，再扣過去往前飛。<br><strong>檢查：</strong>停穩才轉，轉完才走。低空練時，每段終點前都要留煞車距離。'},
+    loop:{d:'M380 320H230Q130 320 130 220V160Q130 60 230 60H530Q630 60 630 160V220Q630 320 530 320Z',t:[[270,150],[330,205],[400,140],[455,215],[510,155],[290,235]],
+      h:'<strong>手怎麼動：</strong>先在空曠處直線上升，高過最高的樹，再往前飛。轉彎時用大半徑，不必停。<br><strong>檢查：</strong>高度數字不變，H 標記的方向說得出來。不要飛過人群上方；離你最遠的那一邊，最容易忘記看電量。'},
+    wood:{d:'M380 345C380 300 300 290 300 235S430 190 430 140S380 80 380 40',t:[[380,250],[225,240],[345,132],[510,150],[470,235],[250,150],[450,65],[310,70],[530,290],[210,320],[590,215],[165,175]],
+      h:'<strong>手怎麼動：</strong>扳機只扣過變硬的點一點點，速度接近走路。每過一個間隙先停一下，看清楚下一個再走。<br><strong>檢查：</strong>Avata 2 不會自己停，Neo 2 看不到細樹枝。畫面一卡頓就按鎖定鍵。'}
+  },N='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)},
+  trk=$('trk'),done=$('done'),dr=$('dr'),pos=$('pos'),L=0,on=false,last=0,ang=0,tabs=[].slice.call(document.querySelectorAll('#drill .tabs button'));
+  function draw(){
+    var l=L*pos.value/1000,p=trk.getPointAtLength(l),a=trk.getPointAtLength(Math.max(0,l-1.5)),c=trk.getPointAtLength(Math.min(L,l+1.5));
+    ang=Math.atan2(c.y-a.y,c.x-a.x);
+    dr.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+ang*180/Math.PI+')');
+    done.setAttribute('stroke-dasharray',l+' '+(L+10));
+    var vx=p.x-380,vy=p.y-392,m=Math.hypot(vx,vy)||1,k=(vx*Math.cos(ang)+vy*Math.sin(ang))/m,f=$('face');
+    f.textContent=k<-.3?'機頭朝向你：目視時左右顛倒':k>.3?'機頭朝外：左右正常':'機頭朝側面：想像自己坐在飛機裡';
+    f.className=k<-.3?'no':k>.3?'yes':'mid';
+    $('halo').setAttribute('fill',k<-.3?'var(--bad-soft)':'var(--accent-soft)');
+  }
+  function stop(){on=false;$('play').textContent='播放'}
+  function pick(k){
+    var o=P[k],g=$('trees');stop();trk.setAttribute('d',o.d);done.setAttribute('d',o.d);L=trk.getTotalLength();g.textContent='';
+    o.t.forEach(function(q){var c=document.createElementNS(N,'circle');c.setAttribute('cx',q[0]);c.setAttribute('cy',q[1]);c.setAttribute('r',22);c.setAttribute('fill','var(--ok-soft)');c.setAttribute('stroke','var(--ok)');g.appendChild(c);
+      c=document.createElementNS(N,'circle');c.setAttribute('cx',q[0]);c.setAttribute('cy',q[1]);c.setAttribute('r',4);c.setAttribute('fill','var(--ok)');g.appendChild(c)});
+    $('tip').innerHTML=o.h;pos.value=0;tabs.forEach(function(t){t.setAttribute('aria-pressed',t.dataset.p===k)});draw();
+  }
+  function step(t){if(!on)return;var v=+pos.value+(t-last)*95/L;last=t;if(v>=1000){pos.value=1000;draw();stop();return}pos.value=v;draw();requestAnimationFrame(step)}
+  tabs.forEach(function(t){t.addEventListener('click',function(){pick(t.dataset.p)})});
+  pos.addEventListener('input',function(){stop();draw()});
+  $('play').addEventListener('click',function(){if(on){stop();return}if(+pos.value>=1000)pos.value=0;on=true;$('play').textContent='暫停';last=performance.now();requestAnimationFrame(step)});
+  pos.step='any';pick('eight');
+})();
+(function(){
+  var i=document.getElementById('geo'),o=document.getElementById('geoout');
+  function run(){
+    var s=i.value,n=(s.match(/\d+(?:\.\d+)?/g)||[]).map(Number),k=n.length/2,la,lo;o.textContent='';
+    if(k!==1&&k!==2&&k!==3){o.textContent=s.trim()?'看不懂這個格式。請把緯度和經度一起貼上。':'';return}
+    function v(a){return a[0]+(a[1]||0)/60+(a[2]||0)/3600}
+    la=v(n.slice(0,k));lo=v(n.slice(k));
+    if(/S|南緯/i.test(s)||/^\D*-\s*\d/.test(s))la=-la;
+    if(/W|西經/i.test(s)||(k===1&&/\d[^\d-]*-\s*\d/.test(s)))lo=-lo;
+    if(Math.abs(la)>90||Math.abs(lo)>180){o.textContent='數字超出範圍。順序應該是緯度在前、經度在後。';return}
+    var q=la.toFixed(6)+', '+lo.toFixed(6),b=document.createElement('b'),a=document.createElement('a');
+    b.textContent=q;a.href='https://www.google.com/maps?q='+la.toFixed(6)+','+lo.toFixed(6);a.target='_blank';a.rel='noopener noreferrer';a.textContent='在 Google 地圖核對';
+    o.append(b,' ',a);
+    if(la<20||la>27||lo<116||lo>123)o.append('　這個位置不在台灣附近，請檢查數字。');
+  }
+  i.addEventListener('input',run);run();
+})();
+</script>
+</body>
+</html>
