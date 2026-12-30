@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 三次修正，機構怎麼做｜交易講義</title>
+<meta name="description" content="用期權流向、逐履約價未平倉量和期貨持倉，整理 2026 年三次修正中機構的避險、變現與加回上檔。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1; --sheet:#F8F9FA; --ink:#18222C; --muted:#5A6874; --rule:#CBD3D9;
+    --accent:#2A6F97; --warn:#B7791F; --bear:#B23A3A; --bull:#1F7A5C; --soft:#E3EAEF; --callout:#FBF4E6;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,"Noto Sans TC","PingFang TC","Microsoft JhengHei",monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+      --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#11171C; --sheet:#182128; --ink:#E4EAEE; --muted:#97A5B0; --rule:#2E3B45;
+    --accent:#6FB3DA; --warn:#E0A84A; --bear:#E07A7A; --bull:#5CC49A; --soft:#22303A; --callout:#2A2416;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+
+  nav.toc{position:sticky;top:0;z-index:10;background:var(--ink)}
+  nav.toc ol{list-style:none;margin:0 auto;padding:0 16px;max-width:1040px;display:flex;gap:4px;overflow-x:auto;counter-reset:s}
+  nav.toc li{counter-increment:s}
+  nav.toc a{display:block;padding:12px 10px;color:var(--paper);opacity:.82;text-decoration:none;font-size:14px;white-space:nowrap}
+  nav.toc a:hover{opacity:1}
+
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .crumb{padding:18px 0 0;font-size:14px;color:var(--muted)}
+  .crumb a{color:var(--muted)}
+  header{padding:28px 0 36px}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.25;margin:0 0 16px}
+  .lede{font-size:19px;max-width:36em;margin:0}
+
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+  .verdict div{border:1px solid var(--rule);border-top:4px solid var(--bear);background:var(--sheet);padding:14px 16px}
+  .verdict div:nth-child(2){border-top-color:var(--warn)}
+  .verdict div:nth-child(3){border-top-color:var(--accent)}
+  .verdict b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:4px}
+  .verdict span{font-size:15px;color:var(--muted)}
+
+  section{background:var(--sheet);border:1px solid var(--rule);padding:34px 38px;margin:0 0 26px}
+  section h2{font-family:var(--serif);font-weight:900;font-size:26px;margin:0 0 14px;line-height:1.35}
+  section h2 .sid{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:500;margin-right:10px}
+  section > p,.prose{max-width:42em}
+  h3{font-size:18px;margin:26px 0 8px}
+  h3 .sid{font-family:var(--mono);font-size:13px;color:var(--muted);font-weight:500;margin-right:8px}
+
+  .tbl{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+  thead th{border-bottom:2px solid var(--ink);font-weight:700;white-space:nowrap}
+  td.n,th.n{text-align:right;white-space:nowrap}
+  .bear{color:var(--bear);font-weight:700}
+  .bull{color:var(--bull);font-weight:700}
+  .warnc{color:var(--warn);font-weight:700}
+  .mut{color:var(--muted)}
+  tr.hl td{background:var(--soft)}
+  s{color:var(--muted)}
+
+  dl.abbr{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;max-width:44em}
+  dl.abbr dt{font-family:var(--mono);font-weight:500}
+  dl.abbr dd{margin:0}
+
+  .mech{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+  .mech div{border:1px solid var(--rule);border-left:4px solid var(--accent);padding:12px 14px;background:var(--paper)}
+  .mech b{display:block;font-size:16px}
+  .mech .who{font-family:var(--mono);font-size:13px;color:var(--warn)}
+  .mech p{margin:4px 0 0;font-size:15px}
+
+  .callout{border-left:4px solid var(--warn);background:var(--callout);padding:12px 18px;margin:18px 0;max-width:44em}
+  .callout p{margin:4px 0}
+  .quote{border-left:4px solid var(--accent);padding:6px 16px;margin:14px 0;max-width:44em;color:var(--muted);font-style:italic}
+  .check{list-style:none;padding:0;max-width:44em}
+  .check li{padding:8px 0 8px 32px;border-bottom:1px dashed var(--rule);position:relative}
+  .check li::before{content:"";position:absolute;left:4px;top:13px;width:14px;height:14px;border:2px solid var(--accent)}
+  ol.steps{padding-left:1.4em;max-width:44em}
+  ol.steps li{margin:8px 0}
+
+  .fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px;margin:18px 0;overflow-x:auto}
+  .fig svg{display:block;min-width:560px;width:100%;height:auto}
+  .fig .cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .fig svg text{fill:var(--ink);font-family:var(--mono),var(--sans);font-size:11px}
+  .fig svg .muted{fill:var(--muted)}
+  .fig svg .zero{stroke:var(--ink);stroke-width:1}
+  .fig svg .grid{stroke:var(--rule);stroke-width:1}
+  .fig svg .bar{fill:var(--accent)}
+  .fig svg .bar.hot{fill:var(--warn)}
+  .fig svg .ci{stroke:var(--accent);stroke-width:2}
+  .fig svg .pt{fill:var(--accent)}
+  .fig svg .ci.neg{stroke:var(--bear)}
+  .fig svg .pt.neg{fill:var(--bear)}
+  .seg{display:inline-flex;border:1px solid var(--rule);margin:0 0 10px}
+  .seg button{font:inherit;font-size:14px;padding:5px 12px;border:0;background:var(--sheet);color:var(--ink);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:var(--sheet)}
+
+  footer{padding:10px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  @media (max-width:760px){
+    section{padding:24px 18px}
+    .verdict,.mech{grid-template-columns:1fr}
+    body{font-size:16px}
+  }
+
+  .cb{color:var(--blue);font-weight:700}.cy{color:var(--yel);font-weight:700}
+  .key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:0 0 8px}
+  .key i{display:inline-block;width:16px;height:10px;margin-right:6px}
+  #ro,#ro2{font-family:var(--mono);font-size:13px;min-height:3.4em;margin:8px 0 0}
+  h3[id]{scroll-margin-top:64px}
+  :root{--c1:#2563C9;--c2:#C77700;--c3:#7A4FB0}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c1:#4A86E0;--c2:#C07A10;--c3:#A06AD8}}
+  :root[data-theme="dark"]{--c1:#4A86E0;--c2:#C07A10;--c3:#A06AD8}
+  .formula{font-size:20px;font-weight:700;border:1px solid var(--rule);border-left:4px solid var(--accent);background:var(--paper);padding:14px 18px;margin:16px 0;max-width:none}
+  .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}
+  .calc label{font-size:14px;color:var(--muted)}
+  .calc input,.calc select{display:block;width:100%;font:inherit;font-size:16px;padding:7px 9px;margin-top:4px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+  #out{border:1px solid var(--rule);border-top:4px solid var(--accent);background:var(--paper);padding:12px 16px;font-size:17px}
+  td:first-child{min-width:6.5em}
+  table.ev td:first-child{min-width:0;width:2.2em}table.ev td:nth-child(2){white-space:nowrap}table.ev td:nth-child(3){width:26%}table.ev td:nth-child(5){width:24%}table.cyc3 td:first-child{width:22%}table.cyc3 td:nth-child(3){width:30%}table.cyc td:first-child{width:24%}table.cyc td:nth-child(5){width:28%}
+  details{margin:10px 0}summary{cursor:pointer;color:var(--accent)}
+  #ro,#ro2,#ro3{font-family:var(--sans);font-size:14px;min-height:1.8em;margin:8px 0 0}
+  table.ev2 td:first-child{min-width:0;width:2.2em}table.ev2 td:nth-child(2){white-space:nowrap}table.ev2 td:nth-child(3){width:23%}table.ev2 td:nth-child(5){width:17%}
+  table.six td:first-child{width:27%}table.six td:nth-child(3){width:30%}table.q td:first-child{width:32%}table.q td:nth-child(3){white-space:nowrap}
+  .cap{font-size:13px;color:var(--muted)}
+  .bars{margin:18px 0 6px}.bars div{display:flex;align-items:center;gap:12px;margin:8px 0}.bars span{width:9em;flex:none}.bars i{display:block;height:24px}
+</style>
+</head>
+<body>
+
+<nav class="toc" aria-label="章節">
+  <ol>
+    <li><a href="#abbr">縮寫</a></li>
+    <li><a href="#sum">結論</a></li>
+    <li><a href="#time">時間軸</a></li>
+    <li><a href="#six">六個行為</a></li>
+    <li><a href="#down">急跌日</a></li>
+    <li><a href="#crash">11-20 個案</a></li>
+    <li><a href="#fut">期貨與現股</a></li>
+    <li><a href="#after">12 月再破底</a></li>
+    <li><a href="#three">三次合看</a></li>
+    <li><a href="#use">應對參考</a></li>
+    <li><a href="#limit">限制與來源</a></li>
+  </ol>
+</nav>
+
+<div class="wrap">
+  <div class="crumb"><a href="../">筆記與教學</a> / <a href="./">交易</a> / 機構怎麼做</div>
+  <header>
+    <p class="eyebrow">Trading · Institutional Flow</p>
+    <h1>2026 三次修正，機構怎麼做</h1>
+    <p class="lede">重點放在 9-28 到 12-29 這一次，逐日對照機構在指數期權和期貨上的動作，再往回看今年另外兩次。</p>
+    <div class="verdict"><div><b>高檔</b><span>波動低時買半年左右的 put，之後一路抱著，低點也不賣</span></div><div><b>急跌</b><span>把短天期保護變現，多數日子不加買</span></div><div><b>低點之後</b><span>先補保護，等波動回落才用小額 call 或價差加回上檔</span></div></div>
+  </header>
+
+  <section id="abbr">
+    <h2><span class="sid">S_1</span>縮寫對照</h2>
+<dl class="abbr">
+<dt>FP</dt><dd>FlowPatrol，SpotGamma 每日的期權流向報告，站在買方這一側統計</dd>
+<dt>淨 Delta</dt><dd>當天指數類期權（SPX、SPY、QQQ 等）成交換算成的方向金額。正值是買 call 或賣出 put，負值是買 put 或賣出 call</dd>
+<dt>百分位</dt><dd>和 FP 自己的歷史比，0 最偏空、100 最偏多</dd>
+<dt>OI</dt><dd>Open Interest，未平倉量。增加代表有新開倉，減少代表有平倉</dd>
+<dt>670P、715C</dt><dd>履約價 670 的 put、715 的 call</dd>
+<dt>價內、價外</dt><dd>履約價已經有內含價值、還沒有內含價值</dd>
+<dt>put 價差</dt><dd>買高履約價 put、賣低履約價 put，成本較低，保護有上限</dd>
+<dt>ES、NQ</dt><dd>標普 500、Nasdaq-100 期貨</dd>
+<dt>CFTC 週報</dt><dd>美國期貨主管機關每週公布的持倉，依身分分類</dd>
+</dl>
+  </section>
+
+  <section id="sum">
+    <h2><span class="sid">S_2</span>三次修正，機構做的是同一套</h2>
+<p><b>高檔、波動低的時候買長天期 put，一路抱著；急跌日把短天期的保護變現；等波動回落才用小額 call 或價差加回上檔。</b>今年三次修正都看得到這個順序。</p>
+<p>這套做法看得出市場脆弱，看不出哪一天跌，也看不出哪一天見底。</p><div class="tbl"><table class="q"><thead><tr><th>常見說法</th><th>資料怎麼說</th><th>看哪裡</th></tr></thead><tbody><tr><td>機構大買 put，代表快跌了</td><td>避險買單出現後 1 到 21 個交易日才跌，對不上日期</td><td><a href="#six">S_4</a></td></tr><tr><td>急跌日機構在抄底</td><td>11-20 賣掉價內 put 約 1.86 億美元，買 call 只有約 2,100 萬美元</td><td><a href="#crash">S_6</a></td></tr><tr><td>跌勢中大買保護，就是見底</td><td>六次中兩到三次，最多一半</td><td><a href="#three">S_9</a></td></tr><tr><td>低點後買 call，代表修正結束</td><td>四個低點後都有 call 買盤，其中兩次後面還有一段下跌</td><td><a href="#after">S_8</a></td></tr></tbody></table></div>
+
+  </section>
+
+  <section id="time">
+    <h2><span class="sid">S_3</span>9-28 到 12-29：機構在哪幾天動作</h2>
+<div class="seg" role="group" aria-label="選擇指數"><button data-k="1" aria-pressed="true">QQQ</button><button data-k="3" aria-pressed="false">SPY</button></div>
+<div class="fig"><svg id="ch1" viewBox="0 0 980 470" role="img" aria-label="QQQ 或 SPY 收盤價與機構指數期權淨 Delta，2026-09-21 至 12-29"></svg><p id="ro"></p>
+<p class="cap">上圖是收盤價，編號對應下表。下圖是機構指數期權的淨 Delta（億美元）。滑過圖面看當日數字。12-22 的 −44.4 億主要來自一組 QQQ 四腳組合，屬融資或轉倉，不能讀成看空；12-28 的 −33.0 億多為當日到期，來源拆不出來。資料：yfinance；FP 的 Equity ETF 板塊列（12-29 尚無資料）。</p></div><div class="tbl"><table class="ev2"><thead><tr><th>#</th><th>日期</th><th>市場</th><th>機構做了什麼</th><th>證據</th></tr></thead><tbody><tr><td>1</td><td>09-28</td><td>高點前 6 場，VIX 16</td><td>買 QQQ 明年 3 月 670P 19.1 萬口，比現價低 9%。淨 Delta −34.1 億美元，第 5 百分位</td><td>FP；10-20 起 OI 約 20.4 萬口</td></tr><tr><td>2</td><td>11-04</td><td>下跌前一場</td><td>買 SPX 2 月 7650P（報告記 1.22 億美元）。當天彙總數字沒有任何預警</td><td><span class="warnc">只有 FP</span></td></tr><tr><td>3</td><td>11-05</td><td>SPY −4.4%、QQQ −6.5%</td><td>淨 Delta +36.5 億美元，第 97 百分位：短天期保護變現</td><td>FP 彙總</td></tr><tr><td>4</td><td>11-13</td><td>第二段下跌前一場</td><td>買 SPY 3 月 715／605 put 價差，兩腳 OI 增 3.9 萬、5.6 萬口</td><td><span class="bull">OI 驗過</span></td></tr><tr><td>5</td><td>11-17</td><td>第二段下跌中</td><td>資產管理業者兩週內減 ES 淨多單 3.4 萬口</td><td><span class="mut">週資料</span></td></tr><tr><td>6</td><td>11-20</td><td>QQQ 低點，VIX 收 35.9</td><td>賣價內 put、換成更低的 put 價差，另買一週到期的 SPY call（<a href="#crash">S_6</a>）</td><td><span class="bull">OI 驗過</span></td></tr><tr><td>7</td><td>11-23</td><td>SPY +4.7%、QQQ +7.0%</td><td>補回保護：QQQ put OI 單日增 64 萬口，call 只增 22 萬口</td><td><span class="bull">OI 驗過</span></td></tr><tr><td>8</td><td>12-01</td><td>VIX 回到 20 以下</td><td>買 QQQ 12-31 到期 715C，OI 增 7.7 萬口。淨 Delta 第 97 百分位</td><td><span class="bull">OI 驗過</span></td></tr><tr><td>9</td><td>12-07</td><td>再度轉弱，QQQ −1.6%</td><td>SPY 775C 減 10 萬口，同一天新開 750／765 call 價差約 3 萬口</td><td><span class="bull">OI 驗過</span></td></tr><tr><td>10</td><td>12-15</td><td>SPY 收 688.57，跌破 11-20 的 689.81</td><td>淨 Delta −68.6 億美元，9-28 以來最大的單日保護買單；隔天反向 +50.0 億美元</td><td>FP 彙總</td></tr><tr><td>11</td><td>12-21</td><td>低點後 4 場，VIX 17</td><td>同一組 750／765 call 價差加碼到 13.5 萬／11.2 萬口</td><td><span class="bull">OI 驗過</span></td></tr></tbody></table></div>
+<details><summary>看每天的數字</summary><div class="tbl"><table id="daily"><thead><tr><th>日期</th><th class="n">QQQ</th><th class="n">漲跌</th><th class="n">SPY</th><th class="n">漲跌</th><th class="n">VIX</th><th class="n">淨 Delta（億美元）</th><th class="n">百分位</th></tr></thead><tbody></tbody></table></div></details>
+  </section>
+
+  <section id="six">
+    <h2><span class="sid">S_4</span>六個重複出現的行為</h2>
+<p>以 9-28 到 12-03 這 48 個交易日歸納。每條只有 1 到 9 個事件，另外兩次修正有沒有重現見 <a href="#three">S_9</a>。</p><div class="tbl"><table class="six"><thead><tr><th>行為</th><th>這次看到的</th><th>怎麼用</th></tr></thead><tbody><tr><td><b>1 在高檔買長天期 put，低點不賣</b></td><td>9-28 買 QQQ 3 月 670P。整段下跌只在 11-06 減 18%，兩個低點都沒賣</td><td>買保護的時機是波動低的時候，不是破位之後</td></tr><tr><td><b>2 急跌日變現，不加買</b></td><td>SPY 跌 1% 以上的 9 天有 7 天淨 Delta 為正（<a href="#down">S_5</a>）</td><td>急跌時處理短天期保護，長天期照抱</td></tr><tr><td><b>3 下跌前都有大筆避險買單，提前量不固定</b></td><td>分別提前 12、1、1 場。淨 Delta 落在第 16 百分位以下共 7 天，之後 5 天內 SPY 單日跌 1.5% 以上的只有 2 天</td><td>用來檢查自己的保護在不在，不用來決定哪天減碼</td></tr><tr><td><b>4 期貨端：先減碼，低點那週買回</b></td><td>資產管理 11-17 前兩週減 3.4 萬口，低點那週加 2.2 萬口（<a href="#fut">S_7</a>）</td><td>週資料、延後公布，只能事後確認</td></tr><tr><td><b>5 反彈第一天不追 call</b></td><td>11-23 先補保護；call 買盤到 VIX 降到 22 左右才出現</td><td>等波動回落再加回上檔</td></tr><tr><td><b>6 常駐部位照日曆滾動</b></td><td>SPY 12 月 610／480／350 put 結構 11-24 換到 2 月，15 萬口級</td><td>這幾天的大數字不是新押注，讀流向時先剔除</td></tr></tbody></table></div>
+<h3>長天期 put 有沒有賣，看未平倉量</h3>
+<div class="fig"><svg id="ch2" viewBox="0 0 980 250" role="img" aria-label="QQQ 2027 年 3 月 670 put 未平倉量"></svg><p id="ro2"></p><p class="cap">QQQ 2027-03-19 到期 670P 的 OI（萬口）。虛線是兩個低點 11-20 與 12-15。每日逐履約價資料從 10-20 起才涵蓋這個到期日，9-28 的開倉靠 FP 與之後的 OI 水位回推。</p></div>
+  </section>
+
+  <section id="down">
+    <h2><span class="sid">S_5</span>急跌日，機構站在哪一邊</h2>
+<p>9-28 到 12-03 共 48 個交易日，依 SPY 當日漲跌分三組。</p><div class="tbl"><table><thead><tr><th>SPY 當日</th><th class=n>天數</th><th class=n>淨 Delta 為正</th><th class=n>淨 Delta 中位數</th></tr></thead><tbody><tr class="hl"><td><b>跌 1% 以上</b></td><td class=n>9</td><td class=n>78%（7 天）</td><td class=n>+19.7 億美元</td></tr><tr><td>漲跌 1% 以內（對照）</td><td class=n>34</td><td class=n>53%</td><td class=n>+0.3 億美元</td></tr><tr><td>漲 1% 以上</td><td class=n>5</td><td class=n>20%（1 天）</td><td class=n>−3.3 億美元</td></tr></tbody></table></div>
+<h3>跌 1% 以上的 9 天</h3><div class="tbl"><table><thead><tr><th>日期</th><th class=n>SPY</th><th class=n>QQQ</th><th class=n>淨 Delta（億美元）</th><th class=n>百分位</th><th>讀法</th></tr></thead><tbody><tr><td>10-14</td><td class=n>−1.08%</td><td class=n>−1.97%</td><td class=n>+13.4</td><td class=n>76</td><td>變現</td></tr><tr class="hl"><td><b>10-16</b></td><td class=n>−1.11%</td><td class=n>−2.50%</td><td class=n>−50.9</td><td class=n>1</td><td><b class="bear">加買保護</b>，之後 SPY 又跌 9.6%</td></tr><tr><td>10-22</td><td class=n>−1.18%</td><td class=n>−2.86%</td><td class=n>+71.7</td><td class=n>100</td><td>變現</td></tr><tr><td>10-30</td><td class=n>−1.77%</td><td class=n>−3.47%</td><td class=n>+22.3</td><td class=n>89</td><td>變現</td></tr><tr><td>11-05</td><td class=n>−4.41%</td><td class=n>−6.49%</td><td class=n>+36.5</td><td class=n>97</td><td>變現</td></tr><tr><td>11-16</td><td class=n>−1.91%</td><td class=n>−2.67%</td><td class=n>+12.8</td><td class=n>73</td><td>變現</td></tr><tr><td>11-17</td><td class=n>−1.01%</td><td class=n>−0.73%</td><td class=n>+21.7</td><td class=n>86</td><td>變現</td></tr><tr><td>11-19</td><td class=n>−1.96%</td><td class=n>−2.19%</td><td class=n>+19.7</td><td class=n>82</td><td>變現</td></tr><tr class="hl"><td><b>11-20</b></td><td class=n>−3.64%</td><td class=n>−5.67%</td><td class=n>−8.0</td><td class=n>29</td><td><b class="bear">加買保護</b>，QQQ 的低點；SPY 後來又略破</td></tr></tbody></table></div>
+<ul class="prose"><li><b>淨 Delta 沒有預測力。</b>它和隔天 SPY 報酬的相關是 −0.14，和之後 5 天是 −0.01。</li><li>「變現」是由淨 Delta 為正推論，不是逐筆驗證。逐筆驗過的只有 11-20 那一週。</li></ul>
+
+  </section>
+
+  <section id="crash">
+    <h2><span class="sid">S_6</span>11-20 那一週：抄底是小錢，主力是避險變現再下移</h2>
+<p>這天 SPY 跌 3.6%、QQQ 跌 5.7%，VIX 盤中到 40.0。把 11-20 的部位變動逐檔對過 OI，結果如下。</p>
+<div class="bars" role="img" aria-label="11-20 OI 驗證過的金額：賣價內 put 約 1.86 億美元，買 call 約 0.21 億美元"><div><span>賣掉價內 put</span><i style="width:62%;background:var(--c2)"></i><b>約 1.86 億美元</b></div><div><span>買一週到期 call</span><i style="width:7.1%;background:var(--c1)"></i><b>約 0.21 億美元</b></div></div>
+<p class="cap">兩者同一口徑：OI 變動口數 × 11-20 收盤中價。put 是 SPY 11-27 到期 700P、12-04 到期 700P、3-19 到期 690P；call 是 SPY 11-27 到期 710、715、720、730C。</p><div class="tbl"><table><thead><tr><th>日期</th><th>主要操作</th><th>OI 變動</th></tr></thead><tbody><tr><td>11-19</td><td>到期前的價內 put 平倉，保護下移到 SPY 1-15 到期 635P</td><td>635P 增 2.7 萬口</td></tr><tr class="hl"><td><b>11-20</b></td><td>賣價內 put，換成更低的 put 價差（SPY 680／660、675／650）；買一週到期 call</td><td>三檔 put 減 8.5 萬口；四檔 call 增 6.6 萬口</td></tr><tr class="hl"><td><b>11-23</b></td><td>前一場買的 put 價差大半砍掉；715C、730C 賣掉約一半；QQQ 大量新開 put</td><td>價差四腳各減 5 到 8 萬口；QQQ put 增 64 萬口</td></tr><tr><td>11-24</td><td>常駐 put 結構由 12 月滾到 2 月</td><td>2 月 615、480P 各增 15 萬口</td></tr><tr><td>11-25</td><td>SPY 12-11 到期 700／675 put 價差下移到 685／660</td><td>舊的兩腳減 3.4 萬、3.8 萬；新的增 4.6 萬、4.4 萬口（含 11-27）</td></tr></tbody></table></div>
+<h3>低點才買短天期保護，隔天的下場</h3><div class="tbl"><table><thead><tr><th>11-20 買的 put 價差</th><th class=n>11-20 收盤</th><th class=n>11-23 收盤</th><th class=n>損失</th></tr></thead><tbody><tr><td>SPY 11-27 到期 680／660</td><td class=n>4.23</td><td class=n>0.35</td><td class=n>−92%</td></tr><tr><td>SPY 12-04 到期 675／650</td><td class=n>5.05</td><td class=n>1.19</td><td class=n>−76%</td></tr></tbody></table></div>
+<ul class="prose"><li><b>抄底的 call 是反彈單，不是建底倉。</b>11-20 買、11-23 就賣掉約一半。</li><li><b>賣 put 收權利金出現在反彈日，不在低點。</b>11-23 SPY 2-19 到期 610P 的 OI 由 0.3 萬增到 3.8 萬口，FP 記賣出。</li><li><b>QQQ 12-18 到期 680C 增 4.7 萬口，方向不明。</b>FP 沒有收錄，買 call 或賣 call 都說得通，所以沒算進抄底金額。</li></ul>
+
+  </section>
+
+  <section id="fut">
+    <h2><span class="sid">S_7</span>真正的大買盤在期貨，但釘不到哪一天</h2>
+<p>11-17 到 11-24 這一週，交易商以外的人在 ES 和 NQ 合計淨買約 300 億美元，比期權端的 call 大三個量級。</p><div class="tbl"><table><thead><tr><th>身分</th><th class=n>ES 淨變化（口）</th><th class=n>約當金額</th><th class=n>NQ 淨變化（口）</th><th class=n>約當金額</th></tr></thead><tbody><tr><td>資產管理</td><td class=n>+21,501</td><td class=n>+77 億美元</td><td class=n>+3,678</td><td class=n>+19 億美元</td></tr><tr><td>槓桿基金</td><td class=n>+2,541</td><td class=n>+9 億美元</td><td class=n>+8,892</td><td class=n>+47 億美元</td></tr><tr><td>其他申報戶</td><td class=n>+33,906</td><td class=n>+122 億美元</td><td class=n>+10,806</td><td class=n>+57 億美元</td></tr><tr><td>小戶（非申報）</td><td class=n>−2,694</td><td class=n>−10 億美元</td><td class=n>−3,949</td><td class=n>−21 億美元</td></tr><tr><td>交易商（對手方）</td><td class=n>−55,254</td><td class=n>−199 億美元</td><td class=n>−19,428</td><td class=n>−102 億美元</td></tr></tbody></table></div>
+<h3>整段修正的 ES 持倉</h3><div class="tbl"><table><thead><tr><th>報告日</th><th class=n>SPY 收盤</th><th class=n>資產管理淨多</th><th class=n>槓桿基金淨空</th><th class=n>交易商淨空</th></tr></thead><tbody><tr><td>10-06（高點）</td><td class=n>779.09</td><td class=n>+906,615</td><td class=n>−415,087</td><td class=n>−600,841</td></tr><tr><td>11-03</td><td class=n>754.35</td><td class=n>+928,584</td><td class=n>−372,318</td><td class=n>−688,574</td></tr><tr><td>11-17</td><td class=n>732.44</td><td class=n>+895,049</td><td class=n>−234,978</td><td class=n>−787,376</td></tr><tr class="hl"><td>11-24（低點那週）</td><td class=n>718.78</td><td class=n>+916,550</td><td class=n>−232,437</td><td class=n>−842,630</td></tr><tr><td>12-01</td><td class=n>739.05</td><td class=n>+931,356</td><td class=n>−248,360</td><td class=n>−816,099</td></tr></tbody></table></div>
+<ul class="prose"><li><b>槓桿基金一路回補空單，</b>10-06 到 11-24 少了 18.3 萬口。</li><li><b>不能說買盤就在 11-20。</b>週報的窗口含急跌前兩場和反彈後兩場。</li><li><b>SPY 申贖也答不出來。</b>記帳日 11-19 淨贖回 114 億、11-23 淨申購 102 億美元；記帳日是當天還是次日沒有驗證，兩種算法對「有沒有買在低點」的答案相反。</li><li>12 月的報告碰到換月。資產管理 12-08 到 12-16 減 3.9 萬口，之後加回 0.9 萬口，方向和前幾次相同、幅度小；槓桿基金 12-21 的數字不可信。</li></ul>
+
+  </section>
+
+  <section id="after">
+    <h2><span class="sid">S_8</span>12-15 SPY 又破底，低點後買的 call 怎麼收場</h2>
+<p><b>那批 call 大半歸零，長天期 put 還在。</b>SPY 12-15 收 688.57，比 11-20 低 1.24 點；QQQ 收 626.53，守在 608.45 之上。</p>
+<div class="key"><span><i style="background:var(--c1)"></i>QQQ 12-31 715C</span><span><i style="background:var(--c2)"></i>SPY 12-31 775C</span><span><i style="background:var(--c3)"></i>SPY 1-08 750C（價差買進腳）</span><span><i style="background:var(--bull)"></i>SPY 1-08 765C（價差賣出腳）</span></div>
+<div class="fig"><svg id="ch3" viewBox="0 0 980 330" role="img" aria-label="四檔 call 的未平倉量，11-18 至 12-28"></svg><p id="ro3"></p><p class="cap">OI（萬口）。SPY 缺 12-07 的檔，所以圖上的變化畫在 12-08；成交量顯示實際發生在 12-07。12-23 兩檔都缺。</p></div><div class="tbl"><table class="cyc3"><thead><tr><th>部位</th><th>後來</th><th>讀法</th></tr></thead><tbody><tr><td><b>QQQ 715C</b></td><td>12-09 減 6.1 萬口，12-22 再減 3.7 萬口。價格由買進時 1.8 到 2.9 跌到 12-09 約 0.71、12-22 約 0.07</td><td>小額、可以歸零的部位</td></tr><tr><td><b>SPY 775C</b></td><td>12-07 減 10 萬口，價格由約 1 跌到 0.25；其餘約 12 萬口放著</td><td>同日出現 750／765 價差，像是換倉。是否同一批人無法證實</td></tr><tr><td><b>SPY 750／765 call 價差</b></td><td>12-07 開約 3 萬口，12-10 大跌後沒減，12-21 加碼，12-28 為 16.4 萬／14.0 萬口</td><td>上檔改用價差。上緣 765 距 12-29 收盤 736.27 約 +3.9%</td></tr><tr><td><b>QQQ 3 月 670P</b></td><td>維持 16.6 萬口，12-18 起約 17 萬口</td><td>第二個低點也沒賣</td></tr></tbody></table></div>
+<ul class="prose"><li><b>金額不大。</b>11-30 到 12-02 新增的這兩檔，按收盤價約 4,200 萬美元（QQQ 約 2,800 萬、SPY 約 1,400 萬）。</li><li><b>SPY 775C 可能有一部分是換月，不全是新買盤。</b>12-18 到期的 775C、800C 在 11-24 到 11-27 減了 16.2 萬口，之後 12-31 到期 775C 增了約 17 萬口。QQQ 715C 沒有看到對應的減倉。</li><li><b>12-15 最大的保護買單又買在低點，</b>但這個形態六次裡只有兩到三次成立。</li></ul>
+
+  </section>
+
+  <section id="three">
+    <h2><span class="sid">S_9</span>今年三次修正放在一起看</h2>
+<div class="tbl"><table><thead><tr><th>修正</th><th>期間</th><th class=n>SPY 最大回落</th><th class=n>QQQ 最大回落</th><th>型態</th></tr></thead><tbody><tr><td>第一次</td><td>1-13 到 4-08</td><td class=n>−9.1%</td><td class=n>−11.8%</td><td>兩個月慢磨，單日最多跌 2.0%</td></tr><tr><td>第二次</td><td>5-26 到 7-30</td><td class=n>−4.5%</td><td class=n>−11.3%</td><td>QQQ 領跌，SPY 幾乎沒事</td></tr><tr><td>第三次</td><td>9-28 到 12-29</td><td class=n>−11.6%</td><td class=n>−19.9%</td><td>急跌兩段，VIX 盤中 40.0，SPY 12-15 再破底</td></tr></tbody></table></div>
+<div class="tbl"><table class="cyc"><thead><tr><th>機構的做法</th><th>9-28 到 12-29</th><th>5-26 到 7-30</th><th>1-13 到 4-08</th><th>三次合看</th></tr></thead><tbody><tr><td><b>主跌段前買半年左右、6 到 10% 價外的 put</b></td><td>9-28 QQQ 3 月 670P 19.1 萬口</td><td>5-27、5-28 QQQ 12 月 660P 共 18.9 萬口</td><td>2-27 QQQ 9 月 570P 10 萬口</td><td>三次都有。9 月、5 月兩次在高點附近、VIX 約 16；2 月那次已離高點一個月、VIX 約 20</td></tr><tr><td><b>避險買單出現後多久才跌</b></td><td>1 到 12 場</td><td>4 到 9 場</td><td>21 場</td><td>三次都對不上日期，不能擇時</td></tr><tr><td><b>急跌日是變現保護，不是加買</b></td><td>明顯（78% 對 53%）</td><td>較弱（50% 對 29%）</td><td>資料不足</td><td>只在跌得深、跌得急時明顯</td></tr><tr><td><b>跌勢中加買保護之後就見底</b></td><td>10-16 否、11-20 有爭議（SPY 12-15 又破 1.24 點，QQQ 沒破）、12-15 是</td><td>7-16 到 7-17 否</td><td>3-20 否、3-27 是</td><td>六次中兩到三次，最多一半，不能當底部訊號</td></tr><tr><td><b>反彈第一天不追 call，等波動回落</b></td><td>12-01 起；第二個低點後 12-21 起</td><td>8-03 到 8-04</td><td>不晚於 4-08</td><td>三次一致，都在低點後 3 到 6 場</td></tr><tr><td><b>資產管理在低點那週買回標普期貨</b></td><td>加 2.2 萬口</td><td>加 1.6 萬口</td><td>加 3.7 萬口</td><td>三次一致，但週資料只能事後看到</td></tr><tr><td><b>低點當天賣出價內的 NDX put</b></td><td>11-20，報告記 2.57 億美元</td><td>7-29，報告記 1.13 億美元</td><td>3-30，報告記 1.16 億美元</td><td>三次一致，但只在當天才看得到；金額取自權利金欄，未驗，不能當現金</td></tr><tr><td><b>固定排程的 put 組合與短天期 put 價差</b></td><td>有</td><td>有</td><td>有</td><td>程式化滾動，讀流向時先剔除</td></tr></tbody></table></div><p class="cap">資料：FP、CFTC 週報、yfinance。第一次修正的彙總流向 59 場中只有 20 場有資料，而且 3-31 到 4-07 缺報告。</p>
+  </section>
+
+  <section id="use">
+    <h2><span class="sid">S_10</span>下次修正時怎麼用</h2>
+<ol class="steps"><li><b>波動低、指數在高檔時檢查保護。</b>機構的規格是半年上下、6 到 10% 價外。</li><li><b>急跌日（單日跌 3%、VIX 28 以上）不加買短天期保護。</b>手上的短天期保護可以變現或往下移，長天期照抱。</li><li><b>反彈第一天不追 call。</b>等 VIX 回到 22 以下，用小額或價差。</li><li><b>看到低點後的 call 買盤，不要解除警戒。</b></li><li><b>看流向先剔除兩類：</b>深價內 call 配 put 的融資組合，以及照日曆滾動的常駐部位。</li><li><b>開倉或平倉看 OI，不看 FP 的買賣標籤。</b>11-20 那週至少 10 列標籤和 OI 相反。</li></ol>
+  </section>
+
+  <section id="limit">
+    <h2><span class="sid">S_11</span>限制與資料來源</h2>
+<ul class="prose"><li>只有三次修正。「重現」指方向一致，不是統計顯著，也不是回測。</li><li>前兩次沒有逐履約價 OI，開倉或平倉都驗不了。</li><li>SPX、NDX 沒有逐履約價 OI，買賣方向只能看 FP 的權利金正負。</li><li><b>FP 的權利金欄不能當現金。</b>QQQ 715C、SPY 775C 這類價外 call，它比「口數 × 收盤價」高 5 到 10 倍；11-20 那三檔價內 put 只高約 5% 到 35%。頁面上寫「報告記」的金額都沒有另外驗證，只看量級。</li><li>「口數 × 收盤價」也只是估計，不是實際成交價。</li><li>CME 每日期貨 OI 和 QQQ 的流通股數抓不到，所以期貨買盤釘不到日。</li></ul>
+<h3>來源</h3>
+<ul class="prose"><li>SpotGamma FlowPatrol 日報、每日逐履約價 OI、CFTC 期貨持倉週報、SSGA 流通股數、yfinance 日線（截至 2026-12-29 收盤）。</li></ul>
+  </section>
+
+  <footer><span>整理日期 2026-12-30</span><span>教學筆記，非投資建議</span></footer>
+</div>
+
+<script>
+(function(){
+  // [日期, QQQ, 漲跌%, SPY, 漲跌%, 淨 Delta 億美元, 百分位, VIX]
+  var D=[["09-21",741.47,2.77,773.5,1.55,11.4,74,14.9],["09-22",747.46,0.81,773.38,-0.02,20.0,86,14.2],["09-23",741.21,-0.84,767.81,-0.72,-5.7,42,15.2],["09-24",741.1,-0.01,767.18,-0.08,-1.3,51,15.7],["09-25",744.5,0.46,771.35,0.54,-13.6,27,14.9],["09-28",736.53,-1.07,765.61,-0.74,-34.1,5,16.1],["09-29",737.93,0.19,764.2,-0.18,4.5,63,16.0],["09-30",739.77,0.25,762.63,-0.21,-2.5,49,16.3],["10-01",742.03,0.31,763.99,0.18,-15.1,26,16.4],["10-02",749.58,1.02,769.64,0.74,7.1,69,15.3],["10-05",756.2,0.88,774.83,0.67,-11.6,32,15.5],["10-06",759.66,0.46,779.09,0.55,13.1,78,15.0],["10-07",757.73,-0.25,777.22,-0.24,-7.5,38,15.1],["10-08",747.58,-1.34,773.93,-0.42,0.5,54,15.4],["10-09",751.27,0.49,778.57,0.6,5.5,64,14.8],["10-12",746.04,-0.7,778.1,-0.06,-10.4,32,15.2],["10-13",743.57,-0.33,778.01,-0.01,20.9,87,15.3],["10-14",728.95,-1.97,769.6,-1.08,13.4,76,16.9],["10-15",728.0,-0.13,771.79,0.28,-31.6,5,16.5],["10-16",709.8,-2.5,763.25,-1.11,-50.9,1,20.0],["10-19",718.36,1.21,766.48,0.42,-4.7,43,18.4],["10-20",717.63,-0.1,769.05,0.34,-6.7,40,17.3],["10-21",725.2,1.05,773.09,0.53,24.2,89,16.7],["10-22",704.47,-2.86,763.96,-1.18,71.7,100,19.0],["10-23",704.4,-0.01,759.97,-0.52,1.1,52,19.5],["10-26",712.2,1.11,765.37,0.71,2.7,55,18.4],["10-27",721.25,1.27,769.66,0.56,6.2,61,17.5],["10-28",725.61,0.6,772.31,0.34,-9.6,33,16.9],["10-29",715.34,-1.42,769.36,-0.38,-8.8,34,17.2],["10-30",690.49,-3.47,755.72,-1.77,22.3,89,19.4],["11-02",681.09,-1.36,752.1,-0.48,17.3,83,21.1],["11-03",685.28,0.62,754.35,0.3,0.1,51,20.8],["11-04",691.95,0.97,766.81,1.65,7.4,66,16.6],["11-05",647.05,-6.49,733.0,-4.41,36.5,97,28.2],["11-06",656.1,1.4,735.29,0.31,-11.5,27,25.6],["11-09",679.35,3.54,752.69,2.37,-2.3,44,19.9],["11-10",674.76,-0.68,749.92,-0.37,2.7,54,19.5],["11-11",690.38,2.31,759.81,1.32,-18.4,16,17.5],["11-12",688.17,-0.32,757.12,-0.35,12.3,74,18.7],["11-13",679.89,-1.2,754.37,-0.36,-6.9,33,19.3],["11-16",661.75,-2.67,739.95,-1.91,12.8,73,22.9],["11-17",656.95,-0.73,732.44,-1.01,21.7,86,25.5],["11-18",659.51,0.39,730.2,-0.31,11.7,70,24.6],["11-19",645.04,-2.19,715.87,-1.96,19.7,82,28.4],["11-20",608.45,-5.67,689.81,-3.64,-8.0,29,35.9],["11-23",651.03,7.0,722.29,4.71,-22.5,10,26.6],["11-24",638.1,-1.99,718.78,-0.49,-37.2,2,26.4],["11-25",633.93,-0.65,716.7,-0.29,20.1,82,28.3],["11-27",650.99,2.69,728.32,1.62,-3.3,39,23.8],["11-30",658.15,1.1,732.92,0.63,-28.7,7,22.0],["12-01",670.01,1.8,739.05,0.84,41.6,97,19.3],["12-02",666.26,-0.56,738.86,-0.03,21.1,81,18.4],["12-03",672.16,0.89,739.18,0.04,-9.8,28,18.5],["12-04",654.41,-2.64,728.08,-1.5,-7.3,33,21.7],["12-07",644.16,-1.57,721.14,-0.95,1.7,49,23.3],["12-08",649.73,0.86,724.36,0.45,26.5,89,21.8],["12-09",653.69,0.61,724.75,0.05,21.7,83,20.7],["12-10",632.6,-3.23,703.5,-2.93,8.3,61,26.2],["12-11",640.57,1.26,705.29,0.25,-8.0,31,23.2],["12-14",631.8,-1.37,697.43,-1.11,-5.7,36,24.6],["12-15",626.53,-0.83,688.57,-1.27,-68.6,0,25.4],["12-16",638.94,1.98,696.15,1.1,50.0,98,23.8],["12-17",667.39,4.45,719.14,3.3,-7.5,34,20.4],["12-18",677.9,1.57,727.39,1.15,2.9,52,17.4],["12-21",677.99,0.01,731.48,0.56,20.4,80,17.0],["12-22",669.19,-1.3,728.7,-0.38,-44.4,2,17.4],["12-23",677.26,1.21,734.44,0.79,-4.0,42,15.7],["12-24",680.84,0.53,740.23,0.79,11.9,69,14.8],["12-28",678.67,-0.32,738.58,-0.22,-33.0,6,15.4],["12-29",674.72,-0.58,736.27,-0.31,null,null,15.6]];
+  var OI={"q670p":[["10-20",204063],["10-21",204052],["10-22",204442],["10-23",204368],["10-26",203383],["10-27",203373],["10-28",203351],["10-29",203360],["10-30",203516],["11-02",203600],["11-03",203125],["11-04",202899],["11-05",202356],["11-06",166504],["11-09",167032],["11-10",167787],["11-11",167468],["11-12",167232],["11-13",167610],["11-16",167373],["11-17",167145],["11-18",166851],["11-19",167182],["11-20",167188],["11-23",167237],["11-24",167134],["11-27",167140],["11-30",166201],["12-01",166095],["12-02",165930],["12-03",165986],["12-04",165925],["12-07",166149],["12-08",166167],["12-09",166167],["12-10",166160],["12-11",166160],["12-14",166236],["12-15",166236],["12-16",166236],["12-17",166236],["12-18",170267],["12-21",170195],["12-22",170161],["12-24",171454],["12-28",171486]],"q715c":[["11-06",2126],["11-09",2263],["11-10",2278],["11-11",2266],["11-12",40239],["11-13",40282],["11-16",40309],["11-17",40482],["11-18",40444],["11-19",40488],["11-20",41481],["11-23",41587],["11-24",41581],["11-27",41741],["11-30",42036],["12-01",118643],["12-02",152899],["12-03",147803],["12-04",141273],["12-07",141209],["12-08",138490],["12-09",77754],["12-10",77941],["12-11",77140],["12-14",77140],["12-15",76445],["12-16",76374],["12-17",76374],["12-18",75735],["12-21",74949],["12-22",38090],["12-24",38492],["12-28",38589]],"s775c":[["11-06",4502],["11-09",4320],["11-10",4361],["11-11",4526],["11-12",4406],["11-13",4899],["11-16",5376],["11-17",5424],["11-18",5512],["11-19",64594],["11-20",68187],["11-23",63317],["11-24",64105],["11-27",96439],["11-30",159307],["12-01",158704],["12-02",237695],["12-03",241191],["12-04",243648],["12-08",143555],["12-09",142625],["12-10",126153],["12-11",125639],["12-14",123483],["12-15",123196],["12-16",123284],["12-17",123284],["12-18",122307],["12-21",122307],["12-22",122635],["12-24",120229],["12-28",119813]],"s750c":[["11-27",223],["11-30",632],["12-01",1287],["12-02",1774],["12-03",1804],["12-04",1795],["12-08",30377],["12-09",45512],["12-10",46178],["12-11",44888],["12-14",46145],["12-15",48208],["12-16",51748],["12-17",51748],["12-18",52932],["12-21",134711],["12-22",135107],["12-24",162558],["12-28",163582]],"s765c":[["11-27",55],["11-30",237],["12-01",298],["12-02",950],["12-03",1237],["12-04",916],["12-08",28793],["12-09",28793],["12-10",28946],["12-11",28946],["12-14",28946],["12-15",28862],["12-16",28874],["12-17",29106],["12-18",29345],["12-21",112210],["12-22",112185],["12-24",140208],["12-28",140151]]};
+  var EV={'09-28':1,'11-04':2,'11-05':3,'11-13':4,'11-17':5,'11-20':6,'11-23':7,'12-01':8,'12-07':9,'12-15':10,'12-21':11},LOW=['11-20','12-15'];
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function sg(v,d){return (v<0?'−':'+')+Math.abs(v).toFixed(d)}
+  function el(s,n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;s.appendChild(e);return e}
+  function hover(s,n,L,R,W,show){function mv(e){var b=s.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W;show(Math.max(0,Math.min(n-1,Math.round((x-L)/(R-L)*(n-1)))))}s.onpointermove=mv;s.onpointerdown=mv}
+  function months(s,A,X,y){A.forEach(function(d,i){if(i===0||d.slice(0,2)!==A[i-1].slice(0,2))el(s,'text',{x:X(i),y:y,'text-anchor':i?'middle':'start','class':'muted'},d)})}
+  function draw(k){
+    var s=$('ch1'),L=52,R=964,T=40,B=290,T2=325,B2=435,W=980,nm=k===1?'QQQ':'SPY',lo=k===1?590:670,hi=k===1?770:790;s.innerHTML='';
+    var X=function(i){return L+(R-L)*i/(D.length-1)},Y=function(v){return B-(B-T)*(v-lo)/(hi-lo)},Z=function(v){return (T2+B2)/2-v/80*(B2-T2)/2};
+    for(var v=Math.ceil(lo/(k===1?50:25))*(k===1?50:25);v<=hi;v+=(k===1?50:25)){el(s,'line',{x1:L,x2:R,y1:Y(v),y2:Y(v),'class':'grid'});el(s,'text',{x:L-6,y:Y(v)+4,'text-anchor':'end','class':'muted'},v)}
+    [-50,0,50].forEach(function(v){el(s,'line',{x1:L,x2:R,y1:Z(v),y2:Z(v),'class':v?'grid':'zero'});el(s,'text',{x:L-6,y:Z(v)+4,'text-anchor':'end','class':'muted'},v?sg(v,0):'0')});
+    el(s,'text',{x:L,y:18},nm+' 收盤價');el(s,'text',{x:L,y:T2-10},'機構淨 Delta（億美元）');
+    months(s,D.map(function(r){return r[0]}),X,B2+24);
+    D.forEach(function(r,i){if(r[5]==null)return;var y=Z(r[5]);el(s,'rect',{x:X(i)-4.5,y:Math.min(y,Z(0)),width:9,height:Math.max(1,Math.abs(y-Z(0))),style:'fill:var('+(r[5]<0?'--bear':'--bull')+')'})});
+    el(s,'polyline',{points:D.map(function(r,i){return X(i).toFixed(1)+','+Y(r[k]).toFixed(1)}).join(' '),style:'fill:none;stroke-width:2;stroke-linejoin:round;stroke:var(--c1)'});
+    var ln=el(s,'line',{y1:T-10,y2:B2,style:'stroke:var(--muted);stroke-dasharray:3 3'});
+    D.forEach(function(r,i){var n=EV[r[0]];if(!n)return;var up=[3,6,10].indexOf(n)<0,x=X(i),y=Y(r[k]),by=up?y-26:y+26;
+      el(s,'line',{x1:x,x2:x,y1:y,y2:up?by+10:by-10,style:'stroke:var(--ink)'});el(s,'circle',{cx:x,cy:y,r:3.5,style:'fill:var(--ink)'});
+      el(s,'circle',{cx:x,cy:by,r:10,style:'fill:var(--paper);stroke:var(--ink);stroke-width:1.5'});el(s,'text',{x:x,y:by+4,'text-anchor':'middle',style:'font-weight:700'},n)});
+    function show(i){var r=D[i];ln.setAttribute('x1',X(i));ln.setAttribute('x2',X(i));
+      $('ro').textContent=r[0]+'　'+nm+' '+r[k].toFixed(2)+(r[k+1]==null?'':'（'+sg(r[k+1],2)+'%）')+'｜VIX '+r[7].toFixed(1)+(r[5]==null?'':'｜淨 Delta '+sg(r[5],1)+' 億美元，第 '+r[6]+' 百分位')+(EV[r[0]]?'｜下表第 '+EV[r[0]]+' 列':'')}
+    hover(s,D.length,L,R,W,show);show(D.findIndex(function(r){return r[0]==='11-20'}));
+  }
+  var bs=document.querySelectorAll('.seg button');bs.forEach(function(b){b.onclick=function(){bs.forEach(function(c){c.setAttribute('aria-pressed',c===b)});draw(+b.dataset.k)}});draw(1);
+  function lines(id,ro,ser,from,max,step,B,init){
+    var s=$(id),L=52,R=964,T=20,A=D.map(function(r){return r[0]}).filter(function(d){return d>=from&&d<='12-28'});
+    var M=ser.map(function(q){var m={};OI[q[0]].forEach(function(p){m[p[0]]=p[1]/1e4});return m});
+    var X=function(i){return L+(R-L)*i/(A.length-1)},Y=function(v){return B-(B-T)*v/max};
+    for(var v=0;v<=max;v+=step){el(s,'line',{x1:L,x2:R,y1:Y(v),y2:Y(v),'class':v?'grid':'zero'});el(s,'text',{x:L-6,y:Y(v)+4,'text-anchor':'end','class':'muted'},v)}
+    months(s,A,X,B+24);
+    LOW.forEach(function(d){var i=A.indexOf(d);el(s,'line',{x1:X(i),x2:X(i),y1:T,y2:B,style:'stroke:var(--bear);stroke-dasharray:5 4'});el(s,'text',{x:X(i)+5,y:T+10},d+' 低點')});
+    ser.forEach(function(q,k){el(s,'polyline',{points:A.map(function(d,i){return M[k][d]==null?null:X(i).toFixed(1)+','+Y(M[k][d]).toFixed(1)}).filter(Boolean).join(' '),style:'fill:none;stroke-width:2.2;stroke-linejoin:round;stroke:var('+q[2]+')'})});
+    var ln=el(s,'line',{y1:T,y2:B,style:'stroke:var(--muted);stroke-dasharray:3 3'});
+    function show(i){ln.setAttribute('x1',X(i));ln.setAttribute('x2',X(i));$(ro).textContent=A[i]+'　'+ser.map(function(q,k){var v=M[k][A[i]];return q[1]+' '+(v==null?'無資料':v.toFixed(1)+' 萬口')}).join('｜')}
+    hover(s,A.length,L,R,980,show);show(A.indexOf(init));
+  }
+  lines('ch2','ro2',[['q670p','670P','--c1']],'10-20',25,5,210,'12-15');
+  lines('ch3','ro3',[['q715c','QQQ 715C','--c1'],['s775c','SPY 775C','--c2'],['s750c','SPY 750C','--c3'],['s765c','SPY 765C','--bull']],'11-18',25,5,290,'12-08');
+  document.querySelector('#daily tbody').innerHTML=D.map(function(r){var p=function(v){return v==null?'—':sg(v,2)+'%'};return '<tr'+(EV[r[0]]?' class="hl"':'')+'><td>'+r[0]+(EV[r[0]]?'（#'+EV[r[0]]+'）':'')+'</td>'+[r[1].toFixed(2),p(r[2]),r[3].toFixed(2),p(r[4]),r[7].toFixed(1),r[5]==null?'—':sg(r[5],1),r[6]==null?'—':r[6]].map(function(c){return '<td class="n">'+c+'</td>'}).join('')+'</tr>'}).join('');
+})();
+</script>
+</body>
+</html>
